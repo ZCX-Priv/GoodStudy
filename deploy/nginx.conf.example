@@ -1,0 +1,261 @@
+# =============================================================================
+# GoodStudy 静态课件站 — nginx 主配置模板（1 核 1G / 1 Mbps 单机）
+# =============================================================================
+# 【放在哪】
+#   Debian/Ubuntu: 先备份 /etc/nginx/nginx.conf，再把本文件复制为
+#                  /etc/nginx/nginx.conf
+#   RHEL/CentOS:   /etc/nginx/nginx.conf
+#   如果只想当站点片段用：保留 http{} 里的 map / limit_*_zone，以及 server{}，
+#   删掉 user / worker_processes / events 等主上下文指令，放进 conf.d/*.conf。
+#   注意：user 在 Debian 是 www-data，在 RHEL 是 nginx；pid/日志路径按发行版调整。
+#
+# 【如何启用】
+#   nginx -t && systemctl reload nginx
+#   改完先 nginx -t；不要用 restart 打断正在下载 .glb 的连接。
+#
+# 【依赖模块】
+#   ngx_http_gzip_static_module          官方包默认带（预压缩 .gz 直出）
+#   ngx_http_limit_conn_module           官方包默认带（按 IP 并发连接限制）
+#   ngx_http_limit_req_module            官方包默认带（按 IP 请求速率限制）
+#   ngx_http_brotli_static_module        需额外编译 ngx_brotli；未安装时
+#                                        保持下面 brotli_static 注释，否则
+#                                        nginx 会因 unknown directive 起不来。
+#
+# 【与 scripts/precompress.mjs 的配合（必须成对理解）】
+#   构建后脚本在 dist/ 里为每个可压缩文件生成两个“同路径追加扩展名”的变体：
+#       dist/index.html          -> dist/index.html.gz        / index.html.br
+#       dist/assets/index-a1.js  -> dist/assets/index-a1.js.gz / index-a1.js.br
+#       dist/resources/x/a.css   -> dist/resources/x/a.css.gz  / a.css.br
+#   本配置只认这一种命名：
+#       gzip_static 查找   <请求文件名>.gz
+#       brotli_static 查找 <请求文件名>.br
+#   不会去找 foo.gz.js、foo.br.js 之类改名文件；如果脚本改了命名，配置必须同步。
+#   同时 gzip off：绝不做运行时压缩。1 核实时 gzip 会把 QPS 打到个位数。
+#
+# 【这台机器的能力上界（上线前先读，避免误判）】
+#   1 Mbps = 1,000,000 bit/s ÷ 8 = 125,000 B/s ≈ 122 KiB/s，这是全站共享出口。
+#   100 KiB 正文 ≈ 0.82 s/请求；理想饱和约 1.2 req/s。
+#   10 万人各拉 100 KiB ≈ 9.5 GiB ≈ 22–23 小时（忽略 TCP/TLS/协议开销）。
+#   单机现实上界：约 2–4 万并发连接（绝大多数是 keep-alive 空闲连接）；
+#   命中缓存的小响应约 5k–15k QPS（CPU 上界；实际持续吞吐仍受 122 KiB/s
+#   出口限制）。Apache 在同一台 1 核上通常更低。
+#   “10 万人同时在线”可以靠连接数撑住，但“10 万人同时刷新/下载”是带宽物理
+#   上限，不是配置能解决的。本配置的目标是：过载时快速拒绝、不雪崩、不死锁，
+#   让已经进来的用户还能拿到页面；不是把 1 Mbps 变成 10 万人同时下载。
+# =============================================================================
+
+# RHEL/CentOS 改成 nginx；Debian/Ubuntu 用 www-data。
+user  www-data;
+
+# 1 核：只开 1 个 worker，避免进程切换和缓存行争用。
+# worker_connections 49152 是“并发连接”上限，不是 QPS；见下方参数说明。
+worker_processes  1;
+
+# 必须 >= worker_connections + open_file_cache max + 日志/临时文件句柄。
+# 49152 + 10000 + 余量 ≈ 5.9 万，65535 够用；systemd 还要放 LimitNOFILE。
+worker_rlimit_nofile 65535;
+
+error_log  /var/log/nginx/goodstudy-error.log warn;
+pid        /run/nginx.pid;
+
+events {
+    # Linux 用 epoll；BSD/macOS 改成 kqueue，Windows 删掉本行。
+    use epoll;
+
+    # 单 worker 4.9 万连接，覆盖 2–4 万并发上界并留余量。按每个空闲
+    # keep-alive 连接约 0.5–1 KiB 内核/用户态内存估算，4.9 万约 24–48 MiB，
+    # 1G 内存完全放得下；真正先到瓶颈的是 1 Mbps 带宽和 1 核中断处理。
+    worker_connections 49152;
+
+    # 单 worker 下一次尽量多 accept，减少 epoll 唤醒次数。
+    multi_accept on;
+
+    # 只有 1 个 worker，不存在多 worker 抢 accept 的惊群，关掉锁更省。
+    accept_mutex off;
+}
+
+http {
+    include       /etc/nginx/mime.types;
+    default_type  application/octet-stream;
+
+    # mime.types 约有 100 个类型；加上后面 location 里的自定义类型，
+    # 4096 足够避免哈希碰撞，128 的 bucket 容纳 model/gltf-binary 这类长串。
+    types_hash_max_size 4096;
+    types_hash_bucket_size 128;
+    server_names_hash_bucket_size 64;
+
+    # -------------------------------------------------------------------------
+    # 单机性能开关
+    # -------------------------------------------------------------------------
+    sendfile on;          # 内核零拷贝，静态文件必须开
+    tcp_nopush on;        # 配合 sendfile，把响应头和文件开头合并成一个包
+    tcp_nodelay on;       # keep-alive 上的小响应立即发，降低 RTT 抖动
+
+    # 5 秒是折中：太长会堆积空闲连接（空闲连接数 ≈ QPS × keepalive_timeout），
+    # 5k QPS 时约 2.5 万条；太长会先撞 worker_connections。SPA 的一次页面加载
+    # 在几秒内就完成，5 秒足够复用；不要为了“看起来省握手”设 60s。
+    keepalive_timeout 5s;
+    keepalive_requests 1000;
+
+    # 慢客户端防护：10 秒读不到完整请求头/体就断开，避免 slowloris 占满连接。
+    client_header_timeout 10s;
+    client_body_timeout 10s;
+    send_timeout 10s;
+    reset_timedout_connection on;
+
+    # 本站没有上传；1 MiB 只是防止有人用超大 body 占内存。
+    client_max_body_size 1m;
+    client_header_buffer_size 1k;
+    large_client_header_buffers 4 8k;
+
+    # 缓存“文件元数据 + 打开的文件描述符”，省掉每次请求的 open/stat。
+    # max=10000：60 个课件 × 约 40 个文件 ≈ 2400，再乘 .gz/.br 变体约 7200，
+    #              加首页 assets 与余量，1 万条够；每条约 100–200 B，约 1–2 MiB。
+    # inactive=60s：60 秒没被访问就淘汰，跟课件“点进去连续看几页”的局部性匹配。
+    # valid=60s：每 60 秒重新 stat 一次；发版后执行 nginx -s reload 会清空
+    #            worker 的缓存，避免旧 fd 继续指向被替换的旧 inode。
+    # min_uses=2：只访问一次的文件（扫描器、误链）不进缓存，防止污染。
+    # errors=on：缓存 404，挡住随机路径扫描造成的重复磁盘 stat；发版后 reload。
+    open_file_cache max=10000 inactive=60s;
+    open_file_cache_valid 60s;
+    open_file_cache_min_uses 2;
+    open_file_cache_errors on;
+
+    server_tokens off;
+    etag on;                    # /resources/ 的 ETag 校验靠它
+    if_modified_since exact;
+    log_not_found off;          # 404 不写 error_log，省 1 核的 IO
+
+    # -------------------------------------------------------------------------
+    # 预压缩直出：只发 .gz/.br，绝不实时压缩
+    # -------------------------------------------------------------------------
+    gzip off;           # 显式关掉运行时压缩，防止发行版默认配置偷偷打开
+    gzip_static on;     # 有 <文件>.gz 且客户端 Accept-Encoding: gzip 时直接发
+
+    # Brotli 需要 ngx_brotli 模块。确认 nginx -V 里有 brotli 后再取消注释：
+    #   ./configure --add-module=../ngx_brotli ...
+    # 未安装时取消注释 = unknown directive "brotli_static" = nginx 起不来。
+    # 注意：Chrome 80 只在 HTTPS 下发送 br；纯 HTTP 会自动回退到 gzip。
+    # 与 gzip_static 同时开启时，实际命中哪个由模块注册顺序决定；上线用
+    #   curl -H 'Accept-Encoding: br' -I https://你的域名/assets/xxx.js
+    # 验证返回的是 Content-Encoding: br 还是 gzip。不要为了优先 br 而关掉
+    # gzip_static——不支持 br 的客户端会退到未压缩原文件。
+    # brotli_static on;
+
+    # 1 核上访问日志是纯 CPU/IO 税：默认关。排障时再打开缓冲写。
+    access_log off;
+    # access_log /var/log/nginx/goodstudy-access.log combined buffer=64k flush=60s;
+
+    # -------------------------------------------------------------------------
+    # 过载自保：按 IP 限连接 + 只对 HTML 入口限请求速率
+    # -------------------------------------------------------------------------
+    # 10m ≈ 16 万个 IPv4 状态（IPv6 状态更大，约 8 万）；单机够用。
+    limit_conn_zone $binary_remote_addr zone=perip:10m;
+
+    # .glb 单独一个 zone：只允许每个 IP 同时下 2 个，防止一个 3D 模型
+    # 把 122 KiB/s 的出口占死。1m 约 1.6 万个 IP 状态，够用。
+    limit_conn_zone $binary_remote_addr zone=perip_glb:1m;
+
+    # 只对 index.html 做请求速率限制：正常翻课件不会触发；有人狂刷首页时
+    # 每个 IP 20 req/s、突发 40，超过直接 429，保护磁盘和 1 核。
+    # 校园 NAT/机房出口几百人共享一个公网 IP 时，20r/s 会误伤；按出口规模
+    # 调到 200r/s 或注释掉本行。它只保护 HTML 入口，不限制资源加载。
+    limit_req_zone $binary_remote_addr zone=perip_html:10m rate=20r/s;
+
+    limit_conn_status 429;
+    limit_req_status 429;
+
+    # -------------------------------------------------------------------------
+    # 三层缓存头：由 $uri 一次性映射，避免每个 location 重复 add_header
+    # -------------------------------------------------------------------------
+    # 顺序敏感：index.html 最先匹配，保证目录入口永远是 no-cache；
+    # /assets/ 是构建产物（文件名带内容 hash），可以 immutable 一年；
+    # /resources/ 文件名不带 hash，只给 1 小时 + must-revalidate，靠 ETag 304。
+    map $uri $cache_control {
+        default "";
+        ~*index\.html$   "no-cache";
+        ~^/assets/       "public, max-age=31536000, immutable";
+        ~^/resources/    "public, max-age=3600, must-revalidate";
+    }
+
+    # 空值不会写出 header（nginx add_header 对空值直接跳过）。
+    # 不用 always：404 不继承 immutable，避免把 404 缓存一年。
+    add_header Cache-Control $cache_control;
+
+    # 预压缩变体依赖 Accept-Encoding 选择，必须告诉缓存按编码分桶。
+    add_header Vary "Accept-Encoding";
+
+    # 安全头；用 always 保证 4xx/5xx 也带。
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    server {
+        # 单机单站；如果这台机器还有别的站点，删掉 default_server 并给
+        # 本 server 一个真实 server_name，避免和别的默认站冲突。
+        listen 80 default_server;
+        # IPv6 可用时再取消注释；没有 IPv6 的机器开着会启动失败。
+        # listen [::]:80 default_server;
+        server_name _;
+
+        # 部署时把整个 dist/ 放到这里；不要只拷 index.html。
+        root /var/www/goodstudy/dist;
+        index index.html;
+
+        # 每个 IP 最多 32 条并发连接。估算：Chrome 对同一 origin 的
+        # HTTP/1.1 并发约 6 条，32 条 ≈ 5 个标签页/配置，足够正常用户；
+        # 同时把单 IP 的慢连接/扫描连接挡在门外。
+        # 注意：如果用户在一个校园 NAT/机房出口后面，几百人共享一个公网 IP，
+        # 32 会误伤整栋楼；这种网络要把 32 调到 256–1024，或在前端用
+        # realip 模块取 X-Forwarded-For 后再限流。模板无法替你知道出口形态。
+        limit_conn perip 32;
+
+        location / {
+            # 不做 SPA 路由重写：本站是“单页外壳 + iframe”，路径不需要
+            # 前端路由兜底。目录地址（/resources/<分类>/<课件>/）由
+            # index + try_files 的 $uri/ 处理，够了。
+            try_files $uri $uri/ =404;
+        }
+
+        # 预压缩文件只允许 nginx 内部打开，不允许直接 URL 下载：
+        # 直接发 .gz/.br 会缺少 Content-Encoding，浏览器会当二进制垃圾。
+        location ~* \.(gz|br)$ {
+            return 404;
+        }
+
+        # .glb 是本站最大的单文件风险：单独限连接 + 限速。
+        # limit_rate_after 1m：1 MiB 以内不节流，小模型秒开；
+        # limit_rate 60k：约 60 KiB/s，两个并发刚好接近 122 KiB/s 出口，
+        # 防止一个用户把整条 1 Mbps 占满。
+        location ~* \.glb$ {
+            types {
+                model/gltf-binary glb;
+            }
+            # location 里一旦出现 limit_conn，会覆盖 server 级的 limit_conn，
+            # 所以这里把“每 IP 总连接 32”再写一遍，再叠加 .glb 专用 2 条。
+            limit_conn perip 32;
+            limit_conn perip_glb 2;
+            limit_rate_after 1m;
+            limit_rate 60k;
+            try_files $uri =404;
+        }
+
+        # mime.types 里通常没有 gltf/wasm/mjs 的正确映射；在 location 里给
+        # types 表（会覆盖继承表，但本 location 只匹配这几种扩展名，够用）。
+        location ~* \.(gltf|webp|wasm|mjs)$ {
+            types {
+                model/gltf+json   gltf;
+                image/webp        webp;
+                application/wasm  wasm;
+                text/javascript   mjs;
+            }
+            try_files $uri =404;
+        }
+
+        # 只对 HTML 入口限速；资源文件不限制，避免正常页面加载被 burst 误伤。
+        # 目录地址会在 index 内部重定向后落到这里，同样受保护。
+        location ~* index\.html$ {
+            limit_req zone=perip_html burst=40 nodelay;
+            try_files $uri =404;
+        }
+    }
+}

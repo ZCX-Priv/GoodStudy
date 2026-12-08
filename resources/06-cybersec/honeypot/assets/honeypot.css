@@ -1,0 +1,288 @@
+/* 蜜罐课件私有样式
+   左：攻击者看到的伪造后台（浅色网页界面）；右：SOC 深色监控（--sim-*）
+   display 切换统一走 .is-hidden，杜绝内联 display 与样式表互相覆盖 */
+
+.hp-pane {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-top-width: 3px;
+  border-radius: var(--radius);
+}
+
+.hp-pane--atk {
+  border-top-color: var(--danger);
+}
+
+.hp-pane--def {
+  border-top-color: var(--ok);
+}
+
+/* ---------- 面板头 ---------- */
+.hp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-3);
+  background-color: var(--bg-cat);
+  border-bottom: 1px solid var(--border);
+}
+
+.hp-head__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--text);
+}
+
+.hp-head__title .cw-icon {
+  margin-right: var(--sp-1);
+}
+
+.hp-pane--atk .hp-head__title .cw-icon {
+  color: var(--danger);
+}
+
+.hp-pane--def .hp-head__title .cw-icon {
+  color: var(--ok);
+}
+
+.hp-head__meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+/* ---------- 伪造登录后台 ---------- */
+.fake-login {
+  display: block;
+  padding: var(--sp-5) var(--sp-4);
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.hp-title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  text-align: center;
+  color: var(--text);
+  margin-bottom: var(--sp-5);
+}
+
+.hp-title--sub {
+  font-size: var(--fs-md);
+  text-align: left;
+  margin-bottom: var(--sp-2);
+}
+
+.input-group {
+  margin-bottom: var(--sp-3);
+}
+
+.hp-input {
+  margin-top: var(--sp-1);
+}
+
+.hp-btn-hack {
+  display: block;
+  width: 100%;
+}
+
+/* ---------- 伪造文件目录 ---------- */
+.fake-filesystem {
+  display: block;
+  padding: var(--sp-4);
+}
+
+.hp-note {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-dim);
+  margin-bottom: var(--sp-2);
+}
+
+.file-list {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.file-list td {
+  padding: var(--sp-2) var(--sp-1);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  word-break: break-all;
+}
+
+.file-list tr {
+  cursor: pointer;
+}
+
+.file-list tr:hover td {
+  background-color: var(--hover);
+}
+
+.file-icon {
+  display: inline-block;
+  margin-right: var(--sp-1);
+  color: var(--text-dim);
+}
+
+.file-size {
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.file-act {
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.file-act--danger {
+  color: var(--danger);
+}
+
+/* ---------- SOC 大屏 ---------- */
+.hp-dash {
+  padding: var(--sp-3);
+}
+
+.hp-kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+.hp-kpi-grid .cw-kpi__value {
+  font-size: var(--fs-lg);
+}
+
+/* 深色 KPI 内的状态色（覆盖 kit 的默认 --sim-fg） */
+.hp-kpi-grid .log-success {
+  color: var(--sim-ok);
+}
+
+.hp-kpi-grid .hp-warn {
+  color: var(--sim-warn);
+}
+
+.hp-kpi-grid .danger {
+  color: var(--sim-danger);
+}
+
+.hp-term-title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--text);
+  margin: var(--sp-3) 0 var(--sp-2);
+}
+
+.hp-term-title .cw-icon {
+  margin-right: var(--sp-1);
+  color: var(--text-dim);
+}
+
+.hp-term {
+  height: 260px;
+  max-height: 260px;
+}
+
+/* ---------- 日志行 ---------- */
+.log-line {
+  margin-bottom: var(--sp-1);
+  line-height: var(--lh-normal);
+  word-break: break-all;
+}
+
+.log-time {
+  margin-right: var(--sp-1);
+  color: var(--sim-dim);
+}
+
+.log-info {
+  color: var(--sim-fg);
+}
+
+.log-warn {
+  color: var(--sim-warn);
+}
+
+.log-alert {
+  color: var(--sim-danger);
+  font-weight: 600;
+}
+
+.log-success {
+  color: var(--sim-ok);
+}
+
+/* 原内联写死的白色强调片段 */
+.hp-strong {
+  color: var(--sim-fg);
+  font-weight: 600;
+}
+
+/* 状态圆点：替掉原页的彩色圆 emoji，颜色由语义令牌给出 */
+.hp-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--sp-1);
+  border-radius: 50%;
+  background-color: currentColor;
+  vertical-align: 0;
+}
+
+.hp-dot--ok {
+  color: var(--sim-ok);
+}
+
+.hp-dot--warn {
+  color: var(--sim-warn);
+}
+
+.hp-dot--danger {
+  color: var(--sim-danger);
+}
+
+/* 原为 1s 无限闪烁：改成单次 200ms 高亮 + 静态危险色，不再循环 */
+.blinking {
+  color: var(--sim-danger);
+  font-weight: 600;
+  animation: blinkOnce 200ms ease 1;
+}
+
+@keyframes blinkOnce {
+  0% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* 攻击者界面被蜜罐封禁后的失活态（教学点：不可逆失陷） */
+.is-dead {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ---------- 显示切换：放在结构类之后，保证同名优先级下后写生效 ---------- */
+.is-hidden {
+  display: none;
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 820px) {
+  .hp-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hp-term {
+    height: 200px;
+    max-height: 200px;
+  }
+}

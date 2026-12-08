@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>命令行模拟练习 · 虚拟 Windows 命令行与目录树</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/story.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw cw-app">
+<header id="topbar">
+        <div class="brand"><i class="cw-icon" data-lucide="Keyboard" data-lucide-size="16"></i> Windows 命令行练习模拟器</div>
+        <div class="mode-switch">
+            <button id="btnLevelMode" class="mode-btn active" title="按关卡顺序练习，每关完成自动进入下一关">关卡模式</button>
+            <button id="btnFreeMode" class="mode-btn" title="脱离关卡，自由练习所有命令">自由练习</button>
+        </div>
+        <div class="topbar-tip">输入命令后按回车执行；路径分隔符请用反斜杠 \；按 Tab 补全命令和路径</div>
+    </header>
+
+    <main id="mainGrid">
+        <!-- 左栏：关卡指引 -->
+        <aside id="guidePanel">
+            <div class="panel-title">关卡指引</div>
+            <div id="studentIdBar" class="hidden"></div>
+            <div id="stepBadge">开始</div>
+            <div id="progressBar"><div id="progressFill"></div></div>
+            <button id="btnStartLevel" class="hidden"><i class="cw-icon" data-lucide="Play" data-lucide-size="16"></i> 开始第 1 关</button>
+        <button id="btnResetLevel" class="hidden" title="把当前目录恢复为本关应有的正确目录">↺ 重置本关目录</button>
+            <div id="guideText"></div>
+            <!-- 剧情模式：左栏切换为线索板（隐藏容器，由 story.js 驱动） -->
+            <div id="clueBoard" class="hidden">
+                <div id="storyStudent" class="story-student"></div>
+                <div id="fragmentList"></div>
+                <div id="clueHint"></div>
+            </div>
+        </aside>
+
+        <div class="col-handle" data-handle="0" title="拖动调整宽度，双击复位"></div>
+
+        <!-- 中栏：终端 -->
+        <section id="terminalPanel">
+            <div id="terminalBar">
+                <span id="terminalTitle">终端 Terminal</span>
+                <label id="showHeaderWrap" title="勾选后 dir 命令会输出表头行（第16关需要）">
+                    <input type="checkbox" id="showHeaderToggle"> 显示标题
+                </label>
+            </div>
+            <div id="terminalOutput"></div>
+            <div id="storyOutput" class="hidden"></div>
+        </section>
+
+        <div class="col-handle" data-handle="1" title="拖动调整宽度，双击复位"></div>
+
+        <!-- 右栏：树形目录（缩进视图） -->
+        <aside id="treePanel">
+            <div class="panel-title">目录树 · 缩进视图</div>
+            <div id="treeView"></div>
+            <div id="treeHint">cd 进入某目录后，两棵目录树都会高亮当前目录</div>
+        </aside>
+
+        <div class="col-handle" data-handle="2" title="拖动调整宽度，双击复位"></div>
+
+        <!-- 最右栏：上=上下层级目录树，下=资源管理器视图 -->
+        <aside id="vtreePanel">
+            <div class="panel-title">目录树 · 上下层级</div>
+            <div id="vtreeView"></div>
+            <div class="panel-title">资源管理器 · 当前目录</div>
+            <div id="explorerView">
+                <div id="explorerPath"></div>
+                <div id="explorerItems"></div>
+                <div id="explorerPreview" class="hidden"></div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- needHeader 关卡的聚光灯引导浮层：压暗全屏，只留选项一个"亮洞" -->
+    <div id="headerGuideOverlay" class="hidden">
+        <div id="headerGuideSpot"></div>
+        <div id="headerGuideCallout">
+            <div class="drag-handle">⠿ 按住可拖动</div>
+            请先点击 <span class="hg-arrow">↗</span> 右上角亮起的「<span class="hg-hl">显示标题</span>」选项
+            <span class="hg-sub">打上勾之后才能输入命令</span>
+        </div>
+    </div>
+
+    <!-- 目录树导览浮层（第18关）：聚光灯罩住右侧两棵目录树，模态卡片 + 确定按钮 -->
+    <div id="treeGuideOverlay" class="hidden">
+        <div id="treeGuideSpot"></div>
+        <div id="treeGuideCallout">
+            <div class="tg-title">目录树 · 一图看懂文件系统</div>
+            <p class="tg-line">页面右边亮起的区域是<b class="tg-yellow">目录树</b>，两种视图展示的是<b class="tg-green">同一个模拟文件系统</b>：</p>
+            <p class="tg-line"><i class="cw-icon" data-lucide="FolderTree" data-lucide-size="16"></i> <b>缩进视图</b>（左栏）—— 根目录在最左边，子目录逐级向右缩进<br>
+               <i class="cw-icon" data-lucide="Network" data-lucide-size="16"></i> <b>层级视图</b>（右栏）—— 根目录在最上边，子目录逐级向下分层</p>
+            <p class="tg-dim">其中高亮显示的目录，就是终端提示符里的当前工作目录，会随着 cd 命令实时移动。</p>
+            <button id="treeGuideOk">知道了，开始练习</button>
+        </div>
+    </div>
+
+    <!-- 提示符导览浮层（第21关）：聚光灯罩住当前输入行的命令提示符，模态卡片 + 确定按钮 -->
+    <div id="promptGuideOverlay" class="hidden">
+        <div id="promptGuideSpot"></div>
+        <div id="promptGuideCallout">
+            <div class="pg-title">命令行提示符 · 你现在在哪里</div>
+            <p class="pg-line">每一行命令的开头，闪烁光标左边都有一个亮起的区域（左边亮洞所示）——它叫<b class="pg-yellow">命令行提示符</b>。</p>
+            <p class="pg-line">提示符里大于号 <b>&gt;</b> 左边的区域显示的是一个路径，这个路径就是<b class="pg-green">当前所处的目录</b>（当前工作目录）。</p>
+            <p class="pg-dim">例如现在显示 C:\docs，说明你正"站在"C 盘的 docs 目录里。接下来要学的"相对路径"，就是从提示符里这个目录出发去写路径。</p>
+            <button id="promptGuideOk">知道了，开始练习</button>
+        </div>
+    </div>
+
+    <!-- 当前目录小测浮层（第25关）：隐藏右侧目录树，答对才恢复显示 -->
+    <div id="quizGuideOverlay" class="hidden">
+        <div id="quizGuideCallout">
+            <div class="qz-title">考考你 · 你现在在哪里</div>
+            <p class="qz-line">右边的目录树已经<b class="qz-yellow">暂时藏起来</b>了。请凭刚才所学回答：终端提示符里显示的<b class="qz-green">当前目录</b>是哪个路径？</p>
+            <input id="quizGuideInput" type="text" spellcheck="false" autocomplete="off" placeholder="输入当前目录的完整路径，例如 C:\docs">
+            <div id="quizGuideError" class="qz-error hidden">不对哦，再想想——提示：看终端提示符 &gt; 左边的路径。</div>
+            <button id="quizGuideOk">确定</button>
+        </div>
+    </div>
+
+    <!-- 目录内容多选测验（第18/19关命令执行后）：勾选该目录下真实存在的内容，全对才过关 -->
+    <div id="dirQuizOverlay" class="hidden">
+        <div id="dirQuizCallout">
+            <div class="qz-title" id="dirQuizTitle"></div>
+            <p class="qz-line" id="dirQuizDesc"></p>
+            <div id="dirQuizList"></div>
+            <div id="dirQuizError" class="qz-error hidden"></div>
+            <button id="dirQuizOk">确定</button>
+        </div>
+    </div>
+
+    <!-- 学号登记浮层（进入第1关时）：区分先后使用同一浏览器的学生 -->
+    <div id="idPromptOverlay" class="hidden">
+        <div id="idPromptCallout">
+            <div class="qz-title">请输入你的学号</div>
+            <input id="studentIdInput" type="text" spellcheck="false" autocomplete="off" placeholder="输入学号，例如 20260101">
+            <div id="studentIdError" class="qz-error hidden">学号不能为空。</div>
+            <button id="studentIdOk">确定</button>
+        </div>
+    </div>
+
+    <!-- 通关提示浮层 -->
+    <div id="passToast" class="hidden">✓ 对，很好！</div>
+
+    <!-- 剧情结业证书浮层（剧情模式五段回忆全部找回时） -->
+    <div id="storyCertificate" class="hidden">
+        <div class="cert-box">
+            <div class="cert-title"><i class="cw-icon" data-lucide="Trophy" data-lucide-size="16"></i> 剧情复习完成</div>
+            <div class="cert-sub">五段回忆，全部找回</div>
+            <div class="cert-meta" id="certMeta"></div>
+            <div id="certButtons">
+                <button id="btnStoryRestart">↺ 重新开始剧情</button>
+                <button id="certBack">← 返回关卡模式</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全通关浮层 -->
+    <div id="finalOverlay" class="hidden">
+        <div id="finalBox">
+            <div id="finalTitle"><i class="cw-icon" data-lucide="PartyPopper" data-lucide-size="16"></i> 全通关！</div>
+            <div id="finalDesc">你已经完成了全部命令行练习，为坚持到底的自己鼓掌！</div>
+            <div id="finalMeta"></div>
+            <div id="finalButtons">
+                <button id="btnStory"><i class="cw-icon" data-lucide="BookOpen" data-lucide-size="16"></i> 进入剧情复习</button>
+                <button id="btnRestart">确定</button>
+            </div>
+        </div>
+    </div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/fs.js"></script>
+<script src="assets/interpreter.js"></script>
+<script src="assets/levels.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/story.js"></script>
+</body>
+</html>

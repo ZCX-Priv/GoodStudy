@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>为什么需要数据关联操作？</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/datajoin.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">关联合并介绍</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 7 章</li>
+    </ol>
+    <h1 class="cw-title">为什么需要数据关联操作？</h1>
+    <p class="cw-lead">在数据分析中，我们经常需要将来自不同表格的数据合并在一起。虽然在Excel中可以通过复制粘贴的方式合并数据，但在实际工作中，这种方法存在很多局限性。让我们通过具体例子来理解为什么需要使用数据关联（JOIN）操作。</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="01-scene" data-title="问题场景" data-desc="两张表要靠同一个字段对起来">
+      <span class="cw-chapter__index">第 1 章 / 共 7 章</span>
+      <h2 class="cw-chapter__title">问题场景：简单的复制粘贴无法解决的问题</h2>
+      <p class="cw-chapter__desc">两张表要靠同一个字段对起来</p>
+
+      <div class="cw-chapter__body">
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">销售记录表</h3>
+            <span class="cw-badge cw-badge--neutral">对照数据</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table"><thead>
+                            <tr>
+                                <th>订单ID</th>
+                                <th>客户ID</th>
+                                <th>销售金额</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1001</td>
+                                <td>C003</td>
+                                <td>1500</td>
+                            </tr>
+                            <tr>
+                                <td>1002</td>
+                                <td>C001</td>
+                                <td>2300</td>
+                            </tr>
+                            <tr>
+                                <td>1003</td>
+                                <td>C005</td>
+                                <td>800</td>
+                            </tr>
+                            <tr>
+                                <td>1004</td>
+                                <td>C002</td>
+                                <td>3200</td>
+                            </tr>
+                            <tr>
+                                <td>1005</td>
+                                <td>C004</td>
+                                <td>1700</td>
+                            </tr>
+                            <tr>
+                                <td>1006</td>
+                                <td>C003</td>
+                                <td>900</td>
+                            </tr>
+                        </tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">客户信息表</h3>
+            <span class="cw-badge cw-badge--neutral">对照数据</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table"><thead>
+                            <tr>
+                                <th>客户ID</th>
+                                <th>客户姓名</th>
+                                <th>城市</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>C001</td>
+                                <td>张三</td>
+                                <td>北京</td>
+                            </tr>
+                            <tr>
+                                <td>C002</td>
+                                <td>李四</td>
+                                <td>上海</td>
+                            </tr>
+                            <tr>
+                                <td>C003</td>
+                                <td>王五</td>
+                                <td>广州</td>
+                            </tr>
+                            <tr>
+                                <td>C004</td>
+                                <td>赵六</td>
+                                <td>深圳</td>
+                            </tr>
+                            <tr>
+                                <td>C005</td>
+                                <td>钱七</td>
+                                <td>杭州</td>
+                            </tr>
+                        </tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <div class="cw-callout cw-callout--warn">
+          <strong class="cw-callout__title">问题：</strong>
+          <p>如果我们想创建一个包含订单信息和客户信息的完整报表，直接复制粘贴客户姓名列到销售记录表中可行吗？</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="02-attempt" data-title="尝试 1：顺序一致时" data-desc="顺序恰好对齐时，复制粘贴看起来能用">
+      <span class="cw-chapter__index">第 2 章 / 共 7 章</span>
+      <h2 class="cw-chapter__title">尝试1：直接复制粘贴（顺序一致时）</h2>
+      <p class="cw-chapter__desc">顺序恰好对齐时，复制粘贴看起来能用</p>
+
+      <div class="cw-chapter__body">
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">销售记录表（原顺序）</h3>
+            <span class="cw-badge cw-badge--neutral">对照数据</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table"><thead>
+                            <tr>
+                                <th>订单ID</th>
+                                <th>客户ID</th>
+                                <th>销售金额</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1001</td>
+                                <td>C001</td>
+                                <td>1500</td>
+                            </tr>
+                            <tr>
+                                <td>1002</td>
+                                <td>C002</td>
+                                <td>2300</td>
+                            </tr>
+                            <tr>
+                                <td>1003</td>
+                                <td>C003</td>
+                                <td>800</td>
+                            </tr>
+                            <tr>
+                                <td>1004</td>
+                                <td>C004</td>
+                                <td>3200</td>
+                            </tr>
+                            <tr>
+                                <td>1005</td>
+                                <td>C005</td>
+                                <td>1700</td>
+                            </tr>
+                            <tr>
+                                <td>1006</td>
+                                <td>C003</td>
+                                <td>900</td>
+                            </tr>
+                        </tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">客户信息表（按客户ID排序）</h3>
+            <span class="cw-badge cw-badge--neutral">对照数据</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table"><thead>
+                            <tr>
+                                <th>客户ID</th>
+                                <th>客户姓名</th>
+                                <th>城市</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>C001</td>
+                                <td>张三</td>
+                                <td>北京</td>
+                            </tr>
+                            <tr>
+                                <td>C002</td>
+                                <td>李四</td>
+                                <td>上海</td>
+                            </tr>
+                            <tr>
+                                <td>C003</td>
+                                <td>王五</td>
+                                <td>广州</td>
+                            </tr>
+                            <tr>
+                                <td>C004</td>
+                                <td>赵六</td>
+                                <td>深圳</td>
+                            </tr>
+                            <tr>
+                                <td>C005</td>
+                                <td>钱七</td>
+                                <td>杭州</td>
+                            </tr>
+                        </tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <div class="cw-callout cw-callout--info">
+          <strong class="cw-callout__title">在这种特殊情况下：</strong>
+          <p>如果两个表都按客户ID排序，复制粘贴似乎可以工作。但这种情况在实际工作中很少见，而且一旦数据顺序发生变化，结果就会完全错误。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="03-order" data-title="问题 1：顺序不一致" data-desc="顺序一变，整列就错位">
+      <span class="cw-chapter__index">第 3 章 / 共 7 章</span>
+      <h2 class="cw-chapter__title">问题1：数据顺序不一致</h2>
+      <p class="cw-chapter__desc">顺序一变，整列就错位</p>
+
+      <div class="cw-chapter__body">
+        <section class="cw-card cw-card--bad">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">销售记录表（随机顺序）</h3>
+            <span class="cw-badge cw-badge--danger">错误结果</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table"><thead>
+                            <tr>
+                                <th>订单ID</th>
+                                <th>客户ID</th>
+                                <th>销售金额</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1001</td>
+                                <td>C003</td>
+                                <td>1500</td>
+                            </tr>
+                            <tr>
+                                <td>1002</td>
+                                <td>C001</td>
+                                <td>2300</td>
+                            </tr>
+                            <tr>
+                                <td>1003</td>
+                                <td>C005</td>
+                                <td>800</td>
+                            </tr>
+                            <tr>
+                                <td>1004</td>
+                                <td>C002</td>
+                                <td>3200</td>
+                            </tr>
+                            <tr>
+                                <td>1005</td>
+                                <td>C004</td>
+                                <td>1700</td>
+                            </tr>
+                            <tr>
+                                <td>1006</td>
+                                <td>C003</td>
+                                <td>900</td>
+                            </tr>
+                        </tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">客户信息表（按客户ID排序）</h3>
+            <span class="cw-badge cw-badge--neutral">对照数据</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table"><thead>
+                            <tr>
+                                <th>客户ID</th>
+                                <th>客户姓名</th>
+                                <th>城市</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>C001</td>
+                                <td>张三</td>
+                                <td>北京</td>
+                            </tr>
+                            <tr>
+                                <td>C002</td>
+                                <td>李四</td>
+                                <td>上海</td>
+                            </tr>
+                            <tr>
+                                <td>C003</td>
+                                <td>王五</td>
+                                <td>广州</td>
+                            </tr>
+                            <tr>
+                                <td>C004</td>
+                                <td>赵六</td>
+                                <td>深圳</td>
+                            </tr>
+                            <tr>
+                                <td>C005</td>
+                                <td>钱七</td>
+                                <td>杭州</td>
+                            </tr>
+                        </tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <div class="cw-callout cw-callout--danger">
+          <strong class="cw-callout__title">错误结果示例：</strong>
+          <p>如果直接复制"客户姓名"列到销售记录表中，会导致数据匹配错误。例如，订单1001的客户ID是C003，但复制粘贴后会显示为"张三"（对应C001），而不是正确的"王五"。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="04-missing" data-title="问题 2：数据不完整" data-desc="缺一条客户记录，整列跟着错">
+      <span class="cw-chapter__index">第 4 章 / 共 7 章</span>
+      <h2 class="cw-chapter__title">问题2：数据不完整或有缺失</h2>
+      <p class="cw-chapter__desc">缺一条客户记录，整列跟着错</p>
+
+      <div class="cw-chapter__body">
+        <section class="cw-card cw-card--bad">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">销售记录表</h3>
+            <span class="cw-badge cw-badge--danger">错误结果</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table"><thead>
+                            <tr>
+                                <th>订单ID</th>
+                                <th>客户ID</th>
+                                <th>销售金额</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1001</td>
+                                <td>C003</td>
+                                <td>1500</td>
+                            </tr>
+                            <tr>
+                                <td>1002</td>
+                                <td>C001</td>
+                                <td>2300</td>
+                            </tr>
+                            <tr>
+                                <td>1003</td>
+                                <td>C005</td>
+                                <td>800</td>
+                            </tr>
+                            <tr>
+                                <td>1004</td>
+                                <td>C002</td>
+                                <td>3200</td>
+                            </tr>
+                            <tr>
+                                <td>1005</td>
+                                <td>C004</td>
+                                <td>1700</td>
+                            </tr>
+                        </tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">客户信息表（缺少中间的C003客户）</h3>
+            <span class="cw-badge cw-badge--neutral">对照数据</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table"><thead>
+                            <tr>
+                                <th>客户ID</th>
+                                <th>客户姓名</th>
+                                <th>城市</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>C001</td>
+                                <td>张三</td>
+                                <td>北京</td>
+                            </tr>
+                            <tr>
+                                <td>C002</td>
+                                <td>李四</td>
+                                <td>上海</td>
+                            </tr>
+                            <tr>
+                                <td>C004</td>
+                                <td>赵六</td>
+                                <td>深圳</td>
+                            </tr>
+                            <tr>
+                                <td>C005</td>
+                                <td>钱七</td>
+                                <td>杭州</td>
+                            </tr>
+                        </tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <div class="cw-callout cw-callout--warn">
+          <strong class="cw-callout__title">问题：</strong>
+          <p>销售记录表中有客户C003的订单记录，但客户信息表中缺少了C003客户的信息。直接复制粘贴会导致数据不完整或错位。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="05-duplicate" data-title="问题 3：数据有重复" data-desc="一对多关系，复制粘贴必然出错">
+      <span class="cw-chapter__index">第 5 章 / 共 7 章</span>
+      <h2 class="cw-chapter__title">问题3：数据有重复</h2>
+      <p class="cw-chapter__desc">一对多关系，复制粘贴必然出错</p>
+
+      <div class="cw-chapter__body">
+        <section class="cw-card cw-card--bad">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">销售记录表（有重复客户）</h3>
+            <span class="cw-badge cw-badge--danger">错误结果</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table"><thead>
+                            <tr>
+                                <th>订单ID</th>
+                                <th>客户ID</th>
+                                <th>销售金额</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1001</td>
+                                <td>C003</td>
+                                <td>1500</td>
+                            </tr>
+                            <tr>
+                                <td>1002</td>
+                                <td>C001</td>
+                                <td>2300</td>
+                            </tr>
+                            <tr>
+                                <td>1003</td>
+                                <td>C003</td>
+                                <td>800</td>
+                            </tr>
+                            <tr>
+                                <td>1004</td>
+                                <td>C002</td>
+                                <td>3200</td>
+                            </tr>
+                            <tr>
+                                <td>1005</td>
+                                <td>C001</td>
+                                <td>1700</td>
+                            </tr>
+                            <tr>
+                                <td>1006</td>
+                                <td>C005</td>
+                                <td>900</td>
+                            </tr>
+                            <tr>
+                                <td>1007</td>
+                                <td>C003</td>
+                                <td>1200</td>
+                            </tr>
+                        </tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">客户信息表</h3>
+            <span class="cw-badge cw-badge--neutral">对照数据</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table"><thead>
+                            <tr>
+                                <th>客户ID</th>
+                                <th>客户姓名</th>
+                                <th>城市</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>C001</td>
+                                <td>张三</td>
+                                <td>北京</td>
+                            </tr>
+                            <tr>
+                                <td>C002</td>
+                                <td>李四</td>
+                                <td>上海</td>
+                            </tr>
+                            <tr>
+                                <td>C003</td>
+                                <td>王五</td>
+                                <td>广州</td>
+                            </tr>
+                            <tr>
+                                <td>C004</td>
+                                <td>赵六</td>
+                                <td>深圳</td>
+                            </tr>
+                            <tr>
+                                <td>C005</td>
+                                <td>钱七</td>
+                                <td>杭州</td>
+                            </tr>
+                        </tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <div class="cw-callout cw-callout--warn">
+          <strong class="cw-callout__title">问题：</strong>
+          <p>客户C001、C003和C005在销售记录中出现多次，但客户信息表中每个客户只有一条记录。复制粘贴无法正确处理这种一对多的关系。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="06-join" data-title="正确方法：关联" data-desc="按共同字段匹配，顺序与缺失都不再是问题">
+      <span class="cw-chapter__index">第 6 章 / 共 7 章</span>
+      <h2 class="cw-chapter__title">正确的方法：使用数据关联（JOIN）操作</h2>
+      <p class="cw-chapter__desc">按共同字段匹配，顺序与缺失都不再是问题</p>
+
+      <div class="cw-chapter__body">
+        <section class="cw-card cw-card--ok">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">通过关联操作合并后的正确结果（基于问题3的数据）</h3>
+            <span class="cw-badge cw-badge--ok">正确结果</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table"><thead>
+                            <tr>
+                                <th>订单ID</th>
+                                <th>客户ID</th>
+                                <th>销售金额</th>
+                                <th>客户姓名</th>
+                                <th>城市</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1001</td>
+                                <td>C003</td>
+                                <td>1500</td>
+                                <td>王五</td>
+                                <td>广州</td>
+                            </tr>
+                            <tr>
+                                <td>1002</td>
+                                <td>C001</td>
+                                <td>2300</td>
+                                <td>张三</td>
+                                <td>北京</td>
+                            </tr>
+                            <tr>
+                                <td>1003</td>
+                                <td>C003</td>
+                                <td>800</td>
+                                <td>王五</td>
+                                <td>广州</td>
+                            </tr>
+                            <tr>
+                                <td>1004</td>
+                                <td>C002</td>
+                                <td>3200</td>
+                                <td>李四</td>
+                                <td>上海</td>
+                            </tr>
+                            <tr>
+                                <td>1005</td>
+                                <td>C001</td>
+                                <td>1700</td>
+                                <td>张三</td>
+                                <td>北京</td>
+                            </tr>
+                            <tr>
+                                <td>1006</td>
+                                <td>C005</td>
+                                <td>900</td>
+                                <td>钱七</td>
+                                <td>杭州</td>
+                            </tr>
+                            <tr>
+                                <td>1007</td>
+                                <td>C003</td>
+                                <td>1200</td>
+                                <td>王五</td>
+                                <td>广州</td>
+                            </tr>
+                        </tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <div class="cw-callout cw-callout--ok">
+          <strong class="cw-callout__title">关联操作的优势：</strong>
+          <p>对于重复出现的客户（如C001、C003和C005），关联操作会正确地为每个订单匹配相应的客户信息，形成一对多的关系。无论数据顺序如何、是否有缺失、是否有重复，关联操作都能根据共同的字段（如客户ID）准确地匹配和合并数据。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="07-compare" data-title="方法对比与结论" data-desc="两种方法各自适用什么场景">
+      <span class="cw-chapter__index">第 7 章 / 共 7 章</span>
+      <h2 class="cw-chapter__title">方法对比与结论</h2>
+      <p class="cw-chapter__desc">两种方法各自适用什么场景</p>
+
+      <div class="cw-chapter__body">
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">为什么需要使用数据关联操作而不是复制粘贴？</h3>
+            <span class="cw-badge cw-badge--info">为什么用关联</span>
+          </div>
+          <div class="cw-card__body">
+            <ul class="cw-list-disc"><li><strong>准确性：</strong>关联操作基于共同字段值进行匹配，确保数据准确性，而复制粘贴依赖于数据顺序</li>
+                <li><strong>健壮性：</strong>即使数据顺序发生变化，关联操作仍能正确匹配数据</li>
+                <li><strong>处理不完整数据：</strong>可以处理一个表中有记录而另一个表中没有对应记录的情况</li>
+                <li><strong>处理重复数据：</strong>能正确处理一对多、多对多等复杂关系</li>
+                <li><strong>可扩展性：</strong>当数据量增大时，关联操作仍然有效，而手动复制粘贴容易出错</li>
+                <li><strong>自动化：</strong>关联操作可以自动化执行，而复制粘贴需要人工干预</li>
+                <li><strong>数据完整性：</strong>关联操作能保持数据的逻辑关系，避免因手动操作导致的错误</li></ul>
+          </div>
+        </section>
+
+        <h3 class="djp-sub">方法对比</h3>
+
+        <div class="cw-compare">
+          <section class="cw-compare__col">
+            <span class="djp-ico"><i class="cw-icon" data-lucide="FileText" data-lucide-size="18"></i></span>
+            <h3 class="cw-compare__title">复制粘贴方法 <span class="cw-badge cw-badge--danger">不推荐</span></h3>
+            <p>适用于：</p>
+            <ul class="cw-list-disc">
+            <li>数据量很小</li>
+            <li>两个表顺序完全一致</li>
+            <li>数据完整无缺失</li>
+            <li>一次性操作</li>
+            </ul>
+            <p>不适用于：</p>
+            <ul class="cw-list-disc">
+            <li>实际工作环境</li>
+            <li>数据经常更新</li>
+            <li>复杂的数据关系</li>
+            </ul>
+          </section>
+          <section class="cw-compare__col cw-compare__col--alt">
+            <span class="djp-ico"><i class="cw-icon" data-lucide="Link" data-lucide-size="18"></i></span>
+            <h3 class="cw-compare__title">数据关联方法 <span class="cw-badge cw-badge--ok">推荐</span></h3>
+            <p>适用于：</p>
+            <ul class="cw-list-disc">
+            <li>所有数据分析场景</li>
+            <li>数据量大的情况</li>
+            <li>数据经常更新</li>
+            <li>复杂的数据关系</li>
+            <li>自动化处理</li>
+            </ul>
+            <p>优势：</p>
+            <ul class="cw-list-disc">
+            <li>准确可靠</li>
+            <li>自动化处理</li>
+            <li>适应性强</li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="cw-callout cw-callout--ok">
+          <strong class="cw-callout__title">结论</strong>
+          <p>虽然在某些特殊情况下复制粘贴看似可以解决问题，但在实际的数据分析工作中，使用数据关联操作是更可靠、更准确、更高效的方法。</p>
+          <p>掌握数据关联操作不仅能帮助我们正确处理数据，还能提高工作效率，避免因手动操作导致的错误。</p>
+        </div>
+
+        <div class="cw-row">
+          <a class="cw-btn cw-btn--primary" href="../datajoinprac/index.html">继续学习数据关联操作的实际操作演示</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+</body>
+</html>

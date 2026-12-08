@@ -1,0 +1,1761 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>内存操作 · 汇编语言</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/memory.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page cw-page--wide">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">汇编语言</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 6 章</li>
+    </ol>
+    <h1 class="cw-title">内存、地址与汇编语言</h1>
+    <p class="cw-lead">理解内存单元、地址、值、左值、右值及汇编语言中的内存操作</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="basics" data-title="基础概念" data-desc="计算机的内存（RAM）就像是一排排的邮箱，每个邮箱都有一个唯一的编号（地址），并且可以存放一些东西（值）。">
+      <span class="cw-chapter__index">第 1 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">基础概念</h2>
+      <p class="cw-chapter__desc">计算机的内存（RAM）就像是一排排的邮箱，每个邮箱都有一个唯一的编号（地址），并且可以存放一些东西（值）。</p>
+      <div class="cw-chapter__body">
+                        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title">什么是内存？</h3></div>
+          <div class="cw-card__body">
+            <p>计算机的内存（RAM）就像是一排排的邮箱，每个邮箱都有一个唯一的编号（地址），并且可以存放一些东西（值）。当我们程序运行时，变量、数据等都存储在这些"邮箱"中。</p>
+          </div>
+        </section>
+                
+                        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title">内存地址 vs 内存值</h3></div>
+          <div class="cw-card__body">
+            <ul>
+                <li><strong>内存地址</strong>：是内存单元的唯一标识，就像门牌号码，通常用十六进制表示</li>
+                <li><strong>内存值</strong>：是存储在该地址处的实际数据，就像邮箱里的信件</li>
+            </ul>
+          </div>
+        </section>
+
+        <div class="cw-tabs" data-kit-tabs>
+          <div class="cw-tabs__bar" role="tablist">
+              <button type="button" class="cw-tabs__tab cw-tabs__tab--on" role="tab" aria-selected="true" data-tab="analogy">生活比喻</button>
+              <button type="button" class="cw-tabs__tab" role="tab" aria-selected="false" data-tab="visual">可视化解释</button>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="analogy">
+                                <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title">生活比喻：图书馆</h3></div>
+              <div class="cw-card__body">
+                <p>想象一个图书馆：</p>
+                <ul>
+                    <li><strong>书架位置</strong> = 内存地址（如 A-3-15）</li>
+                    <li><strong>书架上的书</strong> = 内存值（如《C语言程序设计》）</li>
+                </ul>
+                <p>你可以通过位置找到书，也可以查看位置上有什么书。同样，在程序中，你可以通过地址找到内存单元，也可以查看该地址存储的值。</p>
+              </div>
+            </section>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="visual" hidden>
+            <div class="mem-wrap">
+                <div class="mem-block">
+                    <h3>内存表示</h3>
+                    <div class="mem-cell">
+                        <div class="mem-addr">0x1000</div>
+                        <div class="mem-val">42</div>
+                    </div>
+                    <div class="mem-cell">
+                        <div class="mem-addr">0x1004</div>
+                        <div class="mem-val">3.14</div>
+                    </div>
+                    <div class="mem-cell">
+                        <div class="mem-addr">0x1008</div>
+                        <div class="mem-val">'A'</div>
+                    </div>
+                </div>
+            </div>
+            <p>在这个例子中：</p>
+            <ul>
+                <li>0x1000、0x1004、0x1008 是内存地址</li>
+                <li>42、3.14、'A' 是对应地址存储的值</li>
+            </ul>
+          </div>
+        </div>
+
+                        <section class="demo">
+          <div class="demo__head">
+            <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+            <h3 class="demo__title">交互式体验</h3>
+          </div>
+          <div class="demo__body">
+            <p>点击下面的内存值，看看会发生什么：</p>
+                                <div class="mem-wrap">
+                                    <div class="mem-block" id="interactive-memory">
+                                        <div class="mem-cell">
+                                            <div class="mem-addr">0x2000</div>
+                                            <div class="mem-val" data-address="0x2000" data-value="10">10</div>
+                                        </div>
+                                        <div class="mem-cell">
+                                            <div class="mem-addr">0x2004</div>
+                                            <div class="mem-val" data-address="0x2004" data-value="20">20</div>
+                                        </div>
+                                        <div class="mem-cell">
+                                            <div class="mem-addr">0x2008</div>
+                                            <div class="mem-val" data-address="0x2008" data-value="30">30</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="cw-callout cw-callout--info" id="memory-info" hidden>
+              <p>你点击了内存地址 <strong id="clicked-address"></strong>，其值为 <strong id="clicked-value"></strong></p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="memory" data-title="变量与内存" data-desc="当我们在程序中声明变量时，计算机会在内存中分配空间来存储这些变量的值。">
+      <span class="cw-chapter__index">第 2 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">变量与内存</h2>
+      <p class="cw-chapter__desc">当我们在程序中声明变量时，计算机会在内存中分配空间来存储这些变量的值。</p>
+      <div class="cw-chapter__body">
+                        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title">变量在内存中的表示</h3></div>
+          <div class="cw-card__body">
+            <p>当我们在程序中声明变量时，计算机会在内存中分配空间来存储这些变量的值。每个变量都有一个内存地址和存储在该地址的值。</p>
+          </div>
+        </section>
+                
+                        <div class="code">
+          <pre class="cw-pre"><code><span class="code-comment">// C语言变量声明示例</span>
+<span class="code-keyword">int</span> age = <span class="code-number">25</span>;        <span class="code-comment">// 整型变量</span>
+<span class="code-keyword">float</span> price = <span class="code-number">19.99</span>;     <span class="code-comment">// 浮点型变量</span>
+<span class="code-keyword">char</span> grade = <span class="code-string">'A'</span>;        <span class="code-comment">// 字符型变量</span></code></pre>
+        </div>
+                
+                        <section class="demo">
+          <div class="demo__head">
+            <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+            <h3 class="demo__title">变量内存布局模拟器</h3>
+          </div>
+          <div class="demo__body">
+            <div class="form-grid">
+<div class="cw-field">
+          <label class="cw-field__label" for="var-type">变量类型:</label>
+          <select class="cw-field__input" id="var-type">
+                    <option value="int">int (整型, 4字节)</option>
+                    <option value="float">float (浮点型, 4字节)</option>
+                    <option value="char">char (字符型, 1字节)</option>
+                    <option value="double">double (双精度, 8字节)</option>
+                </select>
+        </div>
+            <div class="cw-field">
+          <label class="cw-field__label" for="var-name">变量名:</label>
+          <input class="cw-field__input" type="text" id="var-name" placeholder="例如: myVar">
+        </div>
+            <div class="cw-field">
+          <label class="cw-field__label" for="var-value">变量值:</label>
+          <input class="cw-field__input" type="text" id="var-value" placeholder="例如: 42">
+            <p class="demo-msg" id="var-msg" hidden></p>
+        </div>
+            </div>
+            <button type="button" class="cw-btn" id="add-variable">添加变量</button>
+            <button type="button" class="cw-btn cw-btn--ghost" id="clear-memory">清空内存</button>
+
+            <div id="memory-visualization" class="mem-wrap">
+                <!-- 内存可视化将在这里动态生成 -->
+            </div>
+          </div>
+        </section>
+                
+                        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title">内存对齐</h3></div>
+          <div class="cw-card__body">
+            <p>为了提高访问效率，不同类型的变量通常会按照特定的规则在内存中对齐。这就是为什么在上面的例子中，即使char只占1字节，下一个变量也可能不会紧接着它存储。</p>
+          </div>
+        </section>
+                
+                        <section class="demo">
+          <div class="demo__head">
+            <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+            <h3 class="demo__title">内存对齐演示</h3>
+          </div>
+          <div class="demo__body">
+            <div class="btn-row">
+                <button type="button" class="cw-btn" id="show-aligned">显示对齐内存</button>
+                <button type="button" class="cw-btn" id="show-packed">显示紧凑内存</button>
+            </div>
+
+            <div id="alignment-demo" class="mem-wrap">
+                <!-- 对齐演示将在这里动态生成 -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="lvalue-rvalue" data-title="左值与右值" data-desc="在C语言中，表达式可以分为左值(lvalue)和右值(rvalue)。">
+      <span class="cw-chapter__index">第 3 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">左值与右值</h2>
+      <p class="cw-chapter__desc">在C语言中，表达式可以分为左值(lvalue)和右值(rvalue)。</p>
+      <div class="cw-chapter__body">
+                        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title">什么是左值和右值？</h3></div>
+          <div class="cw-card__body">
+            <p>在C语言中，表达式可以分为左值(lvalue)和右值(rvalue)：</p>
+            <ul>
+                <li><strong>左值 (lvalue)</strong>：指向内存位置的表达式，可以出现在赋值运算符的左边</li>
+                <li><strong>右值 (rvalue)</strong>：存储在内存中某个位置的数据值，只能出现在赋值运算符的右边</li>
+            </ul>
+          </div>
+        </section>
+                
+                        <div class="code">
+          <pre class="cw-pre"><code><span class="code-keyword">int</span> x = <span class="code-number">10</span>;  <span class="code-comment">// x是左值，10是右值</span>
+<span class="code-keyword">int</span> y = x;       <span class="code-comment">// y是左值，x是左值但在这里作为右值使用</span>
+x = x + <span class="code-number">1</span>;       <span class="code-comment">// 左边的x是左值，右边的x是右值</span></code></pre>
+        </div>
+
+        <div class="cw-tabs" data-kit-tabs>
+          <div class="cw-tabs__bar" role="tablist">
+              <button type="button" class="cw-tabs__tab cw-tabs__tab--on" role="tab" aria-selected="true" data-tab="lvalue-explanation">左值详解</button>
+              <button type="button" class="cw-tabs__tab" role="tab" aria-selected="false" data-tab="rvalue-explanation">右值详解</button>
+              <button type="button" class="cw-tabs__tab" role="tab" aria-selected="false" data-tab="examples">示例分析</button>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="lvalue-explanation">
+                                <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title">左值特点</h3></div>
+              <div class="cw-card__body">
+                <ul>
+                    <li>有明确的内存地址</li>
+                    <li>可以赋值（除非是const）</li>
+                    <li>可以取地址（使用&运算符）</li>
+                    <li>生命周期不限于当前表达式</li>
+                </ul>
+              </div>
+            </section>
+                    
+                                <div class="code">
+              <pre class="cw-pre"><code><span class="code-keyword">int</span> a = <span class="code-number">5</span>;     <span class="code-comment">// a是左值</span>
+<span class="code-keyword">int</span>* ptr = &amp;a;   <span class="code-comment">// 可以取a的地址</span>
+a = <span class="code-number">10</span>;         <span class="code-comment">// 可以给a赋值</span>
+<span class="code-keyword">int</span>& ref = a;    <span class="code-comment">// 可以引用a（C++）</span></code></pre>
+            </div>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="rvalue-explanation" hidden>
+                                <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title">右值特点</h3></div>
+              <div class="cw-card__body">
+                <ul>
+                    <li>通常是临时值或字面量</li>
+                    <li>不能赋值</li>
+                    <li>不能取地址</li>
+                    <li>生命周期可能限于当前表达式</li>
+                </ul>
+              </div>
+            </section>
+                    
+                                <div class="code">
+              <pre class="cw-pre"><code><span class="code-keyword">int</span> b = <span class="code-number">20</span>;     <span class="code-comment">// 20是右值（字面量）</span>
+<span class="code-keyword">int</span> c = a + b;    <span class="code-comment">// a+b的结果是右值（临时值）</span>
+<span class="code-comment">// 以下操作是非法的：</span>
+<span class="code-comment">// 10 = a;      // 错误：不能给字面量赋值</span>
+<span class="code-comment">// &(a+b) = c;  // 错误：不能取临时值的地址</span></code></pre>
+            </div>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="examples" hidden>
+                                <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title">示例分析</h3></div>
+              <div class="cw-card__body">
+                <p>让我们分析一些表达式中的左值和右值：</p>
+              </div>
+            </section>
+                    
+                                <section class="demo">
+              <div class="demo__head">
+                <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+              </div>
+              <div class="demo__body">
+                <div class="cw-field">
+              <label class="cw-field__label" for="expression-input">输入C语言表达式:</label>
+              <input class="cw-field__input" type="text" id="expression-input" placeholder="例如: x = y + 5">
+                <p class="demo-msg" id="expr-msg" hidden></p>
+            </div>
+                <button type="button" class="cw-btn" id="analyze-expression">分析表达式</button>
+
+                <div id="expression-analysis" hidden>
+                    <h4>分析结果:</h4>
+                    <div id="lvalues">
+                        <strong>左值:</strong>
+                        <ul id="lvalue-list"></ul>
+                    </div>
+                    <div id="rvalues">
+                        <strong>右值:</strong>
+                        <ul id="rvalue-list"></ul>
+                    </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+                        <section class="demo">
+          <div class="demo__head">
+            <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+            <h3 class="demo__title">左值右值交互演示</h3>
+          </div>
+          <div class="demo__body">
+            <p>下面的代码模拟了赋值操作中左值和右值的行为：</p>
+                    
+                                <div class="code">
+              <pre class="cw-pre"><code><span class="code-keyword">int</span> a = <span class="code-number">5</span>;
+<span class="code-keyword">int</span> b = <span class="code-number">10</span>;
+<span class="code-keyword">int</span> c = <span class="code-number">0</span>;</code></pre>
+            </div>
+                    
+                                <div class="btn-row">
+                                    <button type="button" class="cw-btn" id="execute-assignment">执行 c = a + b</button>
+                                    <button type="button" class="cw-btn" id="reset-values">重置值</button>
+                                </div>
+                    
+                                <div class="mem-wrap">
+                                    <div class="mem-block">
+                                        <h3>变量状态</h3>
+                                        <div class="mem-cell">
+                                            <div class="mem-addr">变量 a</div>
+                                            <div class="mem-val" id="var-a">5</div>
+                                        </div>
+                                        <div class="mem-cell">
+                                            <div class="mem-addr">变量 b</div>
+                                            <div class="mem-val" id="var-b">10</div>
+                                        </div>
+                                        <div class="mem-cell">
+                                            <div class="mem-addr">变量 c</div>
+                                            <div class="mem-val" id="var-c">0</div>
+                                        </div>
+                                    </div>
+                                </div>
+                    
+                                <div class="cw-callout cw-callout--info" id="assignment-explanation" hidden>
+              <p>在这个赋值操作中：</p>
+              <ul>
+                  <li><strong>c</strong> 是左值，它接收赋值的结果</li>
+                  <li><strong>a + b</strong> 的结果是右值，它是临时计算出的值</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="pointers" data-title="指针概念" data-desc="指针是一种特殊的变量，它存储的是另一个变量的内存地址，而不是直接的值。">
+      <span class="cw-chapter__index">第 4 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">指针概念</h2>
+      <p class="cw-chapter__desc">指针是一种特殊的变量，它存储的是另一个变量的内存地址，而不是直接的值。</p>
+      <div class="cw-chapter__body">
+                        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title">什么是指针？</h3></div>
+          <div class="cw-card__body">
+            <p>指针是一种特殊的变量，它存储的是另一个变量的内存地址，而不是直接的值。通过指针，我们可以间接访问和操作内存中的数据。</p>
+          </div>
+        </section>
+                
+                        <div class="code">
+          <pre class="cw-pre"><code><span class="code-keyword">int</span> num = <span class="code-number">42</span>;      <span class="code-comment">// 普通整型变量</span>
+<span class="code-keyword">int</span>* ptr = &amp;num;     <span class="code-comment">// 指针变量，存储num的地址</span>
+
+<span class="code-comment">// 访问方式：</span>
+<span class="code-comment">// num: 直接访问值 (42)</span>
+<span class="code-comment">// *ptr: 间接访问值 (42)</span>
+<span class="code-comment">// ptr: 指针本身的值 (num的地址)</span>
+<span class="code-comment">// &amp;num: num的地址</span></code></pre>
+        </div>
+                
+                        <section class="demo">
+          <div class="demo__head">
+            <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+            <h3 class="demo__title">指针可视化</h3>
+          </div>
+          <div class="demo__body">
+            <div class="ptr-diagram">
+  <div class="mem-block">
+    <h3>普通变量</h3>
+    <div class="mem-cell">
+      <div class="mem-addr" id="var-address">0x3000</div>
+      <div class="mem-val" id="ptr-var-value">42</div>
+    </div>
+    <p class="mem-name">变量名: num</p>
+  </div>
+  <div class="ptr-arrow">→</div>
+  <div class="ptr-box">
+    <div class="ptr-box__name">指针 ptr</div>
+    <div class="ptr-box__val" id="pointer-value">0x3000</div>
+    <div class="ptr-box__hint">指向 num 的地址</div>
+  </div>
+</div>
+                    
+                                <div class="btn-row">
+                                    <button type="button" class="cw-btn" id="change-value">改变 num 的值</button>
+                                    <button type="button" class="cw-btn" id="change-pointer">改变指针指向</button>
+                                    <button type="button" class="cw-btn" id="reset-pointer-demo">重置演示</button>
+                                </div>
+                    
+                                <div class="cw-callout cw-callout--info" id="pointer-explanation" hidden>
+              <p id="pointer-explanation-text"></p>
+            </div>
+          </div>
+        </section>
+
+        <div class="cw-tabs" data-kit-tabs>
+          <div class="cw-tabs__bar" role="tablist">
+              <button type="button" class="cw-tabs__tab cw-tabs__tab--on" role="tab" aria-selected="true" data-tab="pointer-operations">指针操作</button>
+              <button type="button" class="cw-tabs__tab" role="tab" aria-selected="false" data-tab="pointer-arithmetic">指针算术</button>
+              <button type="button" class="cw-tabs__tab" role="tab" aria-selected="false" data-tab="common-mistakes">常见错误</button>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="pointer-operations">
+                                <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title">基本指针操作</h3></div>
+              <div class="cw-card__body">
+                <ul>
+                    <li><strong>&</strong> 取地址运算符：获取变量的地址</li>
+                    <li><strong>*</strong> 解引用运算符：获取指针指向地址的值</li>
+                </ul>
+              </div>
+            </section>
+                    
+                                <section class="demo">
+              <div class="demo__head">
+                <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+                <h3 class="demo__title">指针操作交互演示</h3>
+              </div>
+              <div class="demo__body">
+                <div class="code">
+                  <pre class="cw-pre"><code><span class="code-keyword">int</span> value = <span class="code-number">100</span>;
+<span class="code-keyword">int</span>* p = &amp;value;</code></pre>
+                </div>
+                        
+                                        <div class="mem-wrap">
+                                            <div class="mem-block">
+                                                <h3>内存状态</h3>
+                                                <div class="mem-cell">
+                                                    <div class="mem-addr" id="value-address">0x4000</div>
+                                                    <div class="mem-val" id="value-content">100</div>
+                                                </div>
+            <p class="mem-name">变量: value</p>
+                                            </div>
+                            
+                                            <div class="mem-block">
+                                                <h3>指针状态</h3>
+                                                <div class="mem-cell">
+                                                    <div class="mem-addr" id="pointer-address">0x5000</div>
+                                                    <div class="mem-val" id="pointer-content">0x4000</div>
+                                                </div>
+            <p class="mem-name">指针: p</p>
+                                            </div>
+                                        </div>
+                        
+                                        <div class="btn-row">
+                                            <button type="button" class="cw-btn" id="show-address">显示 &amp;value</button>
+                                            <button type="button" class="cw-btn" id="show-pointer-value">显示 p</button>
+                                            <button type="button" class="cw-btn" id="show-dereferenced">显示 *p</button>
+                                            <button type="button" class="cw-btn" id="modify-through-pointer">通过指针修改值</button>
+                                        </div>
+                        
+                                        <div id="pointer-operation-result" class="term-log" hidden>
+                                            <!-- 操作结果将在这里显示 -->
+                                        </div>
+              </div>
+            </section>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="pointer-arithmetic" hidden>
+                                <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title">指针算术</h3></div>
+              <div class="cw-card__body">
+                <p>指针可以进行加减运算，但不是简单的数值加减，而是根据指针指向的类型移动相应的字节数。</p>
+              </div>
+            </section>
+                    
+                                <div class="code">
+              <pre class="cw-pre"><code><span class="code-keyword">int</span> arr[] = {<span class="code-number">10</span>, <span class="code-number">20</span>, <span class="code-number">30</span>, <span class="code-number">40</span>};
+<span class="code-keyword">int</span>* p = arr;  <span class="code-comment">// 指向数组第一个元素</span>
+
+p++;        <span class="code-comment">// 移动到下一个int元素(4字节)</span>
+p += <span class="code-number">2</span>;  <span class="code-comment">// 移动两个int元素(8字节)</span></code></pre>
+            </div>
+                    
+                                <section class="demo">
+              <div class="demo__head">
+                <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+                <h3 class="demo__title">指针算术可视化</h3>
+              </div>
+              <div class="demo__body">
+                <p class="demo-msg" id="array-msg" hidden></p>
+<div id="array-visualization" class="mem-wrap">
+                                            <!-- 数组可视化将在这里动态生成 -->
+                                        </div>
+                        
+                                        <div class="btn-row">
+                                            <button type="button" class="cw-btn" id="init-array">初始化数组</button>
+                                            <button type="button" class="cw-btn" id="move-pointer-next">指针++</button>
+                                            <button type="button" class="cw-btn" id="move-pointer-prev">指针--</button>
+                                            <button type="button" class="cw-btn" id="reset-array-demo">重置</button>
+                                        </div>
+                        
+                                        <div class="cw-callout cw-callout--info" id="pointer-position" hidden>
+                  <p>当前指针位置: <strong id="current-index"></strong></p>
+                  <p>指针指向的值: <strong id="current-value"></strong></p>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="common-mistakes" hidden>
+                                <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title">常见指针错误</h3></div>
+              <div class="cw-card__body">
+                <ul>
+                    <li><strong>空指针解引用</strong>：对NULL指针进行解引用操作</li>
+                    <li><strong>野指针</strong>：指向未知内存区域的指针</li>
+                    <li><strong>悬空指针</strong>：指向已释放内存的指针</li>
+                    <li><strong>越界访问</strong>：访问超出分配内存范围的数据</li>
+                </ul>
+              </div>
+            </section>
+                    
+                                <section class="demo">
+              <div class="demo__head">
+                <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+                <h3 class="demo__title">错误示例演示</h3>
+              </div>
+              <div class="demo__body">
+                <div class="btn-row">
+                    <button type="button" class="cw-btn" id="show-null-pointer">空指针错误</button>
+                    <button type="button" class="cw-btn" id="show-dangling-pointer">悬空指针错误</button>
+                    <button type="button" class="cw-btn" id="show-out-of-bounds">越界访问错误</button>
+                </div>
+
+                <div id="error-demo" class="term-log" hidden>
+                    <!-- 错误演示将在这里显示 -->
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="assembly" data-title="汇编与内存" data-desc="在汇编语言中，我们直接操作内存地址和寄存器，这与C语言中的指针概念密切相关。">
+      <span class="cw-chapter__index">第 5 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">汇编与内存</h2>
+      <p class="cw-chapter__desc">在汇编语言中，我们直接操作内存地址和寄存器，这与C语言中的指针概念密切相关。</p>
+      <div class="cw-chapter__body">
+                        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title">汇编语言中的内存操作</h3></div>
+          <div class="cw-card__body">
+            <p>在汇编语言中，我们直接操作内存地址和寄存器，这与C语言中的指针概念密切相关。理解C语言的指针有助于掌握汇编语言的内存操作。</p>
+          </div>
+        </section>
+
+        <div class="cw-tabs" data-kit-tabs>
+          <div class="cw-tabs__bar" role="tablist">
+              <button type="button" class="cw-tabs__tab cw-tabs__tab--on" role="tab" aria-selected="true" data-tab="c-vs-assembly">C与汇编对比</button>
+              <button type="button" class="cw-tabs__tab" role="tab" aria-selected="false" data-tab="registers">寄存器与内存</button>
+              <button type="button" class="cw-tabs__tab" role="tab" aria-selected="false" data-tab="addressing">寻址方式</button>
+              <button type="button" class="cw-tabs__tab" role="tab" aria-selected="false" data-tab="stack-operations">栈操作</button>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="c-vs-assembly">
+                                <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title">C语言与汇编语言的内存操作对比</h3></div>
+              <div class="cw-card__body">
+                <p>下面我们对比C语言中的指针操作与对应的汇编指令，帮助你理解两者之间的关系。</p>
+              </div>
+            </section>
+                    
+                                <div class="code">
+              <div class="code__head"><span class="code__title">基本变量操作</span></div>
+              <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-keyword">int</span> x = <span class="code-number">10</span>;
+<span class="code-keyword">int</span>* p = &amp;x;
+*p = <span class="code-number">20</span>;</code></pre>
+            </div>
+                    
+                                <div class="code">
+              <pre class="cw-pre"><code><span class="code-comment">对应的x86汇编代码</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">4</span>], <span class="code-number">0Ah</span>    <span class="code-comment">; int x = 10</span>
+<span class="code-keyword">lea</span> eax, [ebp-<span class="code-number">4</span>]                 <span class="code-comment">; int* p = &amp;x (加载有效地址)</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">8</span>], eax        <span class="code-comment">; 存储指针p</span>
+<span class="code-keyword">mov</span> eax, [ebp-<span class="code-number">8</span>]                <span class="code-comment">; 加载指针p的值</span>
+<span class="code-keyword">mov</span> dword ptr [eax], <span class="code-number">14h</span>           <span class="code-comment">; *p = 20</span></code></pre>
+            </div>
+                    
+                                <div class="code">
+              <div class="code__head"><span class="code__title">数组操作</span></div>
+              <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-keyword">int</span> arr[<span class="code-number">5</span>] = {<span class="code-number">1</span>, <span class="code-number">2</span>, <span class="code-number">3</span>, <span class="code-number">4</span>, <span class="code-number">5</span>};
+<span class="code-keyword">int</span> sum = <span class="code-number">0</span>;
+<span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i < <span class="code-number">5</span>; i++) {
+    sum += arr[i];
+}</code></pre>
+            </div>
+                    
+                                <div class="code">
+              <pre class="cw-pre"><code><span class="code-comment">对应的x86汇编代码</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">20h</span>], <span class="code-number">1</span>     <span class="code-comment">; arr[0] = 1</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">1Ch</span>], <span class="code-number">2</span>     <span class="code-comment">; arr[1] = 2</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">18h</span>], <span class="code-number">3</span>     <span class="code-comment">; arr[2] = 3</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">14h</span>], <span class="code-number">4</span>     <span class="code-comment">; arr[3] = 4</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">10h</span>], <span class="code-number">5</span>     <span class="code-comment">; arr[4] = 5</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">24h</span>], <span class="code-number">0</span>     <span class="code-comment">; sum = 0</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">8</span>], <span class="code-number">0</span>      <span class="code-comment">; i = 0</span>
+<span class="code-keyword">jmp</span> loop_condition
+loop_start:
+<span class="code-keyword">mov</span> eax, [ebp-<span class="code-number">8</span>]                <span class="code-comment">; 加载i</span>
+<span class="code-keyword">mov</span> ecx, [ebp+eax*<span class="code-number">4</span>-<span class="code-number">20h</span>]        <span class="code-comment">; 加载arr[i]</span>
+<span class="code-keyword">add</span> [ebp-<span class="code-number">24h</span>], ecx               <span class="code-comment">; sum += arr[i]</span>
+<span class="code-keyword">inc</span> dword ptr [ebp-<span class="code-number">8</span>]             <span class="code-comment">; i++</span>
+loop_condition:
+<span class="code-keyword">cmp</span> dword ptr [ebp-<span class="code-number">8</span>], <span class="code-number">5</span>       <span class="code-comment">; 比较 i < 5</span>
+<span class="code-keyword">jl</span> loop_start                     <span class="code-comment">; 如果i < 5，继续循环</span></code></pre>
+            </div>
+                    
+                                <div class="code">
+              <div class="code__head"><span class="code__title">指针算术操作</span></div>
+              <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-keyword">int</span> arr[] = {<span class="code-number">10</span>, <span class="code-number">20</span>, <span class="code-number">30</span>, <span class="code-number">40</span>};
+<span class="code-keyword">int</span>* p = arr;
+p++;                    <span class="code-comment">; 指针向后移动一个元素</span>
+<span class="code-keyword">int</span> value = *p;      <span class="code-comment">; 获取指针指向的值</span></code></pre>
+            </div>
+                    
+                                <div class="code">
+              <pre class="cw-pre"><code><span class="code-comment">对应的x86汇编代码</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">10h</span>], <span class="code-number">0Ah</span>   <span class="code-comment">; arr[0] = 10</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">0Ch</span>], <span class="code-number">14h</span>   <span class="code-comment">; arr[1] = 20</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">8</span>], <span class="code-number">1Eh</span>    <span class="code-comment">; arr[2] = 30</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">4</span>], <span class="code-number">28h</span>    <span class="code-comment">; arr[3] = 40</span>
+<span class="code-keyword">lea</span> eax, [ebp-<span class="code-number">10h</span>]               <span class="code-comment">; p = arr (获取数组地址)</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">14h</span>], eax      <span class="code-comment">; 存储指针p</span>
+<span class="code-keyword">mov</span> eax, [ebp-<span class="code-number">14h</span>]              <span class="code-comment">; 加载指针p</span>
+<span class="code-keyword">add</span> eax, <span class="code-number">4</span>                     <span class="code-comment">; p++ (指针向后移动4字节，因为int是4字节)</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">14h</span>], eax      <span class="code-comment">; 存储更新后的指针p</span>
+<span class="code-keyword">mov</span> eax, [ebp-<span class="code-number">14h</span>]              <span class="code-comment">; 加载指针p</span>
+<span class="code-keyword">mov</span> eax, [eax]                   <span class="code-comment">; value = *p (获取指针指向的值)</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">18h</span>], eax      <span class="code-comment">; 存储value</span></code></pre>
+            </div>
+                    
+                                <div class="code">
+              <div class="code__head"><span class="code__title">函数调用与栈操作</span></div>
+              <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-keyword">int</span> add(<span class="code-keyword">int</span> a, <span class="code-keyword">int</span> b) {
+    <span class="code-keyword">return</span> a + b;
+}
+<span class="code-keyword">int</span> result = add(<span class="code-number">5</span>, <span class="code-number">3</span>);</code></pre>
+            </div>
+                    
+                                <div class="code">
+              <pre class="cw-pre"><code><span class="code-comment">对应的x86汇编代码</span>
+<span class="code-comment">; 调用add函数</span>
+<span class="code-keyword">push</span> <span class="code-number">3</span>                         <span class="code-comment">; 压入第二个参数b</span>
+<span class="code-keyword">push</span> <span class="code-number">5</span>                         <span class="code-comment">; 压入第一个参数a</span>
+<span class="code-keyword">call</span> add                        <span class="code-comment">; 调用add函数</span>
+<span class="code-keyword">add</span> esp, <span class="code-number">8</span>                   <span class="code-comment">; 清理栈(移除参数)</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">4</span>], eax      <span class="code-comment">; result = eax(函数返回值)</span>
+
+<span class="code-comment">; add函数实现</span>
+add:
+<span class="code-keyword">push</span> ebp                        <span class="code-comment">; 保存旧的基址指针</span>
+<span class="code-keyword">mov</span> ebp, esp                    <span class="code-comment">; 设置新的基址指针</span>
+<span class="code-keyword">mov</span> eax, [ebp+<span class="code-number">8</span>]               <span class="code-comment">; 加载参数a (EBP+8)</span>
+<span class="code-keyword">add</span> eax, [ebp+<span class="code-number">12</span>]              <span class="code-comment">; 加上参数b (EBP+12)</span>
+<span class="code-keyword">pop</span> ebp                         <span class="code-comment">; 恢复旧的基址指针</span>
+<span class="code-keyword">ret</span>                             <span class="code-comment">; 返回，结果在EAX中</span></code></pre>
+            </div>
+                    
+                                <section class="demo">
+              <div class="demo__head">
+                <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+                <h3 class="demo__title">交互式对比演示</h3>
+              </div>
+              <div class="demo__body">
+                <p>选择不同的C语言操作，查看对应的汇编代码：</p>
+                        
+                                        <div class="cw-field">
+              <label class="cw-field__label" for="c-operation">选择C语言操作:</label>
+              <select class="cw-field__input" id="c-operation">
+                                                <option value="assignment">简单赋值: x = 10</option>
+                                                <option value="address">取地址: p = &amp;x</option>
+                                                <option value="dereference">解引用: *p = 20</option>
+                                                <option value="pointer-arithmetic">指针算术: p++</option>
+                                                <option value="array-access">数组访问: arr[2]</option>
+                                                <option value="function-call">函数调用: add(5, 3)</option>
+                                            </select>
+            </div>
+                        
+                                        <button type="button" class="cw-btn" id="show-assembly">显示对应汇编代码</button>
+                        
+                                        <div id="assembly-comparison" hidden>
+                                            <div class="code">
+  <pre class="cw-pre" id="c-code"></pre>
+</div>
+                            
+                                            <div class="code">
+  <pre class="cw-pre" id="assembly-code"></pre>
+</div>
+                            
+                                            <div class="cw-callout cw-callout--info">
+                  <p id="assembly-explanation"></p>
+                </div>
+                                        </div>
+              </div>
+            </section>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="registers" hidden>
+                                <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title">寄存器与内存的关系</h3></div>
+              <div class="cw-card__body">
+                <p>在汇编语言中，寄存器是CPU内部的高速存储单元，用于临时存放数据和地址。内存则是外部存储，速度较慢但容量大。理解寄存器与内存的关系对于学习汇编语言至关重要。</p>
+              </div>
+            </section>
+                    
+                                <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title">寄存器类型</h3></div>
+              <div class="cw-card__body">
+                <ul>
+                    <li><strong>通用寄存器</strong>：EAX, EBX, ECX, EDX - 用于存储数据和进行算术运算</li>
+                    <li><strong>指针寄存器</strong>：ESP, EBP - 用于管理栈帧</li>
+                    <li><strong>索引寄存器</strong>：ESI, EDI - 用于字符串操作和数组索引</li>
+                    <li><strong>指令指针</strong>：EIP - 指向下一条要执行的指令</li>
+                </ul>
+              </div>
+            </section>
+                    
+                                <div class="code">
+              <div class="code__head"><span class="code__title">寄存器与内存交互</span></div>
+              <p>寄存器与内存之间的数据传输是汇编程序中最常见的操作：</p>
+              <pre class="cw-pre"><code>mov eax, [ebx]      ; 将EBX指向的内存值加载到EAX
+mov [ecx], edx       ; 将EDX的值存入ECX指向的内存位置
+lea eax, [ebp-4]     ; 将EBP-4的地址加载到EAX</code></pre>
+            </div>
+                    
+                                <section class="demo">
+              <div class="demo__head">
+                <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+                <h3 class="demo__title">寄存器可视化</h3>
+              </div>
+              <div class="demo__body">
+                <div class="mem-wrap">
+                    <div class="mem-block">
+                        <h3>CPU寄存器</h3>
+                        <div class="mem-cell">
+                            <div class="mem-addr">EAX</div>
+                            <div class="mem-val" id="reg-eax">0x00000000</div>
+                        </div>
+                        <div class="mem-cell">
+                            <div class="mem-addr">EBX</div>
+                            <div class="mem-val" id="reg-ebx">0x00000000</div>
+                        </div>
+                        <div class="mem-cell">
+                            <div class="mem-addr">ECX</div>
+                            <div class="mem-val" id="reg-ecx">0x00000000</div>
+                        </div>
+                        <div class="mem-cell">
+                            <div class="mem-addr">EDX</div>
+                            <div class="mem-val" id="reg-edx">0x00000000</div>
+                        </div>
+                        <div class="mem-cell">
+                            <div class="mem-addr">ESP</div>
+                            <div class="mem-val" id="reg-esp">0x0012FF00</div>
+                        </div>
+                        <div class="mem-cell">
+                            <div class="mem-addr">EBP</div>
+                            <div class="mem-val" id="reg-ebp">0x0012FF80</div>
+                        </div>
+                    </div>
+    
+                    <div class="mem-block">
+                        <h3>内存区域</h3>
+                        <div class="mem-cell">
+                            <div class="mem-addr">0x0012FF80</div>
+                            <div class="mem-val" id="mem-ebp-content">0x0012FFA0</div>
+                        </div>
+                        <div class="mem-cell">
+                            <div class="mem-addr">0x0012FF7C</div>
+                            <div class="mem-val" id="mem-local1">0x0000000A</div>
+                        </div>
+                        <div class="mem-cell">
+                            <div class="mem-addr">0x0012FF78</div>
+                            <div class="mem-val" id="mem-local2">0x00000014</div>
+                        </div>
+                        <div class="mem-cell">
+                            <div class="mem-addr">0x0012FF74</div>
+                            <div class="mem-val" id="mem-local3">0x00000000</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="button" class="cw-btn" id="load-into-eax">加载内存值到EAX</button>
+                    <button type="button" class="cw-btn" id="store-from-eax">将EAX值存入内存</button>
+                    <button type="button" class="cw-btn" id="copy-register">复制寄存器值</button>
+                    <button type="button" class="cw-btn" id="reset-registers">重置寄存器</button>
+                </div>
+
+                <div id="register-operation-result" class="term-log" hidden>
+                    <!-- 寄存器操作结果将在这里显示 -->
+                </div>
+              </div>
+            </section>
+                    
+                                <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title">常用寄存器说明</h3></div>
+              <div class="cw-card__body">
+                <ul>
+                    <li><strong>EAX</strong>: 累加器寄存器，常用于算术运算和函数返回值</li>
+                    <li><strong>EBX</strong>: 基址寄存器，常用于存储内存地址</li>
+                    <li><strong>ECX</strong>: 计数寄存器，常用于循环计数</li>
+                    <li><strong>EDX</strong>: 数据寄存器，常用于乘除运算和I/O操作</li>
+                    <li><strong>ESP</strong>: 栈指针寄存器，指向栈顶</li>
+                    <li><strong>EBP</strong>: 基址指针寄存器，指向栈帧底部</li>
+                </ul>
+              </div>
+            </section>
+                    
+                                <div class="cw-callout cw-callout--warn">
+              <p><strong>提示：</strong>在汇编语言中，寄存器与内存之间的数据传输是通过MOV指令实现的。方括号[]表示内存访问，没有方括号表示直接访问寄存器。</p>
+            </div>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="addressing" hidden>
+                                <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title">汇编语言的寻址方式</h3></div>
+              <div class="cw-card__body">
+                <p>汇编语言提供了多种寻址方式，用于指定操作数的位置。这些寻址方式与C语言中的指针和数组操作密切相关。</p>
+              </div>
+            </section>
+
+            <div class="cw-table-wrap">
+              <table class="cw-table mode-table">
+                <thead>
+                  <tr><th>寻址方式</th><th>示例指令</th><th>有效地址</th><th>说明</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>立即寻址</td><td class="mode-eg">mov eax, 1234h</td><td>无（操作数就在指令中）</td><td>操作数直接包含在指令中，类似于C语言中的常量或字面量。这是最简单的寻址方式，操作数是指令的一部分。</td></tr>
+                  <tr><td>寄存器寻址</td><td class="mode-eg">mov eax, ebx</td><td>无（操作数在寄存器中）</td><td>操作数位于寄存器中，这是最快的寻址方式，因为寄存器在CPU内部，访问速度最快。</td></tr>
+                  <tr><td>直接寻址</td><td class="mode-eg">mov eax, [1234h]</td><td>1234h</td><td>操作数位于内存中，指令中直接包含内存地址。这种方式常用于访问全局变量和静态变量。</td></tr>
+                  <tr><td>间接寻址</td><td class="mode-eg">mov eax, [ebx]</td><td>EBX 的值</td><td>操作数的地址存储在寄存器中，类似于C语言中的指针解引用。这是最常用的内存访问方式。</td></tr>
+                  <tr><td>变址寻址</td><td class="mode-eg">mov eax, [ebx + ecx*4 + 8]</td><td>EBX + ECX×4 + 8</td><td>操作数的地址由基址寄存器、变址寄存器、比例因子和偏移量组合得到，常用于数组访问和结构体成员访问。</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="modes">
+
+            <section class="mode">
+              <div class="mode__head">
+                <span class="mode__no">01</span>
+                <h4 class="mode__title">立即寻址</h4>
+              </div>
+              <div class="mode__body">
+                                        <div class="code">
+                  <pre class="cw-pre"><code><span class="code-keyword">mov</span> eax, <span class="code-number">1234h</span>    <span class="code-comment">; 将立即数1234h加载到EAX寄存器</span>
+<span class="code-keyword">add</span> eax, <span class="code-number">10</span>       <span class="code-comment">; 将EAX寄存器的值加上立即数10</span>
+<span class="code-keyword">cmp</span> eax, <span class="code-number">0</span>        <span class="code-comment">; 将EAX寄存器的值与立即数0比较</span>
+<span class="code-keyword">and</span> eax, <span class="code-number">0FFh</span>     <span class="code-comment">; 将EAX寄存器的值与0FFh进行按位与操作</span>
+<span class="code-keyword">shl</span> eax, <span class="code-number">2</span>        <span class="code-comment">; 将EAX寄存器的值左移2位（乘以4）</span></code></pre>
+                </div>
+                                        <section class="cw-card">
+                  <div class="cw-card__head"><h3 class="cw-card__title">立即寻址说明</h3></div>
+                  <div class="cw-card__body">
+                    <p>操作数直接包含在指令中，类似于C语言中的常量或字面量。这是最简单的寻址方式，操作数是指令的一部分。</p>
+                    <p>C语言对应：<code>int x = 0x1234;</code></p>
+                    <p>立即寻址方式在汇编语言中非常常见，它允许程序员直接在指令中指定常量值，而不需要从内存或寄存器中获取。</p>
+                  </div>
+                </section>
+                                        <div class="code">
+                  <div class="code__head"><span class="code__title">更多立即寻址示例</span></div>
+                  <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-keyword">int</span> x = <span class="code-number">42</span>;
+<span class="code-keyword">int</span> y = x + <span class="code-number">10</span>;
+<span class="code-keyword">if</span> (x == <span class="code-number">0</span>) { <span class="code-comment">/* ... */</span> }
+<span class="code-keyword">int</span> z = x & <span class="code-number">0xFF</span>;
+
+<span class="code-comment">对应的汇编代码</span>
+<span class="code-keyword">mov</span> eax, <span class="code-number">42</span>         <span class="code-comment">; x = 42</span>
+<span class="code-keyword">mov</span> ebx, eax
+<span class="code-keyword">add</span> ebx, <span class="code-number">10</span>        <span class="code-comment">; y = x + 10</span>
+<span class="code-keyword">cmp</span> eax, <span class="code-number">0</span>         <span class="code-comment">; if (x == 0)</span>
+<span class="code-keyword">and</span> eax, <span class="code-number">0FFh</span>      <span class="code-comment">; z = x & 0xFF</span></code></pre>
+                </div>
+                                        <div class="cw-callout cw-callout--info">
+                  <strong class="cw-callout__title">汇编语言学习要点</strong>
+                  <ul>
+                      <li>立即数可以是十进制、十六进制（后缀h）或二进制（后缀b）</li>
+                      <li>立即数只能作为源操作数，不能作为目标操作数</li>
+                      <li>在汇编中，十六进制数以字母开头时需要加0前缀，如0FFFFh</li>
+                      <li>立即寻址常用于初始化变量、计数器和比较操作</li>
+                      <li>立即数的范围受指令编码限制，32位立即数在某些指令中可能需要特殊处理</li>
+                      <li>在ARM架构中，立即数有更严格的限制，通常需要使用MOVW/MOVT指令组合加载32位立即数</li>
+                      <li>立即寻址在条件分支、循环控制和位操作中非常常见</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+            <section class="mode">
+              <div class="mode__head">
+                <span class="mode__no">02</span>
+                <h4 class="mode__title">寄存器寻址</h4>
+              </div>
+              <div class="mode__body">
+                                        <div class="code">
+                  <pre class="cw-pre"><code><span class="code-keyword">mov</span> eax, ebx       <span class="code-comment">; 将EBX寄存器的值复制到EAX寄存器</span>
+<span class="code-keyword">add</span> eax, ecx       <span class="code-comment">; 将ECX寄存器的值加到EAX寄存器</span>
+<span class="code-keyword">inc</span> edx            <span class="code-comment">; 将EDX寄存器的值加1</span>
+<span class="code-keyword">xchg</span> eax, ebx      <span class="code-comment">; 交换EAX和EBX寄存器的值</span>
+<span class="code-keyword">imul</span> eax, ecx      <span class="code-comment">; 将EAX和ECX相乘，结果存入EAX</span>
+<span class="code-keyword">xor</span> eax, eax       <span class="code-comment">; 将EAX清零（比mov eax, 0更高效）</span></code></pre>
+                </div>
+                                        <section class="cw-card">
+                  <div class="cw-card__head"><h3 class="cw-card__title">寄存器寻址说明</h3></div>
+                  <div class="cw-card__body">
+                    <p>操作数位于寄存器中，这是最快的寻址方式，因为寄存器在CPU内部，访问速度最快。</p>
+                    <p>C语言对应：<code>int a = b;</code> (假设a和b都存储在寄存器中)</p>
+                    <p>寄存器寻址是汇编语言中最常用的寻址方式之一，编译器会尽可能将频繁使用的变量存储在寄存器中，以提高程序执行效率。</p>
+                  </div>
+                </section>
+                                        <div class="code">
+                  <div class="code__head"><span class="code__title">寄存器访问层次</span></div>
+                  <pre class="cw-pre"><code><span class="code-comment">; 32位寄存器EAX及其子寄存器</span>
+<span class="code-keyword">mov</span> eax, <span class="code-number">0x12345678</span>  <span class="code-comment">; 设置EAX的值</span>
+<span class="code-comment">; 此时:</span>
+<span class="code-comment">; EAX = 0x12345678 (32位)</span>
+<span class="code-comment">; AX  = 0x5678    (低16位)</span>
+<span class="code-comment">; AH  = 0x56      (AX的高8位)</span>
+<span class="code-comment">; AL  = 0x78      (AX的低8位)</span>
+
+<span class="code-comment">; 修改AL会影响EAX的低8位</span>
+<span class="code-keyword">mov</span> al, <span class="code-number">0xFF</span>        <span class="code-comment">; AL = 0xFF</span>
+<span class="code-comment">; 此时EAX = 0x123456FF</span>
+
+<span class="code-comment">; 修改AH会影响EAX的9-16位</span>
+<span class="code-keyword">mov</span> ah, <span class="code-number">0x00</span>        <span class="code-comment">; AH = 0x00</span>
+<span class="code-comment">; 此时EAX = 0x123400FF</span></code></pre>
+                </div>
+                                        <div class="code">
+                  <div class="code__head"><span class="code__title">寄存器特殊用途</span></div>
+                  <pre class="cw-pre"><code><span class="code-comment">; 乘法运算的特殊寄存器使用</span>
+<span class="code-keyword">mov</span> eax, <span class="code-number">100</span>       <span class="code-comment">; 被乘数</span>
+<span class="code-keyword">mov</span> ebx, <span class="code-number">25</span>        <span class="code-comment">; 乘数</span>
+<span class="code-keyword">mul</span> ebx               <span class="code-comment">; EAX * EBX，结果存储在EDX:EAX</span>
+<span class="code-comment">; EDX:EAX = 2500 (64位结果)</span>
+
+<span class="code-comment">; 除法运算的特殊寄存器使用</span>
+<span class="code-keyword">mov</span> edx, <span class="code-number">0</span>        <span class="code-comment">; 清零EDX</span>
+<span class="code-keyword">mov</span> eax, <span class="code-number">2500</span>      <span class="code-comment">; 被除数的高32位在EDX，低32位在EAX</span>
+<span class="code-keyword">mov</span> ebx, <span class="code-number">25</span>        <span class="code-comment">; 除数</span>
+<span class="code-keyword">div</span> ebx               <span class="code-comment">; EDX:EAX / EBX，商在EAX，余数在EDX</span>
+<span class="code-comment">; EAX = 100 (商)</span>
+<span class="code-comment">; EDX = 0 (余数)</span></code></pre>
+                </div>
+                                        <div class="cw-callout cw-callout--info">
+                  <strong class="cw-callout__title">汇编语言学习要点</strong>
+                  <ul>
+                      <li>32位寄存器可以访问其低16位和低8位，如EAX、AX、AL</li>
+                      <li>某些指令对特定寄存器有特殊要求，如乘除法默认使用EAX和EDX</li>
+                      <li>寄存器使用需要遵循调用约定，如EAX、ECX、EDX通常用于传递参数</li>
+                      <li>在函数调用中，EAX、ECX、EDX是易失寄存器，EBX、ESI、EDI、EBP是非易失寄存器</li>
+                      <li>x86-64架构增加了8个新的64位寄存器：R8-R15，以及对应的32位版本R8D-R15D</li>
+                      <li>寄存器重命名是现代CPU的重要优化技术，允许同时执行多条使用相同寄存器的指令</li>
+                      <li>使用XOR EAX,EAX清零比MOV EAX,0更高效，因为XOR指令更短且不需要立即数</li>
+                      <li>在ARM架构中，寄存器命名和使用规则与x86不同，如R0-R15通用寄存器</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+            <section class="mode">
+              <div class="mode__head">
+                <span class="mode__no">03</span>
+                <h4 class="mode__title">直接寻址</h4>
+              </div>
+              <div class="mode__body">
+                                        <div class="code">
+                  <pre class="cw-pre"><code><span class="code-keyword">mov</span> eax, [<span class="code-number">1234h</span>]    <span class="code-comment">; 将内存地址1234h处的值加载到EAX寄存器</span>
+<span class="code-keyword">mov</span> [<span class="code-number">5678h</span>], ebx    <span class="code-comment">; 将EBX寄存器的值存储到内存地址5678h</span>
+<span class="code-keyword">add</span> [<span class="code-number">9ABCh</span>], <span class="code-number">1</span>     <span class="code-comment">; 将内存地址9ABCh处的值加1</span>
+<span class="code-keyword">cmp</span> [<span class="code-number">1234h</span>], <span class="code-number">0</span>  <span class="code-comment">; 比较内存地址1234h处的值与0</span>
+<span class="code-keyword">inc</span> dword ptr [<span class="code-number">5678h</span>] <span class="code-comment">; 将内存地址5678h处的32位值加1</span></code></pre>
+                </div>
+                                        <section class="cw-card">
+                  <div class="cw-card__head"><h3 class="cw-card__title">直接寻址说明</h3></div>
+                  <div class="cw-card__body">
+                    <p>操作数位于内存中，指令中直接包含内存地址。这种方式常用于访问全局变量和静态变量。</p>
+                    <p>C语言对应：<code>int x = * (int*)0x1234;</code></p>
+                    <p>直接寻址在汇编语言中允许程序员直接指定内存地址，这在操作系统开发、驱动程序和嵌入式系统中非常有用。在现代操作系统中，由于虚拟内存的存在，直接寻址通常指的是虚拟地址。</p>
+                  </div>
+                </section>
+                                        <div class="code">
+                  <div class="code__head"><span class="code__title">全局变量访问示例</span></div>
+                  <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-keyword">int</span> global_counter = <span class="code-number">0</span>;
+<span class="code-keyword">void</span> increment_counter() {
+    global_counter++;
+}
+
+<span class="code-comment">对应的汇编代码（简化版）</span>
+<span class="code-keyword">.data</span>
+global_counter dd <span class="code-number">0</span>    <span class="code-comment">; 定义全局变量</span>
+
+<span class="code-keyword">.code</span>
+increment_counter:
+<span class="code-keyword">inc</span> dword ptr [global_counter]  <span class="code-comment">; 直接访问全局变量</span>
+<span class="code-keyword">ret</span></code></pre>
+                </div>
+                                        <div class="code">
+                  <div class="code__head"><span class="code__title">内存映射I/O示例</span></div>
+                  <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-comment">#define STATUS_REGISTER 0x3F8</span>
+<span class="code-comment">#define DATA_REGISTER  0x3F9</span>
+
+<span class="code-keyword">char</span> read_serial_port() {
+    <span class="code-keyword">while</span> (*(<span class="code-keyword">volatile</span> <span class="code-keyword">unsigned</span> <span class="code-keyword">char</span>*)STATUS_REGISTER & <span class="code-number">0x01</span> == <span class="code-number">0</span>) {
+        <span class="code-comment">/* 等待数据就绪 */</span>
+    }
+    <span class="code-keyword">return</span> *(<span class="code-keyword">volatile</span> <span class="code-keyword">unsigned</span> <span class="code-keyword">char</span>*)DATA_REGISTER;
+}
+
+<span class="code-comment">对应的汇编代码</span>
+read_serial_port:
+<span class="code-keyword">mov</span> dx, <span class="code-number">3F8h</span>         <span class="code-comment">; DX = 状态寄存器地址</span>
+wait_loop:
+<span class="code-keyword">in</span> al, dx              <span class="code-comment">; 读取状态寄存器</span>
+<span class="code-keyword">test</span> al, <span class="code-number">01h</span>        <span class="code-comment">; 检查数据就绪位</span>
+<span class="code-keyword">jz</span> wait_loop          <span class="code-comment">; 如果未就绪，继续等待</span>
+<span class="code-keyword">inc</span> dx                 <span class="code-comment">; DX = 数据寄存器地址</span>
+<span class="code-keyword">in</span> al, dx              <span class="code-comment">; 读取数据</span>
+<span class="code-keyword">ret</span></code></pre>
+                </div>
+                                        <div class="cw-callout cw-callout--info">
+                  <strong class="cw-callout__title">汇编语言学习要点</strong>
+                  <ul>
+                      <li>直接寻址在高级语言生成的代码中较少使用，更多用于底层编程</li>
+                      <li>内存地址可以是绝对地址或相对于某个段的地址</li>
+                      <li>在保护模式下，直接寻址需要考虑段选择子和页表映射</li>
+                      <li>方括号[]表示内存访问，没有方括号表示直接访问寄存器</li>
+                      <li>在x86架构中，可以使用dword ptr、word ptr、byte ptr等前缀明确指定操作数大小</li>
+                      <li>在嵌入式系统中，直接寻址常用于访问硬件寄存器和内存映射I/O</li>
+                      <li>在操作系统开发中，直接寻址用于访问固定地址的系统数据结构</li>
+                      <li>现代CPU通常有缓存，直接内存访问可能会命中缓存，提高访问速度</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+            <section class="mode">
+              <div class="mode__head">
+                <span class="mode__no">04</span>
+                <h4 class="mode__title">间接寻址</h4>
+              </div>
+              <div class="mode__body">
+                                        <div class="code">
+                  <pre class="cw-pre"><code><span class="code-keyword">mov</span> eax, [ebx]      <span class="code-comment">; 将EBX寄存器指向的内存地址处的值加载到EAX寄存器</span>
+<span class="code-keyword">mov</span> [ecx], edx      <span class="code-comment">; 将EDX寄存器的值存储到ECX寄存器指向的内存地址</span>
+<span class="code-keyword">add</span> eax, [esi]      <span class="code-comment">; 将ESI寄存器指向的内存地址处的值加到EAX寄存器</span>
+<span class="code-keyword">lea</span> edi, [ebx]      <span class="code-comment">; 将EBX寄存器的值（作为地址）加载到EDI寄存器</span>
+<span class="code-keyword">test</span> dword ptr [eax], <span class="code-number">1</span>  <span class="code-comment">; 测试EAX指向的内存值的最低位</span>
+<span class="code-keyword">cmp</span> byte ptr [ecx], <span class="code-number">0</span>   <span class="code-comment">; 比较ECX指向的字节值与0</span></code></pre>
+                </div>
+                                        <section class="cw-card">
+                  <div class="cw-card__head"><h3 class="cw-card__title">间接寻址说明</h3></div>
+                  <div class="cw-card__body">
+                    <p>操作数的地址存储在寄存器中，类似于C语言中的指针解引用。这是最常用的内存访问方式。</p>
+                    <p>C语言对应：<code>int x = *p;</code> (假设p存储在EBX寄存器中)</p>
+                    <p>间接寻址是汇编语言中最强大和灵活的寻址方式之一，它允许程序动态地访问内存中的数据，是实现动态数据结构、函数调用和参数传递的基础。</p>
+                  </div>
+                </section>
+                                        <div class="code">
+                  <div class="code__head"><span class="code__title">指针操作示例</span></div>
+                  <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-keyword">int</span> x = <span class="code-number">42</span>;
+<span class="code-keyword">int</span>* p = &amp;x;
+<span class="code-keyword">int</span> y = *p;
+*p = <span class="code-keyword">100</span>;
+
+<span class="code-comment">对应的汇编代码</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">4</span>], <span class="code-number">42</span>  <span class="code-comment">; x = 42，假设x在EBP-4</span>
+<span class="code-keyword">lea</span> eax, [ebp-<span class="code-number">4</span>]           <span class="code-comment">; EAX = &amp;x</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">8</span>], eax  <span class="code-comment">; p = &amp;x，假设p在EBP-8</span>
+<span class="code-keyword">mov</span> eax, [ebp-<span class="code-number">8</span>]           <span class="code-comment">; EAX = p</span>
+<span class="code-keyword">mov</span> ebx, [eax]               <span class="code-comment">; EBX = *p，即x的值</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">12</span>], ebx <span class="code-comment">; y = *p，假设y在EBP-12</span>
+<span class="code-keyword">mov</span> eax, [ebp-<span class="code-number">8</span>]           <span class="code-comment">; EAX = p</span>
+<span class="code-keyword">mov</span> dword ptr [eax], <span class="code-number">100</span>   <span class="code-comment">; *p = 100</span></code></pre>
+                </div>
+                                        <div class="code">
+                  <div class="code__head"><span class="code__title">链表操作示例</span></div>
+                  <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-keyword">struct</span> Node {
+    <span class="code-keyword">int</span> data;
+    <span class="code-keyword">struct</span> Node* next;
+};
+
+<span class="code-keyword">int</span> sum_list(<span class="code-keyword">struct</span> Node* head) {
+    <span class="code-keyword">int</span> sum = <span class="code-number">0</span>;
+    <span class="code-keyword">while</span> (head != NULL) {
+        sum += head->data;
+        head = head->next;
+    }
+    <span class="code-keyword">return</span> sum;
+}
+
+<span class="code-comment">对应的汇编代码（简化版）</span>
+sum_list:
+<span class="code-keyword">push</span> ebp
+<span class="code-keyword">mov</span> ebp, esp
+<span class="code-keyword">mov</span> eax, [ebp+<span class="code-number">8</span>]        <span class="code-comment">; EAX = head（参数）</span>
+<span class="code-keyword">xor</span> ecx, ecx               <span class="code-comment">; ECX = sum = 0</span>
+sum_loop:
+<span class="code-keyword">test</span> eax, eax              <span class="code-comment">; 检查head是否为NULL</span>
+<span class="code-keyword">jz</span> sum_done                <span class="code-comment">; 如果是NULL，跳转到结束</span>
+<span class="code-keyword">add</span> ecx, [eax]             <span class="code-comment">; sum += head->data（data在偏移0）</span>
+<span class="code-keyword">mov</span> eax, [eax+<span class="code-number">4</span>]        <span class="code-comment">; head = head->next（next在偏移4）</span>
+<span class="code-keyword">jmp</span> sum_loop                <span class="code-comment">; 继续循环</span>
+sum_done:
+<span class="code-keyword">mov</span> eax, ecx                <span class="code-comment">; 返回值 = sum</span>
+<span class="code-keyword">pop</span> ebp
+<span class="code-keyword">ret</span></code></pre>
+                </div>
+                                        <div class="cw-callout cw-callout--info">
+                  <strong class="cw-callout__title">汇编语言学习要点</strong>
+                  <ul>
+                      <li>间接寻址是实现指针操作的基础，是理解C语言指针的关键</li>
+                      <li>LEA指令（Load Effective Address）用于加载有效地址，而不是加载地址处的值</li>
+                      <li>间接寻址可以与任何通用寄存器一起使用，但ESP和EBP通常用于栈操作</li>
+                      <li>在函数调用中，通过EBP+偏移量访问参数，EBP-偏移量访问局部变量</li>
+                      <li>间接寻址是实现动态数据结构（如链表、树）的基础</li>
+                      <li>在x86-64架构中，可以使用RIP相对寻址，提高代码的位置无关性</li>
+                      <li>间接寻址的效率受内存访问模式影响，连续访问通常比随机访问快</li>
+                      <li>现代CPU有预取机制，可以预测间接访问模式并提前加载数据</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+            <section class="mode">
+              <div class="mode__head">
+                <span class="mode__no">05</span>
+                <h4 class="mode__title">变址寻址</h4>
+              </div>
+              <div class="mode__body">
+                                        <div class="code">
+                  <pre class="cw-pre"><code><span class="code-keyword">mov</span> eax, [ebx + <span class="code-number">4</span>]     <span class="code-comment">; 将EBX+4地址处的值加载到EAX寄存器</span>
+<span class="code-keyword">mov</span> eax, [ebx + ecx]     <span class="code-comment">; 将EBX+ECX地址处的值加载到EAX寄存器</span>
+<span class="code-keyword">mov</span> eax, [ebx + ecx*<span class="code-number">2</span>]  <span class="code-comment">; 将EBX+ECX*2地址处的值加载到EAX寄存器</span>
+<span class="code-keyword">mov</span> eax, [ebx + ecx*<span class="code-number">4</span> + <span class="code-number">8</span>]  <span class="code-comment">; 将EBX+ECX*4+8地址处的值加载到EAX寄存器</span>
+<span class="code-keyword">lea</span> eax, [ebx + ecx*<span class="code-number">4</span>]  <span class="code-comment">; 计算EBX+ECX*4的地址，不访问内存</span>
+<span class="code-keyword">mov</span> dword ptr [esp+ecx*<span class="code-number">4</span>], eax  <span class="code-comment">; 将EAX存入栈上的数组</span></code></pre>
+                </div>
+                                        <section class="cw-card">
+                  <div class="cw-card__head"><h3 class="cw-card__title">变址寻址说明</h3></div>
+                  <div class="cw-card__body">
+                    <p>操作数的地址由基址寄存器、变址寄存器、比例因子和偏移量组合得到，常用于数组访问和结构体成员访问。</p>
+                    <p>C语言对应：<code>int x = arr[1];</code> 或 <code>int x = arr[i];</code></p>
+                    <p>变址寻址是x86架构中最强大的寻址方式，它允许在一次指令中完成复杂的地址计算，特别适合处理数组、字符串和结构体等数据结构。</p>
+                  </div>
+                </section>
+                                        <div class="code">
+                  <div class="code__head"><span class="code__title">多维数组访问示例</span></div>
+                  <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-keyword">int</span> matrix[<span class="code-number">3</span>][<span class="code-number">4</span>];
+<span class="code-keyword">int</span> x = matrix[<span class="code-number">1</span>][<span class="code-number">2</span>];  <span class="code-comment">; 第2行第3列</span>
+
+<span class="code-comment">对应的汇编代码</span>
+<span class="code-comment">; 地址计算: base + row * cols * sizeof(int) + col * sizeof(int)</span>
+<span class="code-comment">; 地址计算: base + 1 * 4 * 4 + 2 * 4 = base + 24</span>
+<span class="code-keyword">mov</span> eax, [ebx + <span class="code-number">24</span>]    <span class="code-comment">; 假设EBX存储矩阵基地址</span>
+
+<span class="code-comment">// 动态索引访问</span>
+<span class="code-keyword">int</span> row = <span class="code-number">1</span>, col = <span class="code-number">2</span>;
+<span class="code-keyword">int</span> y = matrix[row][col];
+
+<span class="code-comment">对应的汇编代码</span>
+<span class="code-keyword">mov</span> ecx, [ebp-<span class="code-number">4</span>]     <span class="code-comment">; ECX = row</span>
+<span class="code-keyword">mov</span> edx, [ebp-<span class="code-number">8</span>]     <span class="code-comment">; EDX = col</span>
+<span class="code-keyword">lea</span> eax, [ecx + ecx*<span class="code-number">2</span>]  <span class="code-comment">; EAX = row * 3 (cols)</span>
+<span class="code-keyword">lea</span> eax, [eax + edx]     <span class="code-comment">; EAX = row * 3 + col</span>
+<span class="code-keyword">mov</span> eax, [ebx + eax*<span class="code-number">4</span>] <span class="code-comment">; 加载matrix[row][col]</span></code></pre>
+                </div>
+                                        <div class="code">
+                  <div class="code__head"><span class="code__title">字符串操作示例</span></div>
+                  <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-keyword">char</span> str[] = <span class="code-string">"Hello"</span>;
+<span class="code-keyword">char</span> c = str[<span class="code-number">2</span>];  <span class="code-comment">; 第3个字符</span>
+
+<span class="code-comment">对应的汇编代码</span>
+<span class="code-keyword">mov</span> al, [ebx + <span class="code-number">2</span>]     <span class="code-comment">; 假设EBX存储字符串基地址</span>
+
+<span class="code-comment">// 字符串长度计算</span>
+<span class="code-keyword">int</span> strlen(<span class="code-keyword">const</span> <span class="code-keyword">char</span>* str) {
+    <span class="code-keyword">int</span> len = <span class="code-number">0</span>;
+    <span class="code-keyword">while</span> (str[len] != <span class="code-string">'\0'</span>) {
+        len++;
+    }
+    <span class="code-keyword">return</span> len;
+}
+
+<span class="code-comment">对应的汇编代码（优化版）</span>
+strlen:
+<span class="code-keyword">push</span> ebx
+<span class="code-keyword">mov</span> ebx, [esp+<span class="code-number">8</span>]    <span class="code-comment">; EBX = str</span>
+<span class="code-keyword">xor</span> eax, eax            <span class="code-comment">; EAX = len = 0</span>
+strlen_loop:
+<span class="code-keyword">cmp</span> byte ptr [ebx+eax], <span class="code-number">0</span>  <span class="code-comment">; 比较str[len]与'\0'</span>
+<span class="code-keyword">je</span> strlen_done          <span class="code-comment">; 如果是'\0'，结束</span>
+<span class="code-keyword">inc</span> eax                 <span class="code-comment">; len++</span>
+<span class="code-keyword">jmp</span> strlen_loop         <span class="code-comment">; 继续循环</span>
+strlen_done:
+<span class="code-keyword">pop</span> ebx
+<span class="code-keyword">ret</span></code></pre>
+                </div>
+                                        <div class="cw-callout cw-callout--info">
+                  <strong class="cw-callout__title">汇编语言学习要点</strong>
+                  <ul>
+                      <li>变址寻址的一般形式：[基址 + 变址*比例因子 + 偏移量]</li>
+                      <li>比例因子只能是1、2、4或8，对应于1、2、4或8字节的数据类型</li>
+                      <li>基址寄存器可以是任何通用寄存器，变址寄存器不能是ESP</li>
+                      <li>变址寻址是实现数组、字符串和结构体操作的关键</li>
+                      <li>在访问数组元素时，编译器会自动计算偏移量：元素索引 * 元素大小</li>
+                      <li>LEA指令与变址寻址结合使用，可以高效地计算复杂地址而不访问内存</li>
+                      <li>在SIMD指令中，变址寻址可以一次性加载多个数据元素</li>
+                      <li>在x86-64架构中，变址寻址支持64位寄存器，可以访问更大的内存空间</li>
+                      <li>变址寻址在循环展开、向量化等优化技术中发挥重要作用</li>
+                  </ul>
+                </div>
+                        
+                                        <div class="code">
+                  <div class="code__head"><span class="code__title">数组访问示例</span></div>
+                  <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-keyword">int</span> arr[<span class="code-number">10</span>];
+<span class="code-keyword">int</span> x = arr[<span class="code-number">3</span>];
+
+<span class="code-comment">对应的汇编代码</span>
+<span class="code-keyword">mov</span> eax, [ebx + <span class="code-number">12</span>]    <span class="code-comment">; 假设EBX存储数组基地址，3*4=12字节偏移</span></code></pre>
+                </div>
+                        
+                                        <div class="code">
+                  <div class="code__head"><span class="code__title">结构体访问示例</span></div>
+                  <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-keyword">struct</span> Person {
+    <span class="code-keyword">int</span> id;
+    <span class="code-keyword">char</span> name[<span class="code-number">20</span>];
+    <span class="code-keyword">int</span> age;
+};
+<span class="code-keyword">struct</span> Person p;
+<span class="code-keyword">int</span> x = p.age;
+
+<span class="code-comment">对应的汇编代码</span>
+<span class="code-keyword">mov</span> eax, [ebx + <span class="code-number">24</span>]    <span class="code-comment">; 假设EBX存储结构体基地址，age偏移量为24字节</span></code></pre>
+                </div>
+              </div>
+            </section>
+
+            </div>
+
+                                <section class="demo">
+              <div class="demo__head">
+                <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+                <h3 class="demo__title">寻址方式交互演示</h3>
+              </div>
+              <div class="demo__body">
+                <p>选择不同的寻址方式，查看操作效果：</p>
+                        
+                                        <div class="cw-field">
+              <label class="cw-field__label" for="addressing-mode">选择寻址方式:</label>
+              <select class="cw-field__input" id="addressing-mode">
+                                                <option value="immediate">立即寻址: mov eax, 42</option>
+                                                <option value="register">寄存器寻址: mov eax, ebx</option>
+                                                <option value="direct">直接寻址: mov eax, [0x1000]</option>
+                                                <option value="indirect">间接寻址: mov eax, [ebx]</option>
+                                                <option value="indexed">变址寻址: mov eax, [ebx+4]</option>
+                                            </select>
+            </div>
+                        
+                                        <button type="button" class="cw-btn" id="execute-addressing">执行寻址操作</button>
+                        
+                                        <div id="addressing-result" hidden>
+                                            <div class="mem-wrap">
+                                                <div class="mem-block">
+                                                    <h3>操作前状态</h3>
+                                                    <div id="before-state"></div>
+                                                </div>
+                                
+                                                <div class="mem-block">
+                                                    <h3>操作后状态</h3>
+                                                    <div id="after-state"></div>
+                                                </div>
+                                            </div>
+                            
+                                            <div class="code">
+  <pre class="cw-pre" id="executed-instruction"></pre>
+</div>
+                            
+                                            <div class="cw-callout cw-callout--info">
+                  <p id="addressing-explanation"></p>
+                </div>
+                                        </div>
+              </div>
+            </section>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="stack-operations" hidden>
+                                <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title">栈操作</h3></div>
+              <div class="cw-card__body">
+                <p>栈是一种特殊的内存结构，遵循"后进先出"(LIFO)原则。在汇编语言中，栈用于存储函数参数、局部变量和返回地址。</p>
+                <p>栈在内存中从高地址向低地址增长，ESP寄存器始终指向栈顶，EBP寄存器通常用作栈帧基址指针，便于访问局部变量和参数。</p>
+              </div>
+            </section>
+                    
+                                <section class="demo">
+              <div class="demo__head">
+                <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+                <h3 class="demo__title">栈可视化</h3>
+              </div>
+              <div class="demo__body">
+                <div class="mem-wrap">
+                    <div id="stack-visualization"></div>
+    
+                    <div class="mem-block">
+                        <h3>寄存器状态</h3>
+                        <div class="mem-cell">
+                            <div class="mem-addr">ESP</div>
+                            <div class="mem-val" id="stack-esp">0x0012FF00</div>
+                        </div>
+                        <div class="mem-cell">
+                            <div class="mem-addr">EBP</div>
+                            <div class="mem-val" id="stack-ebp">0x0012FF80</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="button" class="cw-btn" id="stack-push">压栈 (PUSH)</button>
+                    <button type="button" class="cw-btn" id="stack-pop">出栈 (POP)</button>
+                    <button type="button" class="cw-btn" id="stack-sub">分配空间 (SUB ESP, 4)</button>
+                    <button type="button" class="cw-btn" id="stack-add">释放空间 (ADD ESP, 4)</button>
+                    <button type="button" class="cw-btn" id="reset-stack">重置栈</button>
+                </div>
+
+                <div id="stack-operation-result" class="term-log" hidden>
+                    <!-- 栈操作结果将在这里显示 -->
+                </div>
+              </div>
+            </section>
+                    
+                                <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title">常见栈操作指令</h3></div>
+              <div class="cw-card__body">
+                <ul>
+                    <li><strong>PUSH</strong>: 将数据压入栈顶，ESP减4</li>
+                    <li><strong>POP</strong>: 从栈顶弹出数据，ESP加4</li>
+                    <li><strong>MOV [ESP], eax</strong>: 将EAX的值存入栈顶</li>
+                    <li><strong>MOV eax, [ESP]</strong>: 将栈顶的值加载到EAX</li>
+                    <li><strong>SUB ESP, n</strong>: 在栈上分配n字节空间</li>
+                    <li><strong>ADD ESP, n</strong>: 释放栈上n字节空间</li>
+                    <li><strong>PUSHAD</strong>: 将所有32位通用寄存器压栈</li>
+                    <li><strong>POPAD</strong>: 从栈中弹出所有32位通用寄存器</li>
+                    <li><strong>ENTER n, 0</strong>: 创建栈帧，分配n字节局部变量空间</li>
+                    <li><strong>LEAVE</strong>: 释放栈帧，等效于MOV ESP, EBP; POP EBP</li>
+                </ul>
+              </div>
+            </section>
+                    
+                                <div class="code">
+              <pre class="cw-pre"><code><span class="code-comment">; C语言: int add(int a, int b) { return a + b; }</span>
+<span class="code-keyword">push</span> ebp                 <span class="code-comment">; 保存旧的基址指针</span>
+<span class="code-keyword">mov</span> ebp, esp             <span class="code-comment">; 设置新的基址指针</span>
+<span class="code-keyword">mov</span> eax, [ebp+<span class="code-number">8</span>]        <span class="code-comment">; 加载参数a (EBP+8)</span>
+<span class="code-keyword">add</span> eax, [ebp+<span class="code-number">12</span>]       <span class="code-comment">; 加上参数b (EBP+12)</span>
+<span class="code-keyword">pop</span> ebp                  <span class="code-comment">; 恢复旧的基址指针</span>
+<span class="code-keyword">ret</span>                      <span class="code-comment">; 返回，结果在EAX中</span></code></pre>
+            </div>
+                    
+                                <div class="code">
+              <div class="code__head"><span class="code__title">函数调用栈帧示例</span></div>
+              <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-keyword">int</span> factorial(<span class="code-keyword">int</span> n) {
+    <span class="code-keyword">if</span> (n <= <span class="code-number">1</span>) <span class="code-keyword">return</span> <span class="code-number">1</span>;
+    <span class="code-keyword">return</span> n * factorial(n - <span class="code-number">1</span>);
+}
+
+<span class="code-comment">对应的汇编代码</span>
+factorial:
+<span class="code-keyword">push</span> ebp                 <span class="code-comment">; 保存调用者的EBP</span>
+<span class="code-keyword">mov</span> ebp, esp             <span class="code-comment">; 设置当前函数的EBP</span>
+<span class="code-keyword">mov</span> eax, [ebp+<span class="code-number">8</span>]        <span class="code-comment">; EAX = n</span>
+<span class="code-keyword">cmp</span> eax, <span class="code-number">1</span>            <span class="code-comment">; 比较n和1</span>
+<span class="code-keyword">jle</span> base_case           <span class="code-comment">; 如果n <= 1，跳转到基本情况</span>
+<span class="code-keyword">dec</span> eax                 <span class="code-comment">; EAX = n-1</span>
+<span class="code-keyword">push</span> eax                 <span class="code-comment">; 参数n-1压栈</span>
+<span class="code-keyword">call</span> factorial           <span class="code-comment">; 递归调用factorial(n-1)</span>
+<span class="code-keyword">add</span> esp, <span class="code-number">4</span>             <span class="code-comment">; 清理栈上的参数</span>
+<span class="code-keyword">mov</span> ecx, [ebp+<span class="code-number">8</span>]        <span class="code-comment">; ECX = n</span>
+<span class="code-keyword">imul</span> eax, ecx           <span class="code-comment">; EAX = n * factorial(n-1)</span>
+<span class="code-keyword">jmp</span> end_function         <span class="code-comment">; 跳转到函数结束</span>
+base_case:
+<span class="code-keyword">mov</span> eax, <span class="code-number">1</span>            <span class="code-comment">; EAX = 1 (基本情况)</span>
+end_function:
+<span class="code-keyword">pop</span> ebp                  <span class="code-comment">; 恢复调用者的EBP</span>
+<span class="code-keyword">ret</span>                      <span class="code-comment">; 返回，结果在EAX中</span></code></pre>
+            </div>
+                    
+                                <div class="code">
+              <div class="code__head"><span class="code__title">局部变量和参数访问</span></div>
+              <pre class="cw-pre"><code><span class="code-comment">// C语言代码</span>
+<span class="code-keyword">int</span> process_array(<span class="code-keyword">int</span>* arr, <span class="code-keyword">int</span> size) {
+    <span class="code-keyword">int</span> sum = <span class="code-number">0</span>;
+    <span class="code-keyword">int</span> i;
+    <span class="code-keyword">for</span> (i = <span class="code-number">0</span>; i < size; i++) {
+        sum += arr[i];
+    }
+    <span class="code-keyword">return</span> sum;
+}
+
+<span class="code-comment">对应的汇编代码</span>
+process_array:
+<span class="code-keyword">push</span> ebp                 <span class="code-comment">; 保存调用者的EBP</span>
+<span class="code-keyword">mov</span> ebp, esp             <span class="code-comment">; 设置当前函数的EBP</span>
+<span class="code-keyword">sub</span> esp, <span class="code-number">8</span>             <span class="code-comment">; 分配8字节局部变量空间(sum和i)</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">4</span>], <span class="code-number">0</span>  <span class="code-comment">; sum = 0</span>
+<span class="code-keyword">mov</span> dword ptr [ebp-<span class="code-number">8</span>], <span class="code-number">0</span>  <span class="code-comment">; i = 0</span>
+for_loop:
+<span class="code-keyword">mov</span> eax, [ebp-<span class="code-number">8</span>]        <span class="code-comment">; EAX = i</span>
+<span class="code-keyword">cmp</span> eax, [ebp+<span class="code-number">12</span>]       <span class="code-comment">; 比较i和size</span>
+<span class="code-keyword">jge</span> for_end              <span class="code-comment">; 如果i >= size，退出循环</span>
+<span class="code-keyword">mov</span> ecx, [ebp+<span class="code-number">8</span>]        <span class="code-comment">; ECX = arr</span>
+<span class="code-keyword">mov</span> edx, [ebp-<span class="code-number">8</span>]        <span class="code-comment">; EDX = i</span>
+<span class="code-keyword">mov</span> eax, [ecx+edx*<span class="code-number">4</span>]    <span class="code-comment">; EAX = arr[i]</span>
+<span class="code-keyword">add</span> [ebp-<span class="code-number">4</span>], eax        <span class="code-comment">; sum += arr[i]</span>
+<span class="code-keyword">inc</span> dword ptr [ebp-<span class="code-number">8</span>]    <span class="code-comment">; i++</span>
+<span class="code-keyword">jmp</span> for_loop              <span class="code-comment">; 继续循环</span>
+for_end:
+<span class="code-keyword">mov</span> eax, [ebp-<span class="code-number">4</span>]        <span class="code-comment">; EAX = sum</span>
+<span class="code-keyword">leave</span>                    <span class="code-comment">; 释放栈帧</span>
+<span class="code-keyword">ret</span>                      <span class="code-comment">; 返回</span></code></pre>
+            </div>
+                    
+                                <div class="cw-callout cw-callout--info">
+              <strong class="cw-callout__title">汇编语言学习要点</strong>
+              <ul>
+                  <li>栈是从高地址向低地址增长的，ESP始终指向栈顶元素</li>
+                  <li>EBP通常用作栈帧基址，便于通过固定偏移访问参数和局部变量</li>
+                  <li>函数调用时，参数通常从右向左压栈，返回地址最后压栈</li>
+                  <li>PUSH/POP指令会自动调整ESP寄存器，比手动SUB/ADD ESP更安全</li>
+                  <li>ENTER/LEAVE指令是创建和释放栈帧的便捷方式</li>
+                  <li>在x86-64架构中，前6个整数/指针参数通过寄存器传递，而不是栈</li>
+                  <li>栈对齐很重要，特别是SSE指令要求16字节对齐的栈</li>
+                  <li>缓冲区溢出攻击通常利用栈上的漏洞，现代编译器会插入栈保护机制</li>
+                  <li>递归函数调用会消耗大量栈空间，深度递归可能导致栈溢出</li>
+                  <li>在多线程环境中，每个线程都有自己独立的栈空间</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="practice" data-title="实践练习" data-desc="通过实际操作加深对内存地址、值、左值、右值和指针的理解。">
+      <span class="cw-chapter__index">第 6 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">实践练习</h2>
+      <p class="cw-chapter__desc">通过实际操作加深对内存地址、值、左值、右值和指针的理解。</p>
+      <div class="cw-chapter__body">
+                        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title">练习目标</h3></div>
+          <div class="cw-card__body">
+            <p>通过实际操作加深对内存地址、值、左值、右值和指针的理解。每个练习都有即时反馈，帮助你掌握这些概念。</p>
+          </div>
+        </section>
+
+        <div class="cw-tabs" data-kit-tabs>
+          <div class="cw-tabs__bar" role="tablist">
+              <button type="button" class="cw-tabs__tab cw-tabs__tab--on" role="tab" aria-selected="true" data-tab="memory-quiz">内存概念测验</button>
+              <button type="button" class="cw-tabs__tab" role="tab" aria-selected="false" data-tab="pointer-exercise">指针练习</button>
+              <button type="button" class="cw-tabs__tab" role="tab" aria-selected="false" data-tab="code-challenge">编程挑战</button>
+              <button type="button" class="cw-tabs__tab" role="tab" aria-selected="false" data-tab="assembly-exercise">汇编练习</button>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="memory-quiz">
+                                <section class="demo">
+              <div class="demo__head">
+                <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+                <h3 class="demo__title">内存概念测验</h3>
+              </div>
+              <div class="demo__body">
+                <div id="quiz-container">
+                                            <div id="quiz-question">
+                                                <p>问题将在这里显示...</p>
+                                            </div>
+                                            <div id="quiz-options">
+                                                <!-- 选项将在这里动态生成 -->
+                                            </div>
+                                            <div class="btn-row">
+                                                <button type="button" class="cw-btn" id="submit-answer">提交答案</button>
+                                                <button type="button" class="cw-btn" id="next-question">下一题</button>
+                                            </div>
+                                            <div class="cw-callout cw-callout--info" id="quiz-feedback" hidden>
+                  <p id="feedback-text"></p>
+                </div>
+                                        </div>
+              </div>
+            </section>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="pointer-exercise" hidden>
+                                <section class="demo">
+              <div class="demo__head">
+                <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+                <h3 class="demo__title">指针练习</h3>
+              </div>
+              <div class="demo__body">
+                <p>完成下面的指针操作任务：</p>
+                        
+                                        <div class="code">
+                  <pre class="cw-pre"><code><span class="code-keyword">int</span> a = <span class="code-number">5</span>, b = <span class="code-number">10</span>;
+<span class="code-keyword">int</span>* p1 = &amp;a;
+<span class="code-keyword">int</span>* p2 = &amp;b;</code></pre>
+                </div>
+                        
+                                        <div class="mem-wrap">
+                                            <div class="mem-block">
+                                                <h3>当前状态</h3>
+                                                <div class="mem-cell">
+                                                    <div class="mem-addr">变量 a</div>
+                                                    <div class="mem-val" id="ex-a">5</div>
+                                                </div>
+                                                <div class="mem-cell">
+                                                    <div class="mem-addr">变量 b</div>
+                                                    <div class="mem-val" id="ex-b">10</div>
+                                                </div>
+                                                <div class="mem-cell">
+                                                    <div class="mem-addr">指针 p1</div>
+                                                    <div class="mem-val" id="ex-p1">&amp;a</div>
+                                                </div>
+                                                <div class="mem-cell">
+                                                    <div class="mem-addr">指针 p2</div>
+                                                    <div class="mem-val" id="ex-p2">&amp;b</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                        
+                                        <div class="cw-field">
+              <label class="cw-field__label" for="pointer-operation">输入指针操作:</label>
+              <input class="cw-field__input" type="text" id="pointer-operation" placeholder="例如: *p1 = *p2">
+                                        <p class="demo-msg" id="exercise-msg" hidden></p>
+            </div>
+                                        <button type="button" class="cw-btn" id="execute-pointer-operation">执行操作</button>
+                                        <button type="button" class="cw-btn" id="reset-exercise">重置练习</button>
+                        
+                                        <div id="exercise-feedback" class="term-log" hidden>
+                                            <!-- 练习反馈将在这里显示 -->
+                                        </div>
+              </div>
+            </section>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="code-challenge" hidden>
+                                <section class="demo">
+              <div class="demo__head">
+                <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+                <h3 class="demo__title">编程挑战</h3>
+              </div>
+              <div class="demo__body">
+                <p>尝试完成以下编程任务，测试你对内存和指针的理解：</p>
+                        
+                                        <div class="challenges">
+                                            <div class="challenge" id="challenge1">
+                                                <h4>挑战1: 交换两个变量的值</h4>
+                                                <p>编写一个使用指针交换两个变量值的函数。</p>
+                                
+                                                <div class="code">
+                  <pre class="cw-pre"><code><span class="code-comment">// 完成这个函数</span>
+<span class="code-keyword">void</span> swap(<span class="code-keyword">int</span>* a, <span class="code-keyword">int</span>* b) {
+    <span class="code-comment">// 你的代码</span>
+}</code></pre>
+                </div>
+                                
+                                                <div class="btn-row">
+                                                    <button type="button" class="cw-btn" id="run-challenge1">运行测试</button>
+                                                    <button type="button" class="cw-btn" id="show-solution1">查看解答</button>
+                                                </div>
+                                
+                                                <div id="challenge1-result" class="term-log" hidden>
+                                                    <!-- 测试结果将在这里显示 -->
+                                                </div>
+                                            </div>
+                            
+                                            <div class="challenge" id="challenge2">
+                                                <h4>挑战2: 数组反转</h4>
+                                                <p>编写一个使用指针反转数组的函数。</p>
+                                
+                                                <div class="code">
+                  <pre class="cw-pre"><code><span class="code-comment">// 完成这个函数</span>
+<span class="code-keyword">void</span> reverseArray(<span class="code-keyword">int</span>* arr, <span class="code-keyword">int</span> size) {
+    <span class="code-comment">// 你的代码</span>
+}</code></pre>
+                </div>
+                                
+                                                <div class="btn-row">
+                                                    <button type="button" class="cw-btn" id="run-challenge2">运行测试</button>
+                                                    <button type="button" class="cw-btn" id="show-solution2">查看解答</button>
+                                                </div>
+                                
+                                                <div id="challenge2-result" class="term-log" hidden>
+                                                    <!-- 测试结果将在这里显示 -->
+                                                </div>
+                                            </div>
+                                        </div>
+              </div>
+            </section>
+          </div>
+          <div class="cw-tabs__panel" data-tabs-panel="assembly-exercise" hidden>
+                                <section class="demo">
+              <div class="demo__head">
+                <span class="demo__tag"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>动手试一下</span>
+                <h3 class="demo__title">汇编语言练习</h3>
+              </div>
+              <div class="demo__body">
+                <p>通过汇编语言练习加深对内存、寄存器和寻址方式的理解。</p>
+                        
+                        
+                <section class="subcard">
+              <div class="subcard__head"><h4 class="subcard__title">汇编知识测验</h4></div>
+              <div class="subcard__body">
+                                                <div id="assembly-quiz-container">
+                                                    <div id="assembly-quiz-question">
+                                                        <p>问题将在这里显示...</p>
+                                                    </div>
+                                                    <div id="assembly-quiz-options">
+                                                        <!-- 选项将在这里动态生成 -->
+                                                    </div>
+                                                    <div class="btn-row">
+                                                        <button type="button" class="cw-btn" id="submit-assembly-answer">提交答案</button>
+                                                        <button type="button" class="cw-btn" id="next-assembly-question">下一题</button>
+                                                    </div>
+                                                    <div class="cw-callout cw-callout--info" id="assembly-quiz-feedback" hidden>
+                  <p id="assembly-feedback-text"></p>
+                </div>
+                                                </div>
+              </div>
+            </section>
+            <section class="subcard">
+              <div class="subcard__head"><h4 class="subcard__title">寻址方式测验</h4></div>
+              <div class="subcard__body">
+                                                <div id="addressing-quiz-container">
+                                                    <div id="addressing-quiz-question">
+                                                        <p>问题将在这里显示...</p>
+                                                    </div>
+                                                    <div id="addressing-quiz-options">
+                                                        <!-- 选项将在这里动态生成 -->
+                                                    </div>
+                                                    <div class="btn-row">
+                                                        <button type="button" class="cw-btn" id="submit-addressing-answer">提交答案</button>
+                                                        <button type="button" class="cw-btn" id="next-addressing-question">下一题</button>
+                                                    </div>
+                                                    <div class="cw-callout cw-callout--info" id="addressing-quiz-feedback" hidden>
+                  <p id="addressing-feedback-text"></p>
+                </div>
+                                                </div>
+              </div>
+            </section>
+            <section class="subcard">
+              <div class="subcard__head"><h4 class="subcard__title">汇编编程挑战</h4></div>
+              <div class="subcard__body">
+                                                <p>完成以下汇编编程任务，测试你对汇编语言的理解：</p>
+                                
+                                                <div class="challenges">
+                                                    <div class="challenge" id="assembly-challenge1">
+                                                        <h4>挑战1: 变量交换</h4>
+                                                        <p>编写汇编代码交换两个变量的值。</p>
+                                        
+                                                        <div class="code">
+                  <pre class="cw-pre"><code><span class="code-comment">; 假设有以下变量定义</span>
+<span class="code-keyword">.data</span>
+a <span class="code-keyword">dd</span> <span class="code-number">5</span>      <span class="code-comment">; a = 5</span>
+b <span class="code-keyword">dd</span> <span class="code-number">10</span>     <span class="code-comment">; b = 10</span>
+
+<span class="code-keyword">.code</span>
+<span class="code-comment">; 在这里编写交换a和b的代码</span>
+<span class="code-comment">; 你的代码</span></code></pre>
+                </div>
+                                        
+                                                        <div class="btn-row">
+                                                            <button type="button" class="cw-btn" id="run-assembly-challenge1">运行测试</button>
+                                                            <button type="button" class="cw-btn" id="show-assembly-solution1">查看解答</button>
+                                                        </div>
+                                        
+                                                        <div id="assembly-challenge1-result" class="term-log" hidden>
+                                                            <!-- 测试结果将在这里显示 -->
+                                                        </div>
+                                                    </div>
+                                    
+                                                    <div class="challenge" id="assembly-challenge2">
+                                                        <h4>挑战2: 数组求和</h4>
+                                                        <p>编写汇编代码计算数组元素的和。</p>
+                                        
+                                                        <div class="code">
+                  <pre class="cw-pre"><code><span class="code-comment">; 假设有以下变量定义</span>
+<span class="code-keyword">.data</span>
+array <span class="code-keyword">dd</span> <span class="code-number">1</span>, <span class="code-number">2</span>, <span class="code-number">3</span>, <span class="code-number">4</span>, <span class="code-number">5</span>  <span class="code-comment">; 数组元素</span>
+sum <span class="code-keyword">dd</span> <span class="code-number">0</span>                  <span class="code-comment">; 存储和</span>
+
+<span class="code-keyword">.code</span>
+<span class="code-comment">; 在这里编写计算数组元素和的代码</span>
+<span class="code-comment">; 你的代码</span></code></pre>
+                </div>
+                                        
+                                                        <div class="btn-row">
+                                                            <button type="button" class="cw-btn" id="run-assembly-challenge2">运行测试</button>
+                                                            <button type="button" class="cw-btn" id="show-assembly-solution2">查看解答</button>
+                                                        </div>
+                                        
+                                                        <div id="assembly-challenge2-result" class="term-log" hidden>
+                                                            <!-- 测试结果将在这里显示 -->
+                                                        </div>
+                                                    </div>
+                                    
+                                                    <div class="challenge" id="assembly-challenge3">
+                                                        <h4>挑战3: 字符串处理</h4>
+                                                        <p>编写汇编代码计算字符串长度。</p>
+                                        
+                                                        <div class="code">
+                  <pre class="cw-pre"><code><span class="code-comment">; 假设有以下变量定义</span>
+<span class="code-keyword">.data</span>
+str <span class="code-keyword">db</span> <span class="code-string">"Hello"</span>, <span class="code-number">0</span>  <span class="code-comment">; 以null结尾的字符串</span>
+len <span class="code-keyword">dd</span> <span class="code-number">0</span>              <span class="code-comment">; 存储长度</span>
+
+<span class="code-keyword">.code</span>
+<span class="code-comment">; 在这里编写计算字符串长度的代码</span>
+<span class="code-comment">; 你的代码</span></code></pre>
+                </div>
+                                        
+                                                        <div class="btn-row">
+                                                            <button type="button" class="cw-btn" id="run-assembly-challenge3">运行测试</button>
+                                                            <button type="button" class="cw-btn" id="show-assembly-solution3">查看解答</button>
+                                                        </div>
+                                        
+                                                        <div id="assembly-challenge3-result" class="term-log" hidden>
+                                                            <!-- 测试结果将在这里显示 -->
+                                                        </div>
+                                                    </div>
+                                                </div>
+              </div>
+            </section>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/memory.js"></script>
+</body>
+</html>

@@ -1,0 +1,547 @@
+/* ==========================================================================
+   memory.css —— 内存操作（汇编语言）私有样式
+   源页是 1200px 的单页工具 + 深色代码块，这里按设计系统令牌重写：
+     - 代码块统一深色（--sim-*），语法高亮只用 sim 令牌
+     - 内存格 / 指针图 / 栈条 / 终端日志的几何集中在本文件定义
+     - 禁止硬编码色值、渐变、彩色阴影；Chrome 80 可运行
+   ========================================================================== */
+
+/* ---------- 宽版页壳 ---------- */
+.cw-page--wide {
+  max-width: 1180px;
+}
+
+/* ---------- 章节节奏 ---------- */
+.cw-chapter .cw-chapter__title {
+  margin-top: 0;
+  font-size: var(--fs-2xl);
+}
+
+.cw-chapter__body {
+  margin-top: var(--sp-4);
+}
+
+.cw-chapter__body > * + * {
+  margin-top: var(--sp-5);
+}
+
+.cw-card__body > * + * {
+  margin-top: var(--sp-3);
+}
+
+.cw-tabs__panel > * + * {
+  margin-top: var(--sp-4);
+}
+
+.cw-tabs__bar {
+  flex-wrap: wrap;
+}
+
+.demo__body > * + * {
+  margin-top: var(--sp-3);
+}
+
+.cw-callout > * + * {
+  margin-top: var(--sp-2);
+}
+
+/* ---------- 代码块：深底 + 四色语法 ---------- */
+.code {
+  background-color: var(--sim-bg);
+  border: 1px solid var(--sim-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.code__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-4);
+  background-color: var(--sim-panel);
+  border-bottom: 1px solid var(--sim-line);
+}
+
+.code__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--sim-fg);
+}
+
+.code > p {
+  padding: var(--sp-3) var(--sp-4) 0;
+  font-size: var(--fs-sm);
+  color: var(--sim-dim);
+}
+
+.code pre.cw-pre {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--sim-fg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  overflow-x: auto;
+}
+
+/* 浅底 pre（动态写入的 C/汇编对照） */
+.cw-pre .code-comment {
+  color: var(--text-faint);
+}
+
+.cw-pre .code-keyword {
+  color: var(--accent);
+}
+
+.cw-pre .code-string {
+  color: var(--ok);
+}
+
+.cw-pre .code-number {
+  color: var(--warn);
+}
+
+/* 深底代码块覆盖 */
+.code .code-comment {
+  color: var(--sim-dim);
+}
+
+.code .code-keyword {
+  color: var(--sim-ok);
+}
+
+.code .code-string {
+  color: var(--sim-warn);
+}
+
+.code .code-number {
+  color: var(--sim-fg);
+}
+
+/* ---------- 内存格 ---------- */
+.mem-wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.mem-wrap > .cw-callout {
+  grid-column: 1 / -1;
+}
+
+.mem-block {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3);
+}
+
+.mem-block h3 {
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.mem-cell {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  margin-top: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background-color: var(--bg-card);
+  transition: background-color var(--dur-1) var(--ease);
+}
+
+.mem-cell:first-of-type {
+  margin-top: 0;
+}
+
+.mem-addr {
+  padding: var(--sp-2) var(--sp-3);
+  background-color: var(--bg-cat);
+  border-right: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  text-align: center;
+  word-break: break-all;
+}
+
+.mem-val {
+  padding: var(--sp-2) var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  word-break: break-all;
+}
+
+.mem-val strong {
+  font-weight: 600;
+}
+
+#interactive-memory .mem-val {
+  cursor: pointer;
+}
+
+#interactive-memory .mem-val:hover {
+  background-color: var(--hover);
+}
+
+.mem-val.is-hit {
+  background-color: var(--accent-fill);
+  color: var(--accent-fg);
+}
+
+.mem-val.is-ptr {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.mem-cell.is-esp {
+  background-color: var(--accent-soft);
+}
+
+.mem-name {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  text-align: center;
+}
+
+/* ---------- 指针图 ---------- */
+.ptr-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: stretch;
+}
+
+.ptr-arrow {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xl);
+  line-height: 1;
+  color: var(--accent);
+  text-align: center;
+}
+
+.ptr-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--sp-4);
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius-md);
+  background-color: var(--accent-soft);
+  text-align: center;
+}
+
+.ptr-box__name {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.ptr-box__val {
+  margin-top: var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.ptr-box__hint {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+
+/* ---------- 动手试一下 ---------- */
+.demo {
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-cat);
+}
+
+.demo__head {
+  margin-bottom: var(--sp-3);
+}
+
+.demo__tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+}
+
+.demo__tag .cw-icon {
+  margin-right: var(--sp-1);
+  vertical-align: -2px;
+}
+
+.demo__title {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.demo-msg {
+  font-size: var(--fs-sm);
+  color: var(--warn);
+}
+
+/* ---------- 表单与按钮行 ---------- */
+.demo .cw-field {
+  max-width: 420px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+.form-grid .cw-field {
+  max-width: none;
+}
+
+.form-grid .cw-field__input {
+  max-width: none;
+}
+
+.demo__body > .cw-btn {
+  margin-right: var(--sp-2);
+}
+
+.cw-field__input {
+  max-width: 420px;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: calc(var(--sp-2) * -1);
+}
+
+.btn-row > .cw-btn {
+  margin: 0 var(--sp-2) var(--sp-2) 0;
+}
+
+/* ---------- 单选选项（测验由 JS 生成） ---------- */
+.opt-row {
+  display: flex;
+  align-items: flex-start;
+  max-width: 720px;
+  margin-top: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-card);
+}
+
+.opt-row input {
+  margin: var(--sp-1) var(--sp-2) 0 0;
+}
+
+.opt-row label {
+  cursor: pointer;
+}
+
+#quiz-question p,
+#assembly-quiz-question p,
+#addressing-quiz-question p {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-normal);
+}
+
+#quiz-question,
+#assembly-quiz-question,
+#addressing-quiz-question {
+  max-width: 760px;
+}
+
+/* ---------- 终端风格结果区 ---------- */
+.term-log {
+  max-height: 320px;
+  padding: var(--sp-3);
+  border: 1px solid var(--sim-line);
+  border-radius: var(--radius);
+  background-color: var(--sim-bg);
+  color: var(--sim-fg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  overflow-y: auto;
+}
+
+.term-line {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.term-line pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: inherit;
+  white-space: pre-wrap;
+}
+
+.term-line--ok {
+  color: var(--sim-ok);
+}
+
+.term-line--danger {
+  color: var(--sim-danger);
+}
+
+.term-line--info {
+  color: var(--sim-dim);
+}
+
+/* ---------- 挑战卡 ---------- */
+.challenges > * + * {
+  margin-top: var(--sp-3);
+}
+
+.challenge {
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-card);
+}
+
+.challenge > h4 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.challenge > * + * {
+  margin-top: var(--sp-2);
+}
+
+/* ---------- 寻址方式：对照表 + 明细卡 ---------- */
+.mode-eg {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.mode-table td:first-child,
+.mode-table th:first-child {
+  white-space: nowrap;
+}
+
+.modes > * + * {
+  margin-top: var(--sp-4);
+}
+
+.mode {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-card);
+  overflow: hidden;
+}
+
+.mode__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: var(--sp-2) var(--sp-4);
+  background-color: var(--bg-cat);
+  border-bottom: 1px solid var(--border);
+}
+
+.mode__no {
+  margin-right: var(--sp-2);
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.mode__title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.mode__body {
+  padding: var(--sp-4);
+}
+
+.mode__body > * + * {
+  margin-top: var(--sp-3);
+}
+
+.mode .cw-card {
+  background-color: var(--bg-main);
+}
+
+/* ---------- 拍平后的子卡 ---------- */
+.subcard {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-card);
+  overflow: hidden;
+}
+
+.subcard__head {
+  padding: var(--sp-3) var(--sp-4);
+  background-color: var(--bg-cat);
+  border-bottom: 1px solid var(--border);
+}
+
+.subcard__title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.subcard__body {
+  padding: var(--sp-4);
+}
+
+.subcard__body > * + * {
+  margin-top: var(--sp-3);
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 820px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mem-wrap {
+    grid-template-columns: 1fr;
+  }
+
+  .ptr-diagram {
+    grid-template-columns: 1fr;
+  }
+
+  .ptr-arrow {
+    transform: rotate(90deg);
+  }
+
+  .mem-cell {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+
+  .cw-tabs__tab {
+    padding: var(--sp-2) var(--sp-3);
+  }
+}

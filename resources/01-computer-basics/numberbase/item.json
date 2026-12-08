@@ -1,0 +1,8 @@
+{
+  "name": "数制",
+  "description": "二进制、十进制、十六进制互转",
+  "icon": "Type",
+  "order": 9,
+  "main": "index.html",
+  "chapters": "auto"
+}

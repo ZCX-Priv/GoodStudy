@@ -1,0 +1,414 @@
+/* x86（32 位）函数调用课件私有样式
+   原页是 1600px 深色单屏、整页 Consolas；迁移后正文回到 --font，
+   只有代码/地址/寄存器用 --font-mono。三栏结构与 8086 页一致，
+   但 4 字节槽位、8 位地址列、20 字符机器码列单独定义，不与 8086 共享。 */
+
+/* ---------- 页宽 ---------- */
+.cw-page--wide {
+  max-width: 1180px;
+}
+
+.cw-body .cw-chapter__title {
+  margin-top: 0;
+}
+
+.cw-chapter__body {
+  margin-top: var(--sp-3);
+}
+
+.cw-chapter__body > * + * {
+  margin-top: var(--sp-3);
+}
+
+/* ---------- 控制条 ---------- */
+.fc-controls {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: var(--sp-4);
+  align-items: center;
+  padding: var(--sp-3) var(--sp-4);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.fc-controls__btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.fc-controls__btns .cw-btn + .cw-btn {
+  margin-left: var(--sp-2);
+}
+
+.fc-controls .cw-btn .cw-icon {
+  margin-right: var(--sp-1);
+}
+
+.fc-step {
+  margin-top: var(--sp-3);
+}
+
+.fc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: var(--sp-2);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.fc-legend__item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.fc-legend__item + .fc-legend__item {
+  margin-left: var(--sp-4);
+}
+
+.fc-legend__swatch {
+  width: 14px;
+  height: 10px;
+  margin-right: var(--sp-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.fc-legend__swatch--current {
+  background-color: var(--warn-soft);
+  border-color: var(--warn);
+}
+
+.fc-legend__swatch--done {
+  background-color: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+/* ---------- 三栏 ---------- */
+.fc-cols {
+  display: grid;
+  grid-template-columns: 2fr 3fr 2fr;
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+  align-items: start;
+}
+
+.fc-col {
+  min-width: 0;
+}
+
+/* ---------- C 代码 ---------- */
+.fc-card .cw-card__head {
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.fc-card .cw-card__title {
+  font-size: var(--fs-md);
+}
+
+.fc-card__body {
+  padding: var(--sp-2) 0;
+}
+
+.fc-code {
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text);
+}
+
+.fc-code .line {
+  padding: 1px var(--sp-3);
+  border-left: 2px solid transparent;
+  white-space: pre;
+}
+
+.fc-code .line.executed {
+  background-color: var(--ok-soft);
+  border-left-color: var(--ok);
+}
+
+/* 同一行可能同时带 current / executed，当前行必须压过后者的底色 */
+.fc-code .line.current {
+  background-color: var(--accent-soft);
+  border-left-color: var(--accent);
+}
+
+.tok-kw {
+  color: var(--accent);
+}
+
+.tok-fn {
+  color: var(--ok);
+}
+
+.tok-num {
+  color: var(--warn);
+}
+
+.tok-cmt {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+/* ---------- 汇编代码 ---------- */
+.fc-asm {
+  height: 620px;
+  max-height: 620px;
+}
+
+.fc-asm .cw-term__body {
+  padding: var(--sp-2) var(--sp-2);
+  overflow: auto;
+  font-size: var(--fs-xs);
+}
+
+.asm-line {
+  display: block;
+  padding: 1px var(--sp-1);
+  border-left: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  color: var(--sim-fg);
+}
+
+/* 32 位地址 8 字符，机器码最长 20 字符（7 字节指令） */
+.asm-line__addr {
+  display: inline-block;
+  width: 8ch;
+  margin-right: var(--sp-2);
+  color: var(--sim-dim);
+}
+
+.asm-line__code {
+  display: inline-block;
+  width: 20ch;
+  margin-right: var(--sp-2);
+  color: var(--sim-dim);
+}
+
+.asm-line__insn {
+  display: inline-block;
+  white-space: pre;
+}
+
+.fc-asm .tok-op {
+  color: var(--sim-fg);
+  font-weight: 600;
+}
+
+.fc-asm .tok-reg {
+  color: var(--sim-ok);
+}
+
+.fc-asm .tok-num {
+  color: var(--sim-warn);
+}
+
+.fc-asm .tok-kw {
+  color: var(--sim-dim);
+}
+
+.fc-asm .tok-fn {
+  color: var(--sim-ok);
+  font-weight: 600;
+}
+
+.asm-line.executed {
+  background-color: var(--sim-panel);
+  border-left-color: var(--sim-ok);
+}
+
+/* 同一行可能同时带 current / executed，当前行必须压过后者的底色 */
+.asm-line.current {
+  background-color: var(--sim-warn);
+  border-left-color: var(--sim-danger);
+}
+
+.asm-line.current,
+.asm-line.current span {
+  color: var(--sim-bg);
+}
+
+/* ---------- 堆栈 ---------- */
+.stack-panel {
+  overflow: hidden;
+  background-color: var(--sim-bg);
+  border: 1px solid var(--sim-line);
+  border-radius: var(--radius);
+}
+
+.stack-panel__bar {
+  padding: var(--sp-1) var(--sp-3);
+  background-color: var(--sim-panel);
+  border-bottom: 1px solid var(--sim-line);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--sim-dim);
+}
+
+.stack-panel__title {
+  color: var(--sim-fg);
+  font-weight: 600;
+}
+
+.stack-panel__body {
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+}
+
+.stack-ptr {
+  margin-bottom: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--sim-warn);
+}
+
+.stack-list {
+  height: 330px;
+  overflow-y: auto;
+}
+
+.stack-list::-webkit-scrollbar-thumb {
+  background-color: var(--sim-line);
+}
+
+.stack-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--sim-dim);
+}
+
+/* 槽高 = 4 字节双字：高地址在上，低地址在下 */
+.stack-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 var(--sp-2);
+  background-color: var(--sim-panel);
+  border: 1px solid var(--sim-line);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 28px;
+}
+
+.stack-slot + .stack-slot {
+  margin-top: 2px;
+}
+
+.stack-slot__value {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--sim-fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stack-slot__addr {
+  flex-shrink: 0;
+  margin-left: var(--sp-2);
+  color: var(--sim-dim);
+}
+
+.stack-slot--empty {
+  background-color: var(--sim-bg);
+  border-style: dashed;
+}
+
+.stack-slot--empty .stack-slot__value {
+  color: var(--sim-dim);
+}
+
+.stack-slot--new {
+  border-color: var(--sim-ok);
+}
+
+.stack-slot--changed {
+  border-color: var(--sim-warn);
+}
+
+/* ---------- 寄存器 ---------- */
+.fc-regs,
+.fc-special {
+  margin-top: var(--sp-3);
+}
+
+.fc-subhead {
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-tight);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.fc-regs__grid,
+.fc-special__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+.fc-reg {
+  padding: var(--sp-2);
+}
+
+.fc-reg .cw-kpi__value {
+  font-size: var(--fs-sm);
+}
+
+.fc-reg.changed {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.fc-reg.changed .cw-kpi__value {
+  color: var(--accent);
+}
+
+.fc-reg--sim .cw-kpi__value {
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.fc-reg--sim.changed {
+  border-color: var(--sim-warn);
+}
+
+.fc-reg--sim.changed .cw-kpi__value {
+  color: var(--sim-warn);
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 1024px) {
+  .fc-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .fc-asm {
+    height: auto;
+    max-height: 480px;
+  }
+
+  .stack-list {
+    height: 330px;
+  }
+}
+
+@media (max-width: 820px) {
+  .fc-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .fc-controls__meter {
+    margin-top: var(--sp-2);
+  }
+}

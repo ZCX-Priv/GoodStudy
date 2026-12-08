@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>绿洲大酒店 - SCADA 锅炉控制系统</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/ics.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar">
+  <span class="cw-app__title"><i class="cw-icon" data-lucide="Settings"></i>中央系统 HMI 控制台 - 锅炉机组 #01</span>
+  <span class="cw-badge cw-badge--info">连接状态: [ 在线 ] | 协议: Modbus TCP/IP</span>
+</header>
+
+<div class="cw-app__body" data-cols="2" id="scadaUI">
+
+  <!-- 左侧：物理系统监控 -->
+  <section class="cw-app__col cw-app__scroll scada-panel">
+    <h2 class="scada-panel__title">物理运行状态监控 (OT)</h2>
+
+    <div class="cw-kpi cw-kpi--sim">
+      <span class="cw-kpi__label">当前水温 (℃)</span>
+      <span class="cw-kpi__value" id="displayTemp">60.0</span>
+    </div>
+    <div class="cw-meter cw-meter--sim scada-meter" id="meterTemp">
+      <div class="cw-meter__track">
+        <div class="cw-meter__bar" id="barTemp" style="--v:60%"></div>
+      </div>
+    </div>
+
+    <div class="cw-kpi cw-kpi--sim">
+      <span class="cw-kpi__label">系统内压 (kPa)</span>
+      <span class="cw-kpi__value" id="displayPressure">120</span>
+    </div>
+    <div class="cw-meter cw-meter--sim scada-meter" id="meterPressure">
+      <div class="cw-meter__track">
+        <div class="cw-meter__bar" id="barPressure" style="--v:30%"></div>
+      </div>
+    </div>
+
+    <div class="sys-status sys-status--ok" id="sysStatusBox">
+      <i class="cw-icon sys-status__ico ico-ok" data-lucide="CircleCheck"></i>
+      <i class="cw-icon sys-status__ico ico-warn" data-lucide="TriangleAlert"></i>
+      <i class="cw-icon sys-status__ico ico-fatal" data-lucide="Flame"></i>
+      <span id="systemStatusText">系统运行正常</span>
+    </div>
+  </section>
+
+  <!-- 右侧：控制与日志 -->
+  <section class="cw-app__col cw-app__scroll scada-panel">
+    <h2 class="scada-panel__title">操作员控制面板 (IT)</h2>
+
+    <div class="cw-field cw-field--sim">
+      <label class="cw-field__label" for="inputTargetTemp">设定目标水温 (安全范围: 40℃ - 80℃)</label>
+      <input class="cw-field__input" type="number" id="inputTargetTemp" value="60" min="40" max="80">
+    </div>
+
+    <button type="button" class="cw-btn scada-btn" onclick="sendPLCCommand()">下发指令至 PLC</button>
+
+    <div class="cw-term scada-term">
+      <div class="cw-term__bar">
+        <span class="cw-term__title">底层通信日志 (Modbus)</span>
+        <span class="cw-term__meta">plc-01</span>
+      </div>
+      <div class="cw-term__body" id="terminalLog">
+        <div class="cw-term__line">[系统启动] PLC 建立连接...</div>
+        <div class="cw-term__line">[数据轮询] 正在读取寄存器 40001...</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/ics.js"></script>
+</body>
+</html>

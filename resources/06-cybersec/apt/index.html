@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APT 攻击链 (Kill Chain) 动态演练系统</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/apt.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar">
+  <span class="cw-app__title"><i class="cw-icon" data-lucide="Swords"></i>高级持续性威胁 (APT) - 洛克希德·马丁 Kill Chain 模拟</span>
+  <span class="cw-badge cw-badge--warn">教学仿真</span>
+</header>
+
+<div class="cw-term apt-time">
+  <div class="cw-term__body apt-time__body" id="timeDisplay">时间线: Day 0 - 攻击未开始</div>
+</div>
+
+<div class="cw-app__body" data-cols="2">
+
+  <!-- 左侧：红队/攻击者视角 -->
+  <section class="cw-app__col cw-term apt-atk">
+    <div class="cw-term__bar">
+      <span class="cw-term__title"><i class="cw-icon" data-lucide="Skull"></i>暗网 C2 控制中心 (Red Team)</span>
+      <span class="cw-term__meta">模块: Cobalt Strike / 目标: 绿洲大酒店网络</span>
+    </div>
+    <div class="cw-term__body apt-atk__body" id="attackerTerminal">
+      <div class="cw-term__line cw-term__line--dim">[!] 系统初始化完成...</div>
+      <div class="cw-term__line cw-term__line--dim">[!] 等待执行攻击链指令...</div>
+    </div>
+  </section>
+
+  <!-- 右侧：蓝队/防守者视角 -->
+  <section class="cw-app__col cw-app__scroll apt-def">
+    <h3 class="apt-def__title"><i class="cw-icon" data-lucide="Shield"></i>酒店 IT 态势感知大屏 (Blue Team)</h3>
+
+    <div class="apt-def__grid">
+
+      <!-- 边界安全 -->
+      <div class="cw-card">
+        <div class="cw-card__head">
+          <span class="cw-card__title"><i class="cw-icon" data-lucide="Globe"></i>防火墙 / 邮件网关 (IDS/IPS)</span>
+        </div>
+        <div class="cw-card__body">
+          <div class="apt-row">当前状态: <span class="status-badge" id="fwStatus">正常监控中</span></div>
+          <div class="apt-meta">
+            拦截率: 99.8% | 威胁库版本: 最新
+          </div>
+        </div>
+      </div>
+
+      <!-- 终端安全 -->
+      <div class="cw-card">
+        <div class="cw-card__head">
+          <span class="cw-card__title"><i class="cw-icon" data-lucide="Laptop"></i>办公区终端防病毒 (EDR)</span>
+        </div>
+        <div class="cw-card__body">
+          <div class="apt-row">当前状态: <span class="status-badge" id="edrStatus">安全</span></div>
+          <div class="apt-meta">
+            在线主机: 142 | 活跃告警: 0
+          </div>
+        </div>
+      </div>
+
+      <!-- 核心资产 -->
+      <div class="cw-card apt-span2">
+        <div class="cw-card__head">
+          <span class="cw-card__title"><i class="cw-icon" data-lucide="Database"></i>核心数据库 (VIP 客人信息)</span>
+        </div>
+        <div class="cw-card__body">
+          <div class="apt-row">数据完整性: <span class="status-badge" id="dbStatus">未受破坏</span></div>
+          <div class="apt-meta">流量监控:</div>
+          <div class="cw-term apt-log">
+            <div class="cw-term__body" id="netLogs">
+              <div class="cw-term__line cw-term__line--dim">[08:00:12] DB_SERVER: 常规备份完成。</div>
+              <div class="cw-term__line cw-term__line--dim">[08:05:33] WEB_SERVER: 查询请求 x 45.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<div class="apt-controls">
+  <button type="button" id="nextBtn" class="cw-btn cw-btn--primary" onclick="executeNextStage()"><i class="cw-icon" data-lucide="ArrowRight"></i>推进攻击链 (Kill Chain)</button>
+  <button type="button" id="resetBtn" class="cw-btn apt-reset" onclick="location.reload()">重置沙盘</button>
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/apt.js"></script>
+</body>
+</html>

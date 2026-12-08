@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>区块链运行与安全机制模拟器 · 密码学基础</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/blockchain.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar">
+  <h1 class="cw-app__title"><i class="cw-icon" data-lucide="Blocks" data-lucide-size="18"></i>区块链运行与安全机制模拟器</h1>
+  <span class="cw-badge cw-badge--warn">教学仿真</span>
+</header>
+
+<div class="cw-app__body cw-app__scroll">
+  <p class="bc-lead">通过操作交易与修改区块数据，理解“哈希链”与“不可篡改性”的原理</p>
+
+  <div class="bc-dashboard">
+
+    <!-- 交易操作区 -->
+    <section class="bc-panel">
+      <h2 class="bc-panel__title"><i class="cw-icon" data-lucide="Wallet" data-lucide-size="18"></i>发起交易 (加入内存池)</h2>
+
+      <div class="bc-form-group">
+        <label class="bc-label" for="txType">选择操作类型</label>
+        <select class="cw-field__input bc-select" id="txType" onchange="toggleTxForm()">
+          <option value="transfer">普通转账</option>
+          <option value="shop">加密货币购物</option>
+        </select>
+      </div>
+
+      <div id="transferForm">
+        <div class="bc-form-group">
+          <input class="cw-field__input" type="text" id="txSender" placeholder="发送方 (如: Alice)" value="Alice">
+        </div>
+        <div class="bc-form-group">
+          <input class="cw-field__input" type="text" id="txReceiver" placeholder="接收方 (如: Bob)" value="Bob">
+        </div>
+        <div class="bc-form-group">
+          <input class="cw-field__input" type="number" id="txAmount" placeholder="数量 (如: 50)" value="50">
+        </div>
+      </div>
+
+      <div id="shopForm" style="display:none;">
+        <div class="bc-form-group">
+          <input class="cw-field__input" type="text" id="shopBuyer" placeholder="买家" value="Charlie">
+        </div>
+        <div class="bc-form-group">
+          <select class="cw-field__input bc-select" id="shopItem">
+            <option value="15">购买 [政治经济学教材] - 15 币</option>
+            <option value="80">购买 [政策模拟软件授权] - 80 币</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="cw-btn cw-btn--primary bc-submit" onclick="addTransaction()">提交交易请求</button>
+    </section>
+
+    <!-- 矿工操作区 -->
+    <section class="bc-panel">
+      <h2 class="bc-panel__title"><i class="cw-icon" data-lucide="Package" data-lucide-size="18"></i>矿工节点 (打包与工作量证明)</h2>
+      <p class="bc-note">待打包交易 (内存池):</p>
+      <div class="bc-pending" id="pendingTx">无待处理交易</div>
+      <p class="bc-hint">系统要求：计算出的哈希值必须以 <strong>00</strong> 开头。</p>
+      <button type="button" class="cw-btn bc-submit" onclick="minePendingTransactions()" id="mineBtn">开始挖矿 (打包新区块)</button>
+    </section>
+
+  </div>
+
+  <!-- 区块链展示区 -->
+  <div class="bc-chain" id="blockchainDisplay">
+    <!-- 区块将通过 JS 动态生成 -->
+  </div>
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/blockchain.js"></script>
+</body>
+</html>

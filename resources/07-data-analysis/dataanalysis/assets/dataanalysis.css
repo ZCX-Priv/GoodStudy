@@ -1,0 +1,1674 @@
+/* ==========================================================================
+   dataanalysis.css —— 案例练习（数据分析分类）专属样式
+   原页是 32 KB / 260 条规则的独立深色皮肤（192 处硬编码色值），
+   这里按 kit 令牌整体重写，类名与 id 全部保持原样（脚本按名寻址，一处都不能改）。
+   脚本额外的状态类：
+     .is-col-match / .is-col-primary / .is-col-secondary  关联结果表的三类表头
+     .is-alt / .is-match-cell                            斑马纹与关联值单元格
+     .is-port-active / .is-status-busy                   端口与节点状态
+     .connection-line.is-hover / .connection-arrow        连线与箭头
+     .correlation-stats-box / .config-info-hint / .cases-empty / .data-preview-*
+   硬约束：Chrome 80 可运行，不写死色值，不用 flex 的 gap。
+   ========================================================================== */
+
+/* ---------- 宽版：工作台需要比正文宽 ---------- */
+.cw-page--wide {
+  max-width: 1440px;
+}
+
+.cw-chapter__body > * + * {
+  margin-top: var(--sp-4);
+}
+
+/* ---------- 案例区（原 .header 容器） ---------- */
+.header {
+  display: block;
+}
+
+.case-info h2,
+.case-info p {
+  color: var(--text);
+}
+
+/* 案例集合浏览器 */
+.case-collections-section {
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-card);
+  margin-bottom: var(--sp-4);
+}
+
+.collections-header h2 {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.collections-header p {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.collections-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--sp-2);
+}
+
+.collection-tab {
+  display: flex;
+  align-items: center;
+  padding: var(--sp-1) var(--sp-3);
+  margin: 0 var(--sp-2) var(--sp-2) 0;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.collection-tab:hover {
+  border-color: var(--border-strong);
+  background-color: var(--hover);
+}
+
+.collection-tab.active {
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.collection-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-right: var(--sp-1);
+  color: inherit;
+}
+
+.collection-name {
+  line-height: var(--lh-normal);
+}
+
+.cases-in-collection {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+.case-card-mini {
+  position: relative;
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-cat);
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.case-card-mini:hover {
+  border-color: var(--border-strong);
+  background-color: var(--hover);
+}
+
+.case-card-mini.active {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.case-card-mini.active::after {
+  content: "当前";
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  padding: 0 var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--accent-fg);
+  background-color: var(--accent-fill);
+  border-radius: var(--radius-sm);
+}
+
+.case-mini-title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  padding-right: var(--sp-6);
+}
+
+.case-mini-description {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.case-mini-stats {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--sp-2);
+}
+
+.case-mini-stat {
+  margin-right: var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+
+.case-mini-stat .cw-icon {
+  margin-right: 3px;
+  vertical-align: -2px;
+}
+
+/* 当前案例信息 */
+.active-case-info {
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background-color: var(--bg-card);
+  margin-bottom: var(--sp-4);
+}
+
+.case-header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.case-header-bar h2 {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.change-case-btn {
+  height: 26px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text);
+  background-color: var(--bg-btn);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.change-case-btn:hover {
+  border-color: var(--border-strong);
+  background-color: var(--hover);
+}
+
+#activeCaseDescription {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-dim);
+}
+
+/* 分析目标 */
+.analysis-objectives {
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-cat);
+  margin-bottom: var(--sp-4);
+}
+
+.analysis-objectives h3 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.analysis-objectives ul {
+  margin-top: var(--sp-2);
+  padding-left: var(--sp-5);
+  list-style: none;
+}
+
+.analysis-objectives li {
+  position: relative;
+  padding-left: var(--sp-4);
+  margin-top: var(--sp-1);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-dim);
+}
+
+.analysis-objectives li:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--accent);
+}
+
+/* ---------- 工作区 ---------- */
+.workspace {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-card);
+  overflow: hidden;
+}
+
+.sidebar {
+  flex: 0 0 216px;
+  width: 216px;
+  padding: var(--sp-3);
+  border-right: 1px solid var(--border);
+  background-color: var(--bg-cat);
+  overflow-y: auto;
+  max-height: 620px;
+}
+
+.sidebar h3,
+.data-sources h3 {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+  margin-bottom: var(--sp-2);
+}
+
+.data-sources {
+  margin-bottom: var(--sp-4);
+}
+
+.source-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: var(--sp-2);
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-sm);
+  text-align: left;
+  color: var(--text);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+
+.source-btn:hover {
+  background-color: var(--hover);
+}
+
+.source-btn.active {
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.source-btn.active:hover {
+  background-color: var(--accent-soft);
+}
+
+.source-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-right: var(--sp-2);
+  color: inherit;
+}
+
+.source-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 分析工具按钮 */
+.analysis-tools button {
+  display: block;
+  width: 100%;
+  padding: var(--sp-2);
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-sm);
+  text-align: left;
+  color: var(--text);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.analysis-tools button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+/* 主区域 */
+.main-area {
+  flex: 1;
+  min-width: 0;
+  padding: var(--sp-3);
+}
+
+.data-section {
+  display: block;
+}
+
+/* 表格工具条 */
+.table-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: var(--sp-3);
+}
+
+.search-box,
+.filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-right: var(--sp-3);
+  margin-bottom: var(--sp-2);
+}
+
+.search-box input,
+.filter-controls input,
+.filter-controls select {
+  height: 30px;
+  padding: 0 var(--sp-2);
+  margin-right: var(--sp-2);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.search-box input {
+  width: 180px;
+}
+
+.filter-controls input {
+  width: 120px;
+}
+
+.search-box button,
+.filter-controls button {
+  height: 30px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background-color: var(--bg-btn);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.search-box button:hover,
+.filter-controls button:hover {
+  border-color: var(--border-strong);
+  background-color: var(--hover);
+}
+
+/* ---------- 数据表 ---------- */
+.table-container {
+  max-height: 460px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.table-container table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.table-container th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--sp-2) var(--sp-3);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+  border-bottom: 1px solid var(--border);
+}
+
+.table-container th.sortable {
+  cursor: pointer;
+}
+
+.table-container th.sortable::after {
+  content: "↕";
+  margin-left: var(--sp-1);
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+}
+
+.table-container th.sort-asc::after {
+  content: "↑";
+  color: var(--accent);
+}
+
+.table-container th.sort-desc::after {
+  content: "↓";
+  color: var(--accent);
+}
+
+.table-container th:hover {
+  color: var(--accent);
+}
+
+.table-container td {
+  padding: var(--sp-2) var(--sp-3);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.table-container tr:hover td {
+  background-color: var(--hover);
+}
+
+.table-container tr.highlighted td {
+  background-color: var(--accent-soft);
+}
+
+/* ---------- 分析结果面板 ---------- */
+.analysis-panel {
+  margin-top: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-card);
+}
+
+.analysis-panel h3 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--sp-2);
+}
+
+.results-area {
+  max-height: 400px;
+  overflow: auto;
+}
+
+/* 关联结果表 */
+.correlation-table,
+.pivot-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.correlation-table th,
+.correlation-table td,
+.pivot-table th,
+.pivot-table td {
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.correlation-table th,
+.pivot-table th {
+  font-weight: 600;
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+}
+
+/* 关联结果表的表头与关联值单元格。
+   .correlation-table th 是「类 + 元素」选择器，状态类必须比它更具体，否则底色被表头色盖掉。 */
+.correlation-table th.is-col-match,
+.correlation-table td.is-col-match,
+.pivot-table th.is-col-match {
+  color: var(--warn);
+  background-color: var(--warn-soft);
+}
+
+.correlation-table th.is-col-primary {
+  color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.correlation-table th.is-col-secondary {
+  color: var(--ok);
+  background-color: var(--ok-soft);
+}
+
+.correlation-table td.is-match-cell {
+  background-color: var(--warn-soft);
+  font-weight: 600;
+}
+
+.table-container tr.is-alt td {
+  background-color: var(--bg-cat);
+}
+
+/* 关联统计块（原先是内联样式） */
+.correlation-stats,
+.correlation-stats-box {
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-cat);
+}
+
+.correlation-stats h5,
+.correlation-stats-box h5 {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--sp-2);
+}
+
+.correlation-stats p,
+.correlation-stats-box p {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.correlation-stats p + p,
+.correlation-stats-box p + p {
+  margin-top: var(--sp-1);
+}
+
+.correlation-match {
+  font-size: var(--fs-sm);
+}
+
+/* 时间线结果 */
+.timeline-item {
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.timeline-event {
+  display: flex;
+  align-items: baseline;
+  font-size: var(--fs-sm);
+}
+
+.timeline-date {
+  flex: 0 0 150px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--accent);
+}
+
+.network-node-item {
+  padding: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.chart-container {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-card);
+}
+
+/* 网络关系图（SVG 由脚本创建） */
+.network-svg {
+  display: block;
+  width: 100%;
+  height: 400px;
+  background-color: var(--bg-cat);
+}
+
+.network-link {
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.network-node {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.network-node:hover {
+  fill: var(--accent-fill);
+}
+
+.network-text {
+  fill: var(--text);
+  font-size: 11px;
+  font-family: var(--font);
+  pointer-events: none;
+}
+
+/* ---------- 工具弹层 ---------- */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+  overflow: auto;
+  padding: var(--sp-5) var(--sp-3);
+  background-color: var(--overlay);
+  text-align: center;
+}
+
+.modal-content {
+  position: relative;
+  display: inline-block;
+  width: 860px;
+  max-width: 100%;
+  max-height: 86vh;
+  overflow: auto;
+  text-align: left;
+  padding: var(--sp-5);
+  background-color: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+
+.modal-content h2 {
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  color: var(--text);
+  padding-right: var(--sp-6);
+}
+
+.close {
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-4);
+  width: 24px;
+  height: 24px;
+  line-height: 22px;
+  text-align: center;
+  font-size: var(--fs-xl);
+  color: var(--text-dim);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.close:hover {
+  color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+.tool-section {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+}
+
+.tool-section h3 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--sp-2);
+}
+
+.field-selection,
+.timeline-config,
+.network-config,
+.pivot-config {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: var(--sp-2);
+}
+
+.field-selection label,
+.timeline-config label,
+.network-config label,
+.pivot-config label {
+  margin-right: var(--sp-1);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.field-selection select,
+.timeline-config select,
+.network-config select,
+.pivot-config select,
+.timeline-config input,
+.pivot-config input {
+  height: 30px;
+  padding: 0 var(--sp-2);
+  margin-right: var(--sp-3);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.tool-section button,
+.field-selection button {
+  height: 30px;
+  padding: 0 var(--sp-3);
+  margin-top: var(--sp-1);
+  font-size: var(--fs-sm);
+  color: var(--accent-fg);
+  background-color: var(--accent-fill);
+  border: 1px solid var(--accent-fill);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.tool-section button:hover,
+.field-selection button:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ---------- 通用按钮（脚本生成的表单里用短类名） ---------- */
+.btn {
+  display: inline-block;
+  height: 28px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-xs);
+  line-height: 26px;
+  color: var(--text);
+  background-color: var(--bg-btn);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--border-strong);
+  background-color: var(--hover);
+}
+
+.btn-sm {
+  height: 24px;
+  line-height: 22px;
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-xs);
+}
+
+.btn-sm:hover {
+  border-color: var(--border-strong);
+}
+
+.btn-danger {
+  color: var(--danger);
+  border-color: var(--danger-soft);
+  background-color: var(--danger-soft);
+}
+
+.btn-danger:hover {
+  color: var(--accent-fg);
+  background-color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* ---------- 工作流设计器 ---------- */
+.workflow-section {
+  display: none;
+  margin-top: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-card);
+  overflow: hidden;
+}
+
+.workspace.workflow-active {
+  display: block;
+}
+
+.workspace.workflow-active .workflow-section {
+  display: block;
+}
+
+.workspace.workflow-active .data-section,
+.workspace.workflow-active .analysis-panel {
+  display: none;
+}
+
+.workspace.workflow-active .main-area {
+  display: block;
+}
+
+/* .workflow-designer 里是「页头 + 工具条画布 + 结果」三段纵向排列，
+   横向分栏发生在 .workflow-container（工具条 + 画布）内部，别在上一层就用 flex。 */
+.workflow-designer {
+  display: block;
+  min-height: 520px;
+}
+
+.workflow-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg-cat);
+}
+
+.workflow-header h3 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+#closeWorkflowBtn {
+  height: 26px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text);
+  background-color: var(--bg-btn);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+#closeWorkflowBtn:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+.workflow-container {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  min-width: 0;
+}
+
+.workflow-toolbar {
+  flex: 0 0 190px;
+  width: 190px;
+  padding: var(--sp-3);
+  border-right: 1px solid var(--border);
+  background-color: var(--bg-cat);
+  overflow-y: auto;
+}
+
+.workflow-toolbar h3,
+.workflow-toolbar h4 {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+  margin-bottom: var(--sp-2);
+}
+
+.node-palette {
+  margin-bottom: var(--sp-3);
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  padding: var(--sp-1) var(--sp-2);
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.palette-item:hover {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.palette-item:active,
+.palette-item.dragging {
+  cursor: grabbing;
+  border-color: var(--accent);
+}
+
+.node-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: var(--sp-2);
+  color: var(--accent);
+}
+
+.palette-item span {
+  line-height: var(--lh-normal);
+}
+
+.workflow-controls {
+  display: flex;
+  flex-direction: column;
+}
+
+.workflow-controls button {
+  height: 28px;
+  margin-bottom: var(--sp-1);
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--text);
+  background-color: var(--bg-btn);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.workflow-controls button:hover {
+  border-color: var(--border-strong);
+  background-color: var(--hover);
+}
+
+#executeWorkflow {
+  color: var(--accent-fg);
+  background-color: var(--accent-fill);
+  border-color: var(--accent-fill);
+}
+
+#executeWorkflow:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+#clearWorkflow:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+/* 画布 */
+.workflow-canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 520px;
+  overflow: auto;
+  background-color: var(--bg-main);
+  background-image: linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.canvas-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 320px;
+  margin-left: -160px;
+  margin-top: -40px;
+  text-align: center;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+/* 节点 */
+.workflow-node {
+  position: absolute;
+  width: 176px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background-color: var(--bg-card);
+  box-shadow: var(--shadow-1);
+  cursor: move;
+  user-select: none;
+}
+
+.workflow-node:hover {
+  border-color: var(--accent);
+}
+
+.workflow-node.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.workflow-node.error {
+  border-color: var(--danger);
+}
+
+.workflow-node.success {
+  border-color: var(--ok);
+}
+
+.node-header {
+  display: flex;
+  align-items: center;
+  padding: var(--sp-2);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg-cat);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.node-header .node-icon {
+  width: 18px;
+  height: 18px;
+  margin-right: var(--sp-1);
+}
+
+.node-title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node-status {
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+
+.node-status.is-status-busy {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.node-ports {
+  position: relative;
+  height: 12px;
+}
+
+.node-port {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--bg-card);
+  border: 2px solid var(--accent);
+  cursor: crosshair;
+  transition: background-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
+}
+
+.node-port:hover {
+  background-color: var(--accent);
+}
+
+.node-port.is-port-active {
+  background-color: var(--ok);
+  border-color: var(--ok);
+}
+
+.node-port.output {
+  right: -6px;
+  top: -6px;
+  border-color: var(--ok);
+}
+
+.node-port.output:hover {
+  background-color: var(--ok);
+}
+
+.node-port.input {
+  left: -6px;
+  top: -6px;
+}
+
+.node-port.input-2 {
+  left: -6px;
+  top: 6px;
+}
+
+/* 连线（SVG 由脚本创建，颜色交给 CSS） */
+.connections-svg {
+  pointer-events: none;
+}
+
+.connection-line,
+.workflow-connection {
+  stroke: var(--accent);
+  stroke-width: 2;
+  fill: none;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.connection-line.is-hover {
+  stroke: var(--warn);
+  stroke-width: 3;
+}
+
+.connection-line.selected {
+  stroke: var(--warn);
+  stroke-width: 4;
+}
+
+.connection-arrow {
+  fill: var(--accent);
+}
+
+/* 工作流结果与执行日志 */
+.workflow-results {
+  padding: var(--sp-3);
+  border-top: 1px solid var(--border);
+  background-color: var(--bg-card);
+  max-height: 260px;
+  overflow: auto;
+}
+
+.workflow-results h3 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--sp-2);
+}
+
+.execution-log {
+  padding: var(--sp-1) var(--sp-2);
+  margin-bottom: var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  border-left: 3px solid var(--border-strong);
+  background-color: var(--bg-cat);
+  border-radius: var(--radius-sm);
+}
+
+.execution-log.success {
+  color: var(--ok);
+  border-left-color: var(--ok);
+  background-color: var(--ok-soft);
+}
+
+.execution-log.error {
+  color: var(--danger);
+  border-left-color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+/* ---------- 右键菜单 ---------- */
+.node-context-menu,
+.connection-context-menu {
+  position: absolute;
+  z-index: 2000;
+  min-width: 160px;
+  padding: var(--sp-1) 0;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+}
+
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.context-menu-item:hover {
+  background-color: var(--hover);
+}
+
+.context-menu-item.danger {
+  color: var(--danger);
+}
+
+.context-menu-item.danger:hover {
+  color: var(--accent-fg);
+  background-color: var(--danger);
+}
+
+.menu-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-right: var(--sp-2);
+  color: currentColor;
+}
+
+.context-menu-separator {
+  height: 1px;
+  margin: var(--sp-1) 0;
+  background-color: var(--border);
+}
+
+/* ---------- 节点配置面板 ---------- */
+#nodeConfigModal .modal-content {
+  width: 720px;
+}
+
+.config-section h4 {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--sp-2);
+}
+
+.node-config-buttons {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+}
+
+.node-config-buttons button {
+  height: 30px;
+  padding: 0 var(--sp-4);
+  margin-left: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background-color: var(--bg-btn);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+#saveNodeConfig {
+  color: var(--accent-fg);
+  background-color: var(--accent-fill);
+  border-color: var(--accent-fill);
+}
+
+#saveNodeConfig:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+#cancelNodeConfig:hover {
+  border-color: var(--border-strong);
+  background-color: var(--hover);
+}
+
+.config-info,
+.config-notice {
+  padding: var(--sp-2) var(--sp-3);
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.config-info-hint {
+  font-size: var(--fs-xs);
+  font-style: italic;
+  color: var(--text-faint);
+}
+
+.config-notice .cw-icon {
+  margin-right: 4px;
+  color: var(--warn);
+}
+
+/* 字段选择 */
+.field-selection-header,
+.field-rename-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+}
+
+.field-selection-header .btn,
+.field-rename-header .btn {
+  margin-left: var(--sp-2);
+}
+
+.selected-count,
+.mapping-count {
+  font-size: var(--fs-xs);
+  color: var(--accent);
+}
+
+.field-selection-list,
+.field-rename-list {
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-cat);
+  padding: var(--sp-2);
+}
+
+.field-checkbox {
+  display: flex;
+  align-items: center;
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-sm);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.field-checkbox:hover {
+  background-color: var(--hover);
+}
+
+.field-checkbox input[type="checkbox"] {
+  margin-right: var(--sp-2);
+}
+
+.field-checkbox .field-name {
+  color: var(--text);
+}
+
+.field-checkbox .field-key {
+  margin-left: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+
+.field-checkbox input[type="checkbox"]:checked + .field-name {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 字段重命名 */
+.field-mapping-item {
+  padding: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-card);
+}
+
+.mapping-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.original-field,
+.new-field {
+  margin-right: var(--sp-3);
+}
+
+.original-field label,
+.new-field label {
+  display: block;
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.original-field-select,
+.new-field-input {
+  height: 28px;
+  padding: 0 var(--sp-2);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.original-field-select:focus,
+.new-field-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.new-field-input.error {
+  border-color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+.mapping-actions {
+  margin-left: auto;
+}
+
+.field-mapping-item.duplicate {
+  border-color: var(--warn);
+  background-color: var(--warn-soft);
+}
+
+.field-mapping-item.error {
+  border-color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+/* 排序与汇总 */
+.sort-rule-item,
+.summary-field-item {
+  padding: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-card);
+}
+
+.sort-rule-row,
+.summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.sort-field,
+.sort-direction,
+.sort-priority,
+.summary-field,
+.summary-function,
+.summary-alias {
+  margin-right: var(--sp-3);
+}
+
+.sort-field label,
+.sort-direction label,
+.sort-priority label,
+.summary-field label,
+.summary-function label,
+.summary-alias label {
+  display: block;
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.sort-field-select,
+.sort-direction-select,
+.summary-field-select,
+.summary-function-select,
+.summary-alias-input {
+  height: 28px;
+  padding: 0 var(--sp-2);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.priority-display {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--accent);
+}
+
+.sort-actions {
+  margin-left: auto;
+}
+
+.connection-status,
+.input-status {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.input-status .status-label {
+  margin-right: var(--sp-1);
+}
+
+.input-status .status-value.connected {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.input-status .status-value.disconnected {
+  color: var(--danger);
+}
+
+/* 删除确认 */
+.delete-confirmation {
+  padding: var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.delete-confirmation .buttons {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--sp-3);
+}
+
+.delete-confirmation button {
+  height: 28px;
+  padding: 0 var(--sp-3);
+  margin-left: var(--sp-2);
+  font-size: var(--fs-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-btn);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.delete-confirmation .confirm-btn {
+  color: var(--accent-fg);
+  background-color: var(--danger);
+  border-color: var(--danger);
+}
+
+.delete-confirmation .cancel-btn:hover {
+  border-color: var(--border-strong);
+  background-color: var(--hover);
+}
+
+/* ---------- 空状态 ---------- */
+.cases-empty {
+  padding: var(--sp-5);
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--text-faint);
+}
+
+/* ---------- 数据预览弹层（脚本生成的 .data-preview-*） ---------- */
+.data-preview-modal {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--overlay);
+}
+
+.data-preview-panel {
+  width: 80%;
+  max-height: 80%;
+  overflow: auto;
+  padding: var(--sp-4);
+  background-color: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+
+.data-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-3);
+}
+
+.data-preview-bar h3 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.data-preview-scroll {
+  overflow-x: auto;
+}
+
+.preview-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
+}
+
+.preview-table th {
+  padding: var(--sp-2);
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+}
+
+.preview-table td {
+  padding: var(--sp-2);
+  white-space: nowrap;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 1024px) {
+  .workflow-container {
+    display: block;
+  }
+
+  .workflow-toolbar {
+    width: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 820px) {
+  .workspace {
+    display: block;
+  }
+
+  .sidebar {
+    width: auto;
+    flex: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    max-height: none;
+  }
+
+  .cases-in-collection {
+    grid-template-columns: 1fr;
+  }
+}

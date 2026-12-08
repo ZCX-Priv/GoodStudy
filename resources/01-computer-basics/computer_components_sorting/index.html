@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>组成部件重建练习</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/sorting.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">组成部件重建练习</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 1 章</li>
+    </ol>
+    <h1 class="cw-title">组成部件重建练习</h1>
+    <p class="cw-lead">拖拽重建整机结构</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="practice" data-title="拖拽重建整机结构" data-desc="把左侧模块拖到右侧操作区，形成计算机组成的层次结构。">
+      <span class="cw-chapter__index">第 1 章 / 共 1 章</span>
+      <h2 class="cw-chapter__title">拖拽重建整机结构</h2>
+      <p class="cw-chapter__desc">把左侧模块拖到右侧操作区，形成计算机组成的层次结构。</p>
+
+      <div class="cw-chapter__body">
+    <div class="container">
+
+
+    <div class="intro">
+    <h3>欢迎来到计算机组成部分的归类练习!</h3>
+    <p>将左侧待归类区的模块拖到右侧操作区，形成正确的计算机组成层次结构。</p>
+    <p>提示：拖放模块到现有模块上可以创建父子关系，形成从左到右的树状结构。</p>
+    </div>
+
+    <!-- 控制按钮 -->
+    <div class="control-buttons">
+    <button type="button" class="control-btn" onclick="resetAll()"><i class="cw-icon" data-lucide="RefreshCw" data-lucide-size="14"></i> 重置所有</button>
+    <button type="button" class="control-btn check" onclick="checkAnswer()"><i class="cw-icon" data-lucide="CircleCheck" data-lucide-size="14"></i> 验证</button>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="main-content">
+    <!-- 待归类区域 -->
+    <div class="sorting-area">
+    <h2><i class="cw-icon" data-lucide="Package" data-lucide-size="16"></i> 待归类模块</h2>
+    <div class="draggable-items" id="draggableItems">
+    <div class="drag-module" draggable="true" data-type="root">计算机系统</div>
+    <div class="drag-module" draggable="true" data-type="software">显示器</div>
+    <div class="drag-module" draggable="true" data-type="software">软件</div>
+    <div class="drag-module" draggable="true" data-type="hardware">硬件</div>
+    <div class="drag-module" draggable="true" data-type="io-devices">输入设备</div>
+    <div class="drag-module" draggable="true" data-type="io-devices">输出设备</div>
+    <div class="drag-module" draggable="true" data-type="memory">存储器</div>
+    <div class="drag-module" draggable="true" data-type="cpu">CPU</div>
+    <div class="drag-module" draggable="true" data-type="ssd">固态硬盘</div>
+    <div class="drag-module" draggable="true" data-type="software">键盘</div>
+    <div class="drag-module" draggable="true" data-type="rom">只读存储器ROM</div>
+    <div class="drag-module" draggable="true" data-type="system-software">系统软件</div>                    
+    <div class="drag-module" draggable="true" data-type="internal-memory">内部存储器</div>
+    <div class="drag-module" draggable="true" data-type="os">操作系统</div>
+    <div class="drag-module" draggable="true" data-type="external-memory">外部存储器</div>
+    <div class="drag-module" draggable="true" data-type="ram">随机访问存储器RAM（内存）</div>
+    <div class="drag-module" draggable="true" data-type="software">音箱</div>
+    <div class="drag-module" draggable="true" data-type="cache">高速缓存Cache</div>
+    <div class="drag-module" draggable="true" data-type="game-software">游戏娱乐软件</div>
+    <div class="drag-module" draggable="true" data-type="hdd">机械硬盘</div>                     
+    <div class="drag-module" draggable="true" data-type="usb">U盘</div>
+    <div class="drag-module" draggable="true" data-type="cd">光盘</div>
+    <div class="drag-module" draggable="true" data-type="external-hdd">移动硬盘</div>
+    <div class="drag-module" draggable="true" data-type="software">鼠标</div>
+    <div class="drag-module" draggable="true" data-type="tape">磁带</div>
+    <div class="drag-module" draggable="true" data-type="arithmetic">运算器</div>
+    <div class="drag-module" draggable="true" data-type="software">麦克风</div>
+    <div class="drag-module" draggable="true" data-type="controller">控制器</div>
+    <div class="drag-module" draggable="true" data-type="application-software">应用软件</div>
+    <div class="drag-module" draggable="true" data-type="office-software">办公软件</div>
+
+    </div>
+    </div>
+
+    <!-- 操作区域 -->
+    <div class="operation-area" id="operationArea">
+    <h2><i class="cw-icon" data-lucide="Puzzle" data-lucide-size="16"></i> 操作区（拖拽到这里构建结构）</h2>
+    <svg class="connection-svg" id="connectionSvg"></svg>
+    <div class="tree-container" id="treeContainer"></div>
+    </div>
+    </div>
+
+    <!-- 结果提示区域 -->
+    <div class="result-message" id="resultMessage"></div>
+    </div>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/sorting.js"></script>
+</body>
+</html>

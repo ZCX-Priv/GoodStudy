@@ -1,0 +1,8 @@
+{
+  "name": "哈希基础",
+  "description": "MD5、SHA 与 SM3 的指纹原理",
+  "icon": "Hash",
+  "order": 5,
+  "main": "index.html",
+  "chapters": "auto"
+}

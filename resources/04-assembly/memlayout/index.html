@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>内存显示布局二 · 汇编语言</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/memlayout.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page cw-page--wide">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">汇编语言</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">单页工具</li>
+    </ol>
+    <h1 class="cw-title">内存显示布局二：把线性内存折成调试器布局</h1>
+    <p class="cw-lead">通过拖动滑块，将一维线性内存单元布局逐步“折行”为调试软件常见的每行 16 个单元的布局。每行左侧显示该行第一个内存单元的地址。</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="fold" data-title="把线性内存折成调试器布局">
+      <span class="cw-chapter__index">第 1 章 / 共 1 章</span>
+      <h2 class="cw-chapter__title">把线性内存折成调试器布局</h2>
+
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">显示控制</h3>
+          </div>
+          <div class="cw-card__body">
+            <div class="fold-controls">
+              <div class="cw-field">
+                <label class="cw-field__label" for="baseAddress">起始地址（十六进制或十进制）</label>
+                <input class="cw-field__input fold-mono" id="baseAddress" type="text" value="0x00000000">
+              </div>
+              <div class="cw-field">
+                <label class="cw-field__label" for="length">单元数量（字节）</label>
+                <input class="cw-field__input fold-mono" id="length" type="number" min="1" max="4096" value="128">
+              </div>
+              <div class="cw-field">
+                <label class="cw-field__label" for="columnsRange">每行单元数（拖动以折行）</label>
+                <div class="cw-field-row">
+                  <input class="fold-range" id="columnsRange" type="range" min="1" max="16" value="1">
+                  <span id="columnsLabel" class="cw-badge cw-badge--accent"><strong>1</strong> / 行</span>
+                </div>
+              </div>
+              <div class="cw-row fold-actions">
+                <button type="button" class="cw-btn" id="btnLinear">线性布局（1 列）</button>
+                <button type="button" class="cw-btn cw-btn--primary" id="btnDebugger">调试器布局（16 列）</button>
+                <button type="button" class="cw-btn" id="btnShuffle">随机填充值</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="fold-stage">
+          <div class="fold-status">
+            <span>显示：<span class="cw-badge cw-badge--neutral" id="infoColumns">1</span> 列 / 共 <span class="cw-badge cw-badge--neutral" id="infoRows">-</span> 行</span>
+            <span>模式：<span class="cw-badge cw-badge--accent" id="modeLabel">线性</span></span>
+          </div>
+          <div class="fold-stage__head">
+            <span class="fold-legend">行首地址</span>
+          </div>
+          <div class="fold-workspace">
+            <div class="fold-gutter">
+              <div id="addrGutter"></div>
+            </div>
+            <div id="grid" class="fold-grid"></div>
+          </div>
+        </div>
+
+        <div class="cw-callout cw-callout--info">
+          <strong class="cw-callout__title">提示：</strong>
+          <ul class="cw-list-disc">
+            <li>将滑块拖到 16，即可得到与调试软件相似的每行 16 个单元的布局；</li>
+            <li>悬停可查看单元的地址和值；</li>
+            <li>可修改起始地址与单元数量，点击“随机填充值”生成新数据。</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/memlayout.js"></script>
+</body>
+</html>

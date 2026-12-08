@@ -1,0 +1,477 @@
+/* ==========================================================================
+   8086 → x64 · 页面私有样式
+   只用 courseware-kit.css 的令牌，不写任何硬编码色值。
+   布局一律 grid / margin，不用 flex gap（Chrome 80 / Win7）。
+   ========================================================================== */
+
+/* ---------- 章节与卡片内的块间距 ---------- */
+.cw-chapter__body {
+  margin-top: var(--sp-4);
+}
+
+.cw-chapter__body > * + * {
+  margin-top: var(--sp-4);
+}
+
+.cw-card__body > * + * {
+  margin-top: var(--sp-4);
+}
+
+/* ---------- 图注 / 术语 / 英文小标 ---------- */
+.fig {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+}
+
+.term {
+  font-weight: 600;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.cw-terms__term:first-child {
+  padding-top: 0;
+}
+
+.en {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+
+.m {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.cw-table th {
+  vertical-align: top;
+}
+
+/* ---------- 双栏对比里的列表 ---------- */
+.cw-compare__col .cw-compare__title {
+  font-size: var(--fs-lg);
+}
+
+.cw-compare__col li {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+/* ---------- 寄存器嵌套图（源站 .regx / .rg / .rg8） ---------- */
+.regx {
+  font-family: var(--font-mono);
+}
+
+.rg {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  padding: var(--sp-2) var(--sp-3);
+  font-weight: 600;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.rg > span {
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.rg > .rg,
+.rg > .rg8 {
+  grid-column: 1 / -1;
+  margin-top: var(--sp-2);
+}
+
+.rg--rax {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.rg--eax {
+  margin-left: var(--sp-4);
+}
+
+.rg--ax {
+  margin-left: var(--sp-4);
+  border-color: var(--accent);
+}
+
+.rg8 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+.rg--ah,
+.rg--al {
+  display: block;
+  text-align: center;
+}
+
+.regx .cap {
+  margin-top: var(--sp-2);
+  font-family: var(--font);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+/* ---------- 16 个通用寄存器（源站 .reggrid / .rc） ---------- */
+.reggrid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.rc {
+  padding: var(--sp-1) 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  text-align: center;
+  color: var(--text-dim);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.rc--new {
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.legend {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.legend span {
+  display: inline-block;
+  margin-right: var(--sp-4);
+}
+
+.legend .sw {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--sp-1);
+  vertical-align: -1px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+.legend .sw--new {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+/* ---------- 地址量级（源站 .bigstats / .bs / .bs-x） ---------- */
+.bigstats {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: stretch;
+  gap: var(--sp-2);
+}
+
+.bs {
+  padding: var(--sp-3);
+  text-align: center;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.bs .bs-n {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--text);
+}
+
+.bs .bs-l {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+
+.bs--hot {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.bs--hot .bs-n {
+  color: var(--accent);
+}
+
+.bs-x {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+/* ---------- 三代流程（源站 .pf-flow / .pf-step / .pf-num） ---------- */
+.pf-flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: stretch;
+  gap: var(--sp-2);
+}
+
+.pf-step {
+  padding: var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.pf-step .pf-num {
+  display: block;
+  width: 28px;
+  height: 28px;
+  line-height: 26px;
+  margin-bottom: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: center;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+}
+
+.pf-step small {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.pf-arr {
+  align-self: center;
+  font-weight: 600;
+  color: var(--text-faint);
+}
+
+/* ---------- 分步演示控件（源站 .steps / .step） ---------- */
+.demo-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.demo-step {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-sm);
+  text-align: left;
+  color: var(--text-dim);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.demo-step:hover {
+  border-color: var(--border-strong);
+}
+
+.demo-step .dot {
+  width: 22px;
+  height: 22px;
+  line-height: 20px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+}
+
+.demo-step .arr {
+  color: var(--text-faint);
+}
+
+.demo-step.is-on {
+  color: var(--accent-fg);
+  background-color: var(--accent-fill);
+  border-color: var(--accent-fill);
+}
+
+.demo-step.is-on .dot {
+  color: var(--accent-fill);
+  background-color: var(--accent-fg);
+  border-color: var(--accent-fg);
+}
+
+.demo-step.is-done {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.demo-step.is-done .dot {
+  color: var(--bg-main);
+  background-color: var(--ok);
+  border-color: var(--ok);
+}
+
+.demo-panel {
+  min-height: 210px;
+  padding: var(--sp-4);
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.demo-panel h3 {
+  font-size: var(--fs-lg);
+}
+
+.demo-text {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.demo-actions {
+  margin-top: var(--sp-3);
+}
+
+.demo-actions > * + * {
+  margin-left: var(--sp-2);
+}
+
+/* ---------- 演示面板里的寄存器 / 栈（源站 .mini-mem） ---------- */
+.mini-mem {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+.mini-mem .col {
+  padding: var(--sp-2) var(--sp-3);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.mini-mem .col h5 {
+  margin-bottom: var(--sp-1);
+  padding-bottom: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+}
+
+.mini-mem .row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--sp-2);
+  padding: var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  border-bottom: 1px dashed var(--border);
+}
+
+.mini-mem .row:last-child {
+  border-bottom: none;
+}
+
+.mini-mem .row .v {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.mini-mem .row .ok {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.mini-mem .row .pend {
+  color: var(--text-faint);
+}
+
+.mini-mem .list li {
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  background-color: var(--bg-cat);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.mini-mem .list li + li {
+  margin-top: var(--sp-1);
+}
+
+/* ---------- 测验题号 ---------- */
+.cw-quiz__stem .qn {
+  display: inline-block;
+  margin-right: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+
+/* 按钮形态的链接：hover 不出现下划线 */
+a.cw-btn:hover {
+  text-decoration: none;
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 820px) {
+  .demo-steps {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mini-mem {
+    grid-template-columns: 1fr;
+  }
+
+  .reggrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .bigstats {
+    grid-template-columns: 1fr;
+  }
+
+  .bs-x {
+    justify-self: center;
+  }
+
+  .pf-flow {
+    grid-template-columns: 1fr;
+  }
+
+  .pf-arr {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+}
+
+@media (max-width: 460px) {
+  .reggrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

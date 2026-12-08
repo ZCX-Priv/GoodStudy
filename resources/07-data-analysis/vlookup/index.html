@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Excel VLOOKUP函数详解</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/vlookup.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">VLOOKUP 函数用法</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 4 章</li>
+    </ol>
+    <h1 class="cw-title"><i class="cw-icon" data-lucide="Search" data-lucide-size="22"></i> Excel VLOOKUP函数详解</h1>
+    <p class="cw-lead">通过交互式演示直观理解VLOOKUP函数的原理、参数和用法</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="01-concept" data-title="函数结构与四个参数" data-desc="先认清公式里四个位置各自要填什么。">
+      <span class="cw-chapter__index">第 1 章 / 共 4 章</span>
+      <h2 class="cw-chapter__title">函数结构与四个参数</h2>
+      <p class="cw-chapter__desc">先认清公式里四个位置各自要填什么，再看它怎么一步步找到结果。</p>
+
+      <div class="cw-chapter__body">
+        <div class="cw-pre vl-formula">VLOOKUP函数公式：<br>
+          =VLOOKUP(<span class="vl-param" id="param1">lookup_value</span>,
+          <span class="vl-param" id="param2">table_array</span>,
+          <span class="vl-param" id="param3">col_index_num</span>,
+          <span class="vl-param" id="param4">[range_lookup]</span>)
+        </div>
+
+        <div class="cw-grid cw-grid--2">
+          <section class="cw-card">
+            <div class="cw-card__head">
+              <h3 class="cw-card__title">参数1: 查找值</h3>
+              <span class="vl-badge"><i class="cw-icon" data-lucide="Crosshair" data-lucide-size="14"></i></span>
+            </div>
+            <div class="cw-card__body">
+              <p>要查找的值，必须在查找区域的第一列</p>
+            </div>
+          </section>
+
+          <section class="cw-card">
+            <div class="cw-card__head">
+              <h3 class="cw-card__title">参数2: 查找区域</h3>
+              <span class="vl-badge"><i class="cw-icon" data-lucide="Layers" data-lucide-size="14"></i></span>
+            </div>
+            <div class="cw-card__body">
+              <p>包含查找值和返回值的单元格区域</p>
+            </div>
+          </section>
+
+          <section class="cw-card">
+            <div class="cw-card__head">
+              <h3 class="cw-card__title">参数3: 列序号</h3>
+              <span class="vl-badge"><i class="cw-icon" data-lucide="Hash" data-lucide-size="14"></i></span>
+            </div>
+            <div class="cw-card__body">
+              <p>返回值在查找区域中的列号（从1开始）</p>
+            </div>
+          </section>
+
+          <section class="cw-card">
+            <div class="cw-card__head">
+              <h3 class="cw-card__title">参数4: 匹配模式</h3>
+              <span class="vl-badge"><i class="cw-icon" data-lucide="CircleCheck" data-lucide-size="14"></i></span>
+            </div>
+            <div class="cw-card__body">
+              <p>FALSE=精确匹配，TRUE=近似匹配（通常用FALSE）</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="02-demo" data-title="交互演示" data-desc="选参数、点执行，看它怎么在表里找。">
+      <span class="cw-chapter__index">第 2 章 / 共 4 章</span>
+      <h2 class="cw-chapter__title">交互演示</h2>
+      <p class="cw-chapter__desc">选参数、点执行，看它怎么在表里找到结果。</p>
+
+      <div class="cw-chapter__body">
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">数据表格</h3>
+            <span class="cw-badge cw-badge--info">查找区域 A2:E6</span>
+          </div>
+          <div class="cw-card__body vl-card-body">
+            <p class="vl-table-lead">下面是一个模拟的员工信息表，我们将使用VLOOKUP函数查找员工信息：</p>
+            <div class="cw-table-wrap">
+              <table class="cw-table vl-table" id="dataTable">
+                <thead>
+                  <tr>
+                    <th>员工ID</th>
+                    <th>姓名</th>
+                    <th>部门</th>
+                    <th>职位</th>
+                    <th>薪资</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>E001</td>
+                    <td>张三</td>
+                    <td>技术部</td>
+                    <td>高级工程师</td>
+                    <td>¥12,000</td>
+                  </tr>
+                  <tr>
+                    <td>E002</td>
+                    <td>李四</td>
+                    <td>市场部</td>
+                    <td>市场经理</td>
+                    <td>¥15,000</td>
+                  </tr>
+                  <tr>
+                    <td>E003</td>
+                    <td>王五</td>
+                    <td>财务部</td>
+                    <td>会计</td>
+                    <td>¥9,000</td>
+                  </tr>
+                  <tr>
+                    <td>E004</td>
+                    <td>赵六</td>
+                    <td>技术部</td>
+                    <td>前端开发</td>
+                    <td>¥11,000</td>
+                  </tr>
+                  <tr>
+                    <td>E005</td>
+                    <td>钱七</td>
+                    <td>人事部</td>
+                    <td>HR经理</td>
+                    <td>¥13,000</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">参数设置</h3>
+            <span class="cw-badge cw-badge--neutral">改一改看结果</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="vl-controls">
+              <div class="vl-control">
+                <label for="lookupValue">查找值 (员工ID):</label>
+                <select id="lookupValue">
+                  <option value="E001">E001</option>
+                  <option value="E002">E002</option>
+                  <option value="E003" selected>E003</option>
+                  <option value="E004">E004</option>
+                  <option value="E005">E005</option>
+                  <option value="E006">E006 (不存在)</option>
+                </select>
+              </div>
+              <div class="vl-control">
+                <label for="columnIndex">返回列:</label>
+                <select id="columnIndex">
+                  <option value="1">1 - 员工ID</option>
+                  <option value="2">2 - 姓名</option>
+                  <option value="3" selected>3 - 部门</option>
+                  <option value="4">4 - 职位</option>
+                  <option value="5">5 - 薪资</option>
+                </select>
+              </div>
+              <div class="vl-control">
+                <label for="matchType">匹配类型:</label>
+                <select id="matchType">
+                  <option value="false">FALSE (精确匹配)</option>
+                  <option value="true">TRUE (近似匹配)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="vl-guide">
+              <div class="vl-step">
+                <span class="vl-step__no">1</span>
+                <span class="vl-step__text">在第一列查找</span>
+                <span class="vl-step__value" id="step1Value">E003</span>
+              </div>
+              <div class="vl-arrow"><i class="cw-icon" data-lucide="ArrowRight" data-lucide-size="18"></i></div>
+              <div class="vl-step">
+                <span class="vl-step__no">2</span>
+                <span class="vl-step__text">找到匹配行</span>
+                <span class="vl-step__value" id="step2Value">第3行</span>
+              </div>
+              <div class="vl-arrow"><i class="cw-icon" data-lucide="ArrowRight" data-lucide-size="18"></i></div>
+              <div class="vl-step">
+                <span class="vl-step__no">3</span>
+                <span class="vl-step__text">向右移动到第<span id="step3Col">3</span>列</span>
+                <span class="vl-step__value" id="step3Value">财务部</span>
+              </div>
+            </div>
+
+            <div class="vl-actions">
+              <button type="button" class="cw-btn cw-btn--primary" id="runVlookup">
+                <i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i> 执行VLOOKUP
+              </button>
+              <button type="button" class="cw-btn" id="resetDemo">
+                <i class="cw-icon" data-lucide="RefreshCw" data-lucide-size="14"></i> 重置演示
+              </button>
+            </div>
+
+            <div class="vl-result" id="resultBox">
+              <div class="vl-result__title">VLOOKUP结果:</div>
+              <div>公式: <code>=VLOOKUP(<span id="formulaLookup">E003</span>, A2:E6, <span id="formulaCol">3</span>, <span id="formulaMatch">FALSE</span>)</code></div>
+              <div class="vl-result__value" id="resultValue">财务部</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="03-errors" data-title="常见错误与排查" data-desc="三个报错各自指向哪里出错。">
+      <span class="cw-chapter__index">第 3 章 / 共 4 章</span>
+      <h2 class="cw-chapter__title">常见错误及解决方法</h2>
+      <p class="cw-chapter__desc">看到这三个报错，先按下面的顺序排查。</p>
+
+      <div class="cw-chapter__body">
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title"><i class="cw-icon" data-lucide="Bug" data-lucide-size="16"></i> #N/A 错误</h3>
+            <span class="cw-badge cw-badge--danger">找不到</span>
+          </div>
+          <div class="cw-card__body">
+            <p>表示找不到查找值。请检查：1) 查找值是否拼写正确；2) 查找值是否在查找区域的第一列；3) 是否使用了精确匹配(FALSE)。</p>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title"><i class="cw-icon" data-lucide="Bug" data-lucide-size="16"></i> #REF! 错误</h3>
+            <span class="cw-badge cw-badge--warn">列号越界</span>
+          </div>
+          <div class="cw-card__body">
+            <p>列索引号超过了查找区域的范围。例如，查找区域有5列，但列索引号设置为6。</p>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title"><i class="cw-icon" data-lucide="Bug" data-lucide-size="16"></i> #VALUE! 错误</h3>
+            <span class="cw-badge cw-badge--warn">列号不合法</span>
+          </div>
+          <div class="cw-card__body">
+            <p>列索引号小于1。列索引号必须大于或等于1。</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="04-tips" data-title="实用技巧" data-desc="四条让公式更稳的习惯。">
+      <span class="cw-chapter__index">第 4 章 / 共 4 章</span>
+      <h2 class="cw-chapter__title">实用技巧</h2>
+      <p class="cw-chapter__desc">这四条能让公式在真实表格里少出错。</p>
+
+      <div class="cw-chapter__body">
+        <div class="cw-callout cw-callout--ok">
+          <strong class="cw-callout__title"><i class="cw-icon" data-lucide="Lightbulb" data-lucide-size="14"></i> 实用技巧</strong>
+          <p>1) 使用绝对引用锁定查找区域(如$A$2:$E$6)；2) 确保查找列没有重复值；3) 使用TRIM函数清除数据前后的空格；4) 考虑使用XLOOKUP函数(新版本Excel)。</p>
+        </div>
+
+        <div class="cw-callout cw-callout--info">
+          <strong class="cw-callout__title">两条前提</strong>
+          <p>Excel VLOOKUP函数交互式教学演示 | 设计用于帮助理解VLOOKUP函数的工作原理</p>
+          <p>查找值必须在查找区域的第一列</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/vlookup.js"></script>
+</body>
+</html>

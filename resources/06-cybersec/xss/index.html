@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>存储型 XSS 漏洞仿真 - 绿洲大酒店</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/xss.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar">
+  <span class="cw-app__title"><i class="cw-icon" data-lucide="Building"></i>存储型 XSS 漏洞仿真 - 绿洲大酒店</span>
+  <span class="cw-badge cw-badge--warn">教学仿真</span>
+</header>
+
+<div class="cw-app__body cw-app__scroll">
+  <div class="cw-grid cw-grid--2">
+
+    <!-- 视角 1：前台系统（攻击者埋雷处） -->
+    <section class="cw-card">
+      <div class="cw-card__head">
+        <h2 class="cw-card__title"><i class="cw-icon" data-lucide="Smartphone"></i>前台 - 客房留言板</h2>
+        <span class="cw-badge cw-badge--info">客户端</span>
+      </div>
+      <div class="cw-card__body">
+        <p class="card-sub">模拟黑客提交恶意数据的入口</p>
+
+        <div class="cw-field">
+          <label class="cw-field__label" for="guestName">您的称呼</label>
+          <input class="cw-field__input" type="text" id="guestName" value="神秘住客">
+        </div>
+
+        <div class="cw-field">
+          <label class="cw-field__label" for="feedbackMsg">留言内容 (尝试注入代码)</label>
+          <textarea class="cw-field__area" id="feedbackMsg" placeholder="例如：水管漏水了！<img src='x' onerror='alert(localStorage.getItem(&quot;admin_session&quot;))'>"></textarea>
+        </div>
+
+        <button type="button" class="cw-btn cw-btn--primary btn-block" onclick="submitFeedback()">提交留言</button>
+        <div id="submitStatus" class="submit-status"></div>
+      </div>
+    </section>
+
+    <!-- 视角 2：后台系统（管理员踩雷处） -->
+    <section class="cw-card">
+      <div class="cw-card__head">
+        <h2 class="cw-card__title"><i class="cw-icon" data-lucide="Server"></i>后台 - 内部审核系统</h2>
+        <span class="cw-badge cw-badge--accent">管理端</span>
+      </div>
+      <div class="cw-card__body">
+        <p class="card-sub">模拟管理员审核留言，触发漏洞</p>
+
+        <h3 class="msg-heading"><i class="cw-icon" data-lucide="MessageSquare"></i>待审核留言列表：</h3>
+        <ul class="msg-list" id="adminMsgList">
+          <!-- 留言列表将渲染在这里 -->
+        </ul>
+
+        <!-- 管理员点击查看详情时，才会渲染到这里 -->
+        <div class="reader-box" id="readerBox" hidden>
+          <div class="reader-title" id="readerTitle">留言详情</div>
+          <!-- 漏洞触发点 -->
+          <div class="reader-content" id="readerContent"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script>
+  // 【教学准备】模拟管理员登录后，缓存在浏览器本地存储中的高权限令牌
+  localStorage.setItem("admin_session", "JWT_TOKEN_ADMIN_8848_ROOT_ACCESS");
+
+  // 模拟数据库（初始有一条正常数据）
+  let database = [
+    { id: 1, name: "王先生", msg: "8012房间的空调效果很好。" }
+  ];
+  let autoId = 2;
+
+  window.onload = function() {
+    renderAdminList();
+  };
+
+  // 1. 前台逻辑：提交留言存入数据库 (不在此处触发 XSS)
+  function submitFeedback() {
+    const nameInput = document.getElementById('guestName').value || '匿名';
+    const msgInput = document.getElementById('feedbackMsg').value;
+
+    if (!msgInput.trim()) return alert("留言内容不能为空");
+
+    // 将数据“存入数据库”
+    database.unshift({
+      id: autoId++,
+      name: nameInput,
+      msg: msgInput // 恶意代码在这里被原封不动地保存了
+    });
+
+    // 清空前台输入框并提示
+    document.getElementById('feedbackMsg').value = '';
+    const status = document.getElementById('submitStatus');
+    status.innerText = "留言已安全存入数据库，等待审核！";
+    setTimeout(() => status.innerText = "", 3000);
+
+    // 实时更新后台的列表（此处也安全，只渲染标题）
+    renderAdminList();
+    document.getElementById('readerBox').hidden = true;
+  }
+
+  // 2. 后台逻辑 A：渲染待审核列表 (安全操作)
+  function renderAdminList() {
+    const listContainer = document.getElementById('adminMsgList');
+    listContainer.innerHTML = ''; // 清空
+
+    database.forEach(record => {
+      const li = document.createElement('li');
+      li.classList.add('msg-row');
+
+      // 教学重点：这里为了生成列表，虽然用了 innerHTML，但是没有直接渲染 msg 内容。
+      // 而是做了一个按钮，绑定了带有 ID 的查看事件。
+      li.innerHTML = '<span class="msg-row__text">来自: ' + record.name.replace(/</g, "&lt;") + '</span>'
+        + '<button class="cw-btn cw-btn--sm" onclick="readDetail(' + record.id + ')">查看详情</button>';
+      listContainer.appendChild(li);
+    });
+  }
+
+  // 3. 后台逻辑 B：管理员点击查看详情 (漏洞触发点)
+  function readDetail(id) {
+    // 从数据库中查出对应的记录
+    const record = database.find(item => item.id === id);
+    if (!record) return;
+
+    const readerBox = document.getElementById('readerBox');
+    const readerTitle = document.getElementById('readerTitle');
+    const readerContent = document.getElementById('readerContent');
+
+    readerBox.hidden = false;
+    readerTitle.innerText = `审核留言 - ${record.name}`;
+
+    /*
+       [XSS 漏洞核心点]
+       管理员点击了“查看详情”，系统将数据库里取出的原始字符串（record.msg），
+       未经任何过滤，直接通过 innerHTML 渲染到浏览器的 DOM 树中。
+       如果这段字符串包含恶意脚本标签，此刻就会在管理员的浏览器里执行！
+    */
+    readerContent.innerHTML = record.msg;
+  }
+</script>
+</body>
+</html>

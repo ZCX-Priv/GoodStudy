@@ -1,0 +1,7 @@
+{
+  "name": "网络攻防概念详解",
+  "description": "术语与攻防模型",
+  "icon": "BookOpen",
+  "order": 11,
+  "main": "index.html"
+}

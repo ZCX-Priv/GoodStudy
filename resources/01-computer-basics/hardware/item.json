@@ -1,0 +1,7 @@
+{
+  "name": "计算机硬件",
+  "description": "三维拆解，看清每个部件的作用",
+  "icon": "Cpu",
+  "order": 3,
+  "main": "index.html"
+}

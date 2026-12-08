@@ -1,0 +1,269 @@
+# =============================================================================
+# GoodStudy 静态课件站 — Apache 2.4 VirtualHost 模板（1 核 1G / 1 Mbps 单机）
+# =============================================================================
+# 【放在哪】
+#   Debian/Ubuntu:
+#       /etc/apache2/sites-available/goodstudy.conf
+#       a2enmod rewrite headers mime env expires reqtimeout
+#       a2ensite goodstudy
+#       apachectl configtest && systemctl reload apache2
+#       可选：apt install libapache2-mod-qos && a2enmod unique_id qos
+#             （Apache 的每 IP 连接限制/glb 并发限制靠 mod_qos；不装则跳过）
+#   RHEL/CentOS:
+#       /etc/httpd/conf.d/goodstudy.conf
+#       systemctl reload httpd
+#
+# 【重要：本文件是 VirtualHost，不是完整 httpd.conf】
+#   文件末尾「服务器级参数」里的 MPM / KeepAlive / ServerTokens / ListenBacklog
+#   等指令不能留在 <VirtualHost> 内，必须剪切到主配置（httpd.conf 或
+#   conf/extra/httpd-mpm.conf）后取消注释；留在 vhost 里会启动失败或只对
+#   第一个 vhost 生效。
+#
+# 【依赖】
+#   Apache 2.4.7+（Require all granted、Header merge）
+#   mod_rewrite  预压缩 .br/.gz 的 -f 命中
+#   mod_headers  缓存头 + Vary
+#   mod_mime     AddType / AddEncoding
+#   mod_env      SetEnv no-gzip
+#   mod_reqtimeout 建议启用（慢客户端防护）
+#   mod_qos      第三方，按 IP 连接/并发限制靠它；不装则对应 <IfModule> 跳过
+#   mod_ratelimit 可选，但每个限速响应会占住一个 worker，默认不要开
+#   Apache 核心没有 nginx limit_conn 的等价指令。
+#
+# 【与 scripts/precompress.mjs 的配合（必须成对理解）】
+#   构建后脚本在 dist/ 里生成“同路径追加扩展名”的变体：
+#       dist/index.html          -> dist/index.html.gz        / index.html.br
+#       dist/assets/index-a1.js  -> dist/assets/index-a1.js.gz / index-a1.js.br
+#       dist/resources/x/a.css   -> dist/resources/x/a.css.gz  / a.css.br
+#   本配置用 mod_rewrite 的 -f 检查 <原文件>.br / <原文件>.gz 是否存在：
+#       RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} -f
+#       RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}.br -f
+#       RewriteRule ^(.*)$ $1.br [L]
+#   注意：VirtualHost 上下文里 %{REQUEST_FILENAME} 可能还没映射到文件系统，
+#   不能直接拿它做 -f；原因和实测见下方 rewrite 段注释。
+#   然后 AddEncoding 发 Content-Encoding: br/gzip；Content-Type 仍由原扩展名
+#   （.html/.css/.js）决定，因为 mod_mime 会把 .br/.gz 当编码扩展名剥掉。
+#   不开启 mod_deflate 运行时压缩：SetEnv no-gzip 1 明确关掉，避免 1 核做
+#  实时 gzip；也不要用 AddOutputFilterByType DEFLATE，那会白烧 CPU。
+#
+# 【这台机器的能力上界（上线前先读）】
+#   1 Mbps = 1,000,000 bit/s ÷ 8 = 125,000 B/s ≈ 122 KiB/s，全站共享。
+#   100 KiB 正文 ≈ 0.82 s/请求；理想饱和约 1.2 req/s。
+#   10 万人各拉 100 KiB ≈ 9.5 GiB ≈ 22–23 小时（忽略 TCP/TLS/协议开销）。
+#   单机现实上界：约 2–4 万并发连接（绝大多数是 keep-alive 空闲）；
+#   命中缓存的小响应约 5k–15k QPS（nginx 口径、CPU 上界；实际持续吞吐仍受
+#   122 KiB/s 出口限制；Apache 同机通常更低）。
+#   本配置只能保证过载时快速拒绝、不雪崩，不能把 1 Mbps 变成 10 万人同时下载。
+# =============================================================================
+
+<VirtualHost *:80>
+    ServerName courseware.example.com
+    DocumentRoot "/var/www/goodstudy/dist"
+
+    LogLevel warn
+    # 1 核上访问日志是纯 CPU/IO 税；排障时再打开，并尽量用缓冲写。
+    # ErrorLog  /var/log/apache2/goodstudy-error.log
+    # CustomLog /var/log/apache2/goodstudy-access.log combined
+
+    ServerSignature Off
+    TraceEnable Off
+
+    # 单机性能开关：sendfile 走内核零拷贝；mmap 让静态文件只读映射，
+    # 避免用户态再拷贝一次。注意 Apache 没有 MMapFile 这个指令，
+    # 控制 mmap 的是 EnableMMAP（照抄 MMapFile 会直接启动失败）。
+    # 如果站点在 NFS/CIFS 上，EnableMMAP 要关掉，否则可能读到不一致内容。
+    EnableSendfile On
+    EnableMMAP On
+
+    # ETag 用 mtime + size，不用 inode：文件被复制/重新部署后 ETag 仍然稳定，
+    # /resources/ 的 must-revalidate 才能可靠地拿到 304。
+    FileETag MTime Size
+
+    <Directory "/var/www/goodstudy/dist">
+        Options -Indexes +FollowSymLinks
+        AllowOverride None
+        Require all granted
+        DirectoryIndex index.html
+    </Directory>
+
+    # -------------------------------------------------------------------------
+    # MIME：Chrome 80 对 wasm/glb 的类型比较挑；.mjs 必须按 JS 发
+    # -------------------------------------------------------------------------
+    <IfModule mod_mime.c>
+        AddType model/gltf-binary .glb
+        AddType model/gltf+json   .gltf
+        AddType image/webp        .webp
+        AddType application/wasm  .wasm
+        AddType text/javascript   .js
+        AddType text/javascript   .mjs
+
+        # 把 .br/.gz 声明为“内容编码扩展名”，而不是文件类型。
+        # 这样 index.html.br 仍然是 text/html + Content-Encoding: br。
+        AddEncoding br   .br
+        AddEncoding gzip .gz
+    </IfModule>
+
+    AddDefaultCharset UTF-8
+
+    # 明确禁止运行时压缩；如果发行版在全局开了 mod_deflate，这里也会压住。
+    <IfModule mod_env.c>
+        SetEnv no-gzip 1
+    </IfModule>
+
+    # -------------------------------------------------------------------------
+    # 预压缩直出：Brotli 优先，其次 gzip；两者都不支持就发原文件
+    # -------------------------------------------------------------------------
+    <IfModule mod_rewrite.c>
+        RewriteEngine On
+
+        # 直接请求 .br/.gz 一律 403；内部重写不受影响，因为 THE_REQUEST
+        # 始终是客户端的原始请求行（例如 /assets/a.js），不会变成 a.js.br。
+        RewriteCond %{THE_REQUEST} \.(br|gz)(\?|\s) [NC]
+        RewriteRule ^ - [F,L]
+
+        # 只对真正可压缩的文本类型做 -f 探测，避免每个图片/.glb 请求都多
+        # 做两次 stat（1 核上 stat 也是成本）。如果 precompress 脚本以后
+        # 也压 .glb，把 glb 加进这个正则即可。
+        RewriteCond %{REQUEST_URI} \.(html|css|js|mjs|json|svg|wasm|txt|xml|gltf|webmanifest|map)$ [NC]
+
+        # 1) Brotli：Chrome 80 只在 HTTPS 下发 br；纯 HTTP 会自动落到 gzip。
+        # 注意：VirtualHost 上下文里 %{REQUEST_FILENAME} 可能还没做 URI→文件
+        # 系统映射（实测 Apache 2.4.66 下它等于 /assets/app.js），直接用 -f
+        # 永远不匹配。必须用 %{DOCUMENT_ROOT}%{REQUEST_URI} 拼真实路径。
+        RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+        RewriteCond %{REQUEST_URI} !\.(br|gz)$ [NC]
+        RewriteCond %{HTTP:Accept-Encoding} br
+        RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} -f
+        RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}.br -f
+        RewriteRule ^(.*)$ $1.br [L]
+
+        # 2) gzip：.br 不存在或客户端不支持 br 时走这里。
+        RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+        RewriteCond %{REQUEST_URI} !\.(br|gz)$ [NC]
+        RewriteCond %{HTTP:Accept-Encoding} gzip
+        RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} -f
+        RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}.gz -f
+        RewriteRule ^(.*)$ $1.gz [L]
+    </IfModule>
+
+    # -------------------------------------------------------------------------
+    # 三层缓存头（用 <Directory> 而不是 <LocationMatch>，这样即使内部重写到
+    # .br/.gz，仍然按真实文件所在目录匹配，不会因为 URI 变成 xxx.br 而漏掉）
+    # -------------------------------------------------------------------------
+    <IfModule mod_headers.c>
+        # 预压缩变体靠 Accept-Encoding 选择，必须让浏览器/中间缓存按编码分桶。
+        # Apache >= 2.4.7 用 merge；更老的版本改成 Header append（可能重复）。
+        Header merge Vary "Accept-Encoding"
+
+        <Directory "/var/www/goodstudy/dist/assets">
+            # 文件名带内容 hash，内容变了文件名就变，可以一年 immutable。
+            Header set Cache-Control "public, max-age=31536000, immutable"
+        </Directory>
+
+        <Directory "/var/www/goodstudy/dist/resources">
+            # 文件名不带 hash：只给 1 小时，过期必须回源校验；ETag 负责 304。
+            Header set Cache-Control "public, max-age=3600, must-revalidate"
+        </Directory>
+
+        # 所有 index.html（含 .br/.gz 变体）一律 no-cache：入口每次都要
+        # 回源校验，保证发版后用户拿到新外壳。FilesMatch 在 Directory
+        # 之后合并，所以它会覆盖 /resources/ 的 1 小时缓存。
+        <FilesMatch "^index\.html(\.(br|gz))?$">
+            Header set Cache-Control "no-cache"
+        </FilesMatch>
+    </IfModule>
+
+    # 有些发行版会在全局配 ExpiresByType，和上面的 Cache-Control 打架；
+    # 这里显式关掉，缓存策略只由上面的 Header 决定。
+    <IfModule mod_expires.c>
+        ExpiresActive Off
+    </IfModule>
+
+    # -------------------------------------------------------------------------
+    # 过载自保
+    # -------------------------------------------------------------------------
+    <IfModule mod_reqtimeout.c>
+        # 10 秒内收不完请求头/体就断开，防 slowloris 占满 worker。
+        # 固定值写法兼容所有 Apache 2.4；如果版本 >= 2.4.39，想要“10–20 秒
+        # 且最低 500 B/s”的更严格策略，改成：
+        #   RequestReadTimeout header=10-20,MinRate=500 body=10-20,MinRate=500
+        # 注意：区间写法不带 MinRate 会直接报
+        #   "Must set MinRate option if using timeout range"，别照抄半截。
+        RequestReadTimeout header=10 body=10
+    </IfModule>
+
+    # .glb 是最大的单文件风险。Apache 核心没有 nginx limit_conn/limit_rate
+    # 的非阻塞等价物；推荐装 mod_qos（第三方，Debian 包名 libapache2-mod-qos）
+    # 用连接/并发限制，而不是用会占 worker 的限速过滤器：
+    #   QS_SrvMaxConnPerIP 32             与 nginx limit_conn perip 32 对齐
+    #   QS_LocRequestLimitMatch "\.glb$" 2  每 IP 同时最多 2 个 .glb 请求
+    # mod_qos 只支持 worker/event MPM（prefork/winnt 会警告），本文件末尾
+    # 已按 event MPM 配置。没装 mod_qos 时整段自动跳过，不会启动失败。
+    <IfModule mod_qos.c>
+        QS_SrvMaxConnPerIP 32
+        QS_LocRequestLimitMatch "\.glb$" 2
+    </IfModule>
+
+    # 备选：mod_ratelimit 按连接限速。官方文档明确警告：每个被限速的响应
+    # 会占住一个 worker 直到传输结束；1 核/128 worker 上，128 个慢 .glb
+    # 就能把 worker 打满，反而雪崩。没有 mod_qos 的每 IP 连接限制时不要开。
+    # 单位是 KiB/s（不是 B/s），rate-initial-burst 单位是 KiB。
+    # <IfModule mod_ratelimit.c>
+    #     <FilesMatch "\.glb(\.(br|gz))?$">
+    #         SetOutputFilter RATE_LIMIT
+    #         SetEnv rate-limit 60
+    #         SetEnv rate-initial-burst 1024
+    #     </FilesMatch>
+    # </IfModule>
+</VirtualHost>
+
+# =============================================================================
+# 服务器级参数（必须剪切到主配置，不能留在 <VirtualHost> 内）
+# =============================================================================
+# 1) MPM：1 核 1G 选 event。若发行版默认 prefork，先切到 event，否则下面的
+#    ThreadsPerChild 等指令不存在。下面整段放 httpd.conf 或
+#    conf/extra/httpd-mpm.conf，取消注释：
+#
+# <IfModule mpm_event_module>
+#     StartServers             1
+#     MinSpareThreads         16
+#     MaxSpareThreads         32
+#     ThreadsPerChild         64
+#     ServerLimit              2
+#     MaxRequestWorkers      128
+#     MaxConnectionsPerChild   0
+# </IfModule>
+#
+#    为什么是 128：2 进程 × 64 线程 = 128 个并发请求槽；静态文件每个请求
+#    是微秒级，1 Mbps 出口根本喂不满 128 个活跃请求。真正多的是 keep-alive
+#    空闲连接，event MPM 用异步方式挂着，不占满 128 个 worker。
+#    MaxConnectionsPerChild 0：纯静态没有内存泄漏，避免进程回收时的抖动；
+#    如果以后加 PHP/WSGI，改成 10000 并观察 RSS。
+#
+# 2) 连接与超时（KeepAlive 是服务器级；放 vhost 里只对第一个 vhost 有意义）：
+#
+# KeepAlive On
+# MaxKeepAliveRequests 1000
+# KeepAliveTimeout 5
+# Timeout 10
+# HostnameLookups Off
+# ListenBacklog 1024
+# ServerTokens Prod
+#
+#    空闲连接数 ≈ QPS × KeepAliveTimeout。5 秒是折中：5k QPS 约 2.5 万条，
+#    再长会先撞内存/文件描述符；SPA 一次页面加载几秒内完成，5 秒够复用。
+#
+# 3) 文件描述符与内核（2–4 万连接需要；不改会在高并发时先报
+#    "Too many open files" 或 SYN 队列溢出）：
+#
+#    /etc/security/limits.conf:
+#        www-data soft nofile 65535
+#        www-data hard nofile 65535
+#    sysctl:
+#        net.core.somaxconn = 4096
+#        net.ipv4.tcp_max_syn_backlog = 8192
+#        net.ipv4.ip_local_port_range = 1024 65535
+#        fs.file-max = 200000
+#
+#    不要开 net.ipv4.tcp_tw_recycle：现代内核已移除/不适用，开了反而出怪问题。
+# =============================================================================

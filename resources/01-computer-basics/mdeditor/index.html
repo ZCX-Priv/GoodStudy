@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Markdown 编辑器 · 离线实时预览</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/mdeditor.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw cw-app">
+<div class="toolbar" id="toolbar"></div>
+  <div class="main">
+    <div class="editor-wrap">
+      <textarea id="editor" placeholder="输入 Markdown 文本..."></textarea>
+    </div>
+    <div class="divider" id="divider"></div>
+    <div class="preview-wrap">
+      <div id="preview"></div>
+    </div>
+  </div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="../../_shared/polyfill-at.js"></script>
+<script src="assets/marked.min.js"></script>
+<script src="assets/mdeditor.js"></script>
+</body>
+</html>

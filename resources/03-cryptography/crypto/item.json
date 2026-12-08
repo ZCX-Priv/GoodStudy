@@ -1,0 +1,8 @@
+{
+  "name": "密码学基础",
+  "description": "古典密写到现代密码体制",
+  "icon": "Lock",
+  "order": 1,
+  "main": "index.html",
+  "chapters": "auto"
+}

@@ -1,0 +1,8 @@
+{
+  "name": "网络安全概述",
+  "description": "威胁模型与防护体系",
+  "icon": "Shield",
+  "order": 1,
+  "main": "index.html",
+  "chapters": "auto"
+}

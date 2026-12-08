@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8086 基础 · 汇编语言</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/8086-basics.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">汇编语言</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 6 章</li>
+    </ol>
+    <h1 class="cw-title">8086 基础：从零认识这颗传奇 CPU</h1>
+    <p class="cw-lead">8086 是现代 x86 家族的"老祖宗"。它结构简单、概念清晰，是理解计算机怎么跑程序的最佳起点。这一页带你认识它：<b>寄存器 → 内存寻址 → 程序运行</b>，为进阶 32 位 / 64 位打地基。</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="intro" data-title="认识 8086" data-desc="它是什么，为什么先学它">
+      <span class="cw-chapter__index">第 1 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">认识 8086</h2>
+      <p class="cw-chapter__desc">它是什么，为什么先学它</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__body">
+            <p><b>8086</b> 是 Intel 在 <b>1978</b> 年推出的一颗 <b>16 位</b> CPU。今天你电脑里的 Intel / AMD 处理器，全都是它的后代——它们同属一个"x86"家族，而 8086 正是这个家族名字的由来。</p>
+            <p>它之所以是绝佳的入门起点，是因为它<b>足够简单</b>：寄存器、内存、指令这些核心概念在 8086 上都以最朴素的形式呈现。学会它，再去看 32 位、64 位，不过是"升级版"而已。</p>
+            <div class="cw-callout cw-callout--info">
+              <strong class="cw-callout__title">先记住四个数</strong>
+              <p><b>16 位</b>（一次处理 16 位数据）· <b>20 位地址总线</b>（能寻址 2²⁰ = 1MB）· <b>1MB</b> 内存空间 · <b>1978</b> 年诞生。其中"16 位寄存器却要寻址 1MB"这个矛盾，正是后面"段:偏移"寻址的由来。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">读前 30 秒 · 先认识 4 个词</h3>
+          </div>
+          <div class="cw-card__body">
+            <dl class="cw-terms">
+              <dt class="cw-terms__term">CPU <span class="ge">中央处理器</span></dt>
+              <dd class="cw-terms__desc">计算机的"大脑"，负责一条条地<b>执行指令</b>。8086 就是一颗 CPU。</dd>
+              <dt class="cw-terms__term">寄存器 <span class="ge">REGISTER</span></dt>
+              <dd class="cw-terms__desc">CPU 内部<b>超快的临时存储</b>。计算前，要先把数据从内存搬进寄存器。</dd>
+              <dt class="cw-terms__term">内存地址 <span class="ge">0x…</span></dt>
+              <dd class="cw-terms__desc">内存里每个字节的"门牌号"。"0x"开头只是<b>十六进制</b>写法，当编号看即可。</dd>
+              <dt class="cw-terms__term">汇编指令 <span class="ge">INSTRUCTION</span></dt>
+              <dd class="cw-terms__desc">用接近人话的符号写的 CPU 指令，如 <code class="cw-code">mov</code>（移动）、<code class="cw-code">add</code>（加）。</dd>
+            </dl>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="registers" data-title="寄存器" data-desc="CPU 手边的&quot;便签纸&quot;">
+      <span class="cw-chapter__index">第 2 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">寄存器</h2>
+      <p class="cw-chapter__desc">CPU 手边的"便签纸"</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__body">
+            <p>内存虽大，但 CPU 算数、比较时，得先把数据拿到<b>寄存器</b>里——它就在 CPU 内部，速度比内存快几个数量级。8086 的寄存器都是 <b>16 位</b>，按用途分四类：</p>
+            <div class="cw-table-wrap">
+              <table class="cw-table">
+                <thead>
+                  <tr><th>类别</th><th>寄存器</th><th>用途</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">通用寄存器</th><td><span class="m">AX BX CX DX</span></td><td>算数、暂存数据；每个都能拆成高 8 位 + 低 8 位（如 AX = AH + AL）</td></tr>
+                  <tr><th scope="row">指针 / 变址</th><td><span class="m">SP BP SI DI</span></td><td>SP 指向栈顶，BP 作栈基址，SI / DI 用于串操作的源 / 目的</td></tr>
+                  <tr><th scope="row">段寄存器</th><td><span class="m">CS DS SS ES</span></td><td>配合偏移，拼出内存地址（第 3、4 章详解）</td></tr>
+                  <tr><th scope="row">指令指针</th><td><span class="m">IP</span></td><td>和 CS 组成 CS:IP，永远指向"下一条要执行的指令"</td></tr>
+                  <tr><th scope="row">标志寄存器</th><td><span class="m">FLAGS</span></td><td>记录运算结果的标志（如是否为 0、是否进位）</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">通用寄存器能"一拆为二"</h3>
+          </div>
+          <div class="cw-card__body">
+            <p>四个通用寄存器 AX、BX、CX、DX，每个 16 位，都能拆成两个 8 位用：高 8 位叫 <b>H</b>（High），低 8 位叫 <b>L</b>（Low）。以 AX 为例：</p>
+            <div class="regx">
+              <div class="rg rg--ax">AX <span>16 位</span>
+                <div class="rg8"><span class="rg rg--ah">AH（高 8 位）</span><span class="rg rg--al">AL（低 8 位）</span></div>
+              </div>
+              <div class="cap">同理：BX = BH + BL，CX = CH + CL，DX = DH + DL。想只动一个字节时用 H / L 很方便。</div>
+            </div>
+            <div class="cw-callout cw-callout--warn">
+              <strong class="cw-callout__title">四个通用寄存器的小名</strong>
+              <p><b>AX</b> 累加器（算数常用）· <b>BX</b> 基址（常用来指向数据）· <b>CX</b> 计数器（循环常用）· <b>DX</b> 数据（乘除、I/O 常用）。名字里藏着它们的"老本行"。</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="addressing" data-title="内存寻址" data-desc="段 × 16 + 偏移（招牌概念）">
+      <span class="cw-chapter__index">第 3 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">内存寻址</h2>
+      <p class="cw-chapter__desc">段 × 16 + 偏移（招牌概念）</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__body">
+            <p>这里有个矛盾：8086 要能访问 <b>1MB</b> 内存，需要 <b>20 位</b>地址（2²⁰ = 1MB）；可它的寄存器只有 <b>16 位</b>，最大只能表示 64KB。<b>16 位怎么够到 1MB？</b></p>
+            <p>8086 的办法很巧妙：<b>用两个 16 位数"拼"</b>。一个叫"段"（segment），一个叫"偏移"（offset），计算时把段<b>左移 4 位</b>（即 × 16）再加偏移：</p>
+            <pre class="cw-pre"><code><span class="k">物理地址</span> = <span class="f">段 × 16</span> + <span class="f">偏移</span>
+<span class="c">; 写法：段:偏移，例如 0x1000:0x2000</span>
+<span class="c">; 物理地址 = 0x1000 × 0x10 + 0x2000 = 0x12000</span></code></pre>
+            <div class="fig">FIG. 3.1 — 亲手算一算（改输入，实时出结果）</div>
+            <div class="calc">
+              <div class="cap">物理地址 = 段 × 16 + 偏移</div>
+              <div class="calc-row"><span class="hex">0x</span><input class="cw-field__input" id="segIn" value="1000" spellcheck="false" autocomplete="off"><label for="segIn">段 segment</label></div>
+              <div class="calc-row"><span class="hex">0x</span><input class="cw-field__input" id="offIn" value="2000" spellcheck="false" autocomplete="off"><label for="offIn">偏移 offset</label></div>
+              <div class="calc-eq" id="calcBreak">0x1000 × 0x10 + 0x2000</div>
+              <div class="calc-out">= <span id="calcOut">0x12000</span></div>
+              <div class="calc-note" id="calcNote"></div>
+            </div>
+            <div class="cw-callout cw-callout--info">
+              <strong class="cw-callout__title">为什么要这么设计？</strong>
+              <p>一举两得：① 用两个 16 位拼出了 20 位地址，够到 1MB；② 天然支持把内存按"段"来组织（下一章），便于管理。试着把段和偏移各改一改，你会发现<b>同一个物理地址可以有多种"段:偏移"写法</b>（如 0x1200:0x0000 也是 0x12000）。</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="segments" data-title="逻辑分段" data-desc="内存按&quot;段&quot;来组织">
+      <span class="cw-chapter__index">第 4 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">逻辑分段</h2>
+      <p class="cw-chapter__desc">内存按"段"来组织</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__body">
+            <p>8086 把内存按用途分成几"段"，每段由一个段寄存器"指着"。这样代码、数据、栈各归各位，井井有条。四段的用途如下：</p>
+            <div class="mem">
+              <div class="mem-axis"><span class="up">段寄存器</span><span>配对偏移</span></div>
+              <div class="region">
+                <div class="r-name"><span class="term">代码段</span> <small>存放指令</small></div>
+                <span class="r-tag">CS</span>
+                <span class="r-addr">CS : IP</span>
+              </div>
+              <div class="region">
+                <div class="r-name"><span class="term">数据段</span> <small>存放数据</small></div>
+                <span class="r-tag">DS</span>
+                <span class="r-addr">DS : BX/SI/DI</span>
+              </div>
+              <div class="region">
+                <div class="r-name"><span class="term">栈段</span> <small>存放栈</small></div>
+                <span class="r-tag">SS</span>
+                <span class="r-addr">SS : SP</span>
+              </div>
+              <div class="region">
+                <div class="r-name"><span class="term">附加段</span> <small>备用数据段</small></div>
+                <span class="r-tag">ES</span>
+                <span class="r-addr">ES : DI</span>
+              </div>
+            </div>
+            <div class="cw-callout cw-callout--warn">
+              <strong class="cw-callout__title">最常用的两对</strong>
+              <p><b>CS:IP</b> 指向"下一条要执行的指令"（下一章的主角）；<b>SS:SP</b> 指向"栈顶"。记住这两对，就掌握了 8086 程序运行的命脉。</p>
+            </div>
+            <dl class="cw-terms">
+              <dt class="cw-terms__term">代码段 CS</dt>
+              <dd class="cw-terms__desc">存放程序的指令。CS 与 IP 组成 CS:IP，永远指向下一条要执行的指令。</dd>
+              <dt class="cw-terms__term">数据段 DS</dt>
+              <dd class="cw-terms__desc">存放程序的数据（变量、数组等）。DS 常与 BX、SI、DI 等偏移寄存器配对。</dd>
+              <dt class="cw-terms__term">栈段 SS</dt>
+              <dd class="cw-terms__desc">存放栈（函数调用、局部变量、临时保存）。SS 与 SP 组成 SS:SP，指向栈顶。</dd>
+              <dt class="cw-terms__term">附加段 ES</dt>
+              <dd class="cw-terms__desc">备用的数据段，常用于串操作的目的段。</dd>
+            </dl>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="run" data-title="程序如何运行" data-desc="取指 → 执行 → IP 前进">
+      <span class="cw-chapter__index">第 5 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">程序如何运行</h2>
+      <p class="cw-chapter__desc">取指 → 执行 → IP 前进</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__body">
+            <p>CPU 跑程序，就是不断重复一个循环：从 <b>CS:IP</b> 指向的地方<b>取出一条指令</b> → <b>执行它</b> → <b>IP 自动前进</b>到下一条。<b>CS:IP 就是程序运行的"指针"</b>，它指到哪，CPU 就执行到哪。</p>
+            <div class="fig">FIG. 5.1 — 单步执行下面这段程序（点“下一步”）</div>
+            <pre class="cw-pre"><code><span class="k">mov</span> <span class="f">ax</span>, <span class="s">5</span>    <span class="c">; 把 5 放进 AX</span>
+<span class="k">add</span> <span class="f">ax</span>, <span class="s">3</span>    <span class="c">; AX 加 3</span>
+<span class="k">mov</span> <span class="f">bx</span>, <span class="f">ax</span>   <span class="c">; 把 AX 的值复制给 BX</span></code></pre>
+
+            <div class="demo-steps" id="demoSteps">
+              <button type="button" class="demo-step is-on" data-s="1"><span class="dot">1</span>初始<span class="arr">›</span></button>
+              <button type="button" class="demo-step" data-s="2"><span class="dot">2</span>执行 mov ax,5<span class="arr">›</span></button>
+              <button type="button" class="demo-step" data-s="3"><span class="dot">3</span>执行 add ax,3<span class="arr">›</span></button>
+              <button type="button" class="demo-step" data-s="4"><span class="dot">4</span>执行 mov bx,ax</button>
+            </div>
+            <div class="demo-panel" id="demoPanel"></div>
+            <div class="demo-actions">
+              <button type="button" class="cw-btn cw-btn--primary" id="demoNext">下一步 →</button>
+              <button type="button" class="cw-btn cw-btn--ghost" id="demoReset">重置</button>
+            </div>
+            <div class="cw-callout cw-callout--info">
+              <strong class="cw-callout__title">看懂了什么</strong>
+              <p>每条指令执行完，<b>IP 就自动指向下一条</b>，寄存器的值随之改变。程序就是这样被 CPU"一条条"跑完的。跳转指令（如 <code class="cw-code">jmp</code>）则是直接改写 IP，让程序跳到别处执行。</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="quiz" data-title="自测一下" data-desc="6 道题 · 点选项即看答案与解析">
+      <span class="cw-chapter__index">第 6 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">自测一下</h2>
+      <p class="cw-chapter__desc">6 道题 · 点选项即看答案与解析</p>
+      <div class="cw-chapter__body">
+
+        <p class="cw-muted">这 6 道题检验你对 8086 基础的掌握。</p>
+
+        <div class="cw-quiz" data-kit-quiz>
+          <div class="cw-quiz__head">
+            <span class="cw-quiz__score">得分：<b data-quiz-score>0</b> / 6</span>
+            <button type="button" class="cw-btn cw-btn--ghost cw-btn--sm" data-quiz-reset>重新作答</button>
+          </div>
+
+          <section class="cw-quiz__q" data-answer="b">
+            <p class="cw-quiz__stem"><span class="qn">Q1</span>8086 是多少位的 CPU？</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">8 位</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">16 位</button>
+              <button type="button" class="cw-quiz__opt" data-opt="c">32 位</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：16 位。</b>8086 的寄存器和数据通路都是 16 位，但它的地址总线是 20 位（所以能寻址 1MB）。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="b">
+            <p class="cw-quiz__stem"><span class="qn">Q2</span>AX 寄存器可以拆成哪两个 8 位寄存器？</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">AX1 和 AX2</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">AH 和 AL</button>
+              <button type="button" class="cw-quiz__opt" data-opt="c">A 和 X</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：AH 和 AL。</b>H 是高 8 位（High），L 是低 8 位（Low）。BX、CX、DX 同理。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="c">
+            <p class="cw-quiz__stem"><span class="qn">Q3</span>8086 中，物理地址的计算方式是？</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">段 + 偏移</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">段 × 偏移</button>
+              <button type="button" class="cw-quiz__opt" data-opt="c">段 × 16 + 偏移</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：段 × 16 + 偏移。</b>段左移 4 位（×16）再加偏移，用两个 16 位拼出 20 位地址。例如 0x1000:0x2000 → 0x12000。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="b">
+            <p class="cw-quiz__stem"><span class="qn">Q4</span>CS:IP 指向的是？</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">栈顶</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">下一条要执行的指令</button>
+              <button type="button" class="cw-quiz__opt" data-opt="c">数据段的起始</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：下一条要执行的指令。</b>CPU 不断从 CS:IP 取指令执行、IP 前进，程序就这样跑起来。栈顶是 SS:SP。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="b">
+            <p class="cw-quiz__stem"><span class="qn">Q5</span>8086 能直接寻址 4GB 内存。</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">对</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">错</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：错。</b>8086 的地址总线是 20 位，最多寻址 1MB（2²⁰）。4GB 是后来 32 位 x86 的事。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="c">
+            <p class="cw-quiz__stem"><span class="qn">Q6</span>哪个段寄存器专门和栈顶指针 SP 配对？</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">CS</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">DS</button>
+              <button type="button" class="cw-quiz__opt" data-opt="c">SS</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：SS（栈段）。</b>SS:SP 共同指向栈顶。CS 配 IP（代码）、DS 配 BX/SI/DI（数据）。</p>
+          </section>
+        </div>
+
+        <div class="cw-callout cw-callout--info">
+          <strong class="cw-callout__title">学完了，下一站</strong>
+          <p>8086 是"实模式、直接用物理内存"。接下来计算机会进入"保护模式"，引入虚拟内存、分页这些新概念——它们正是读懂现代程序和 DLL 的基础。</p>
+          <p><a class="cw-btn cw-btn--primary" href="../8086-to-x86/index.html">前往《8086 → x86-32》 →</a></p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/8086-basics.js"></script>
+</body>
+</html>

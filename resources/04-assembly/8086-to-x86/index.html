@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>x86 基础 · 汇编语言</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/8086-to-x86.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">汇编语言</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 6 章</li>
+    </ol>
+    <h1 class="cw-title">从 8086 到 x86-32：内存概念怎么变</h1>
+    <p class="cw-lead">你已经掌握 8086 实模式：段：偏移、直接操作物理内存。这一页帮你跨过到 32 位保护模式的门槛——虚拟内存、分页、进程地址空间、内存映射。这正是读懂《DLL 与 EXE 的关系》所需的全部前置。</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="diff" data-title="变了什么" data-desc="8086 实模式 vs x86-32 保护模式">
+      <span class="cw-chapter__index">第 1 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">变了什么</h2>
+      <p class="cw-chapter__desc">8086 实模式 vs x86-32 保护模式</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__body">
+            <p>你在 8086 学的是<b><span class="term">实模式</span></b>：程序直接跑在硬件上，独享 1MB 物理内存，想访问哪个地址就访问哪个。而 x86-32 引入了<b><span class="term">保护模式</span></b>，带来一系列根本变化：</p>
+            <div class="cw-table-wrap">
+              <table class="cw-table">
+                <thead>
+                  <tr><th>对比项</th><th>8086 实模式（你已会）</th><th>x86-32 保护模式（新）</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">位数 / 寄存器</th><td><span class="m">16 位 · AX BX SP IP</span></td><td><span class="m">32 位 · EAX EBX ESP EIP</span>（AX 是 EAX 的低 16 位）</td></tr>
+                  <tr><th scope="row">地址空间</th><td><span class="m">1MB（20 位地址）</span></td><td><span class="m">4GB（32 位地址）</span></td></tr>
+                  <tr><th scope="row">寻址方式</th><td>段:偏移 → 物理地址</td><td>平坦模型 + 分页 → 虚拟地址</td></tr>
+                  <tr><th scope="row">看到的内存</th><td>直接使用物理内存，大家共用</td><td>每个进程独立的虚拟内存</td></tr>
+                  <tr><th scope="row">内存保护</th><td>无，可碰任何内存 / 硬件</td><td>有，特权级 + 进程隔离</td></tr>
+                  <tr><th scope="row">典型环境</th><td>DOS 单任务</td><td>Windows / Linux 多任务</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="cw-callout cw-callout--info">
+              <strong class="cw-callout__title">为什么要变？</strong>
+              <p>因为计算机进入了<b>多任务时代</b>——一台机器要同时跑很多程序，就必须解决三件事：① <b>互相隔离</b>（一个程序崩溃别拖累别人）；② 物理内存不够时能"变出"内存来用；③ <b>防止越权</b>（普通程序不许乱碰系统和他人的内存）。保护模式 + 虚拟内存 + 分页，就是为解决这三件事而生的。</p>
+            </div>
+            <dl class="cw-terms">
+              <dt class="cw-terms__term">实模式</dt>
+              <dd class="cw-terms__desc">8086 的工作模式。程序直接操作物理内存和硬件，地址就是物理地址，没有任何保护。</dd>
+              <dt class="cw-terms__term">保护模式</dt>
+              <dd class="cw-terms__desc">x86 引入的工作模式，支持虚拟内存、分页和特权级保护，是 Windows/Linux 等现代操作系统的基础。</dd>
+            </dl>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="flat" data-title="分段 → 平坦" data-desc="寻址方式怎么变了">
+      <span class="cw-chapter__index">第 2 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">分段 → 平坦</h2>
+      <p class="cw-chapter__desc">寻址方式怎么变了</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__body">
+            <p>8086 之所以用"段:偏移"，是因为 <b>16 位寄存器最大只能表示 64KB</b>，凑不出 1MB，只好用"段 × 16 + 偏移"拼出 20 位地址。到了 32 位，<b>一个偏移寄存器就能表示 4GB</b>，这套"拼图"就没必要了。先动手回顾一下你已经会的：</p>
+
+            <div class="cw-compare">
+              <section class="cw-compare__col">
+                <div class="fig">8086 实模式 · 段:偏移 计算器</div>
+                <div class="calc">
+                  <div class="cap">物理地址 = 段 × 16 + 偏移</div>
+                  <div class="calc-row"><span class="hex">0x</span><input class="cw-field__input" id="segIn" value="1000" spellcheck="false" autocomplete="off"><label for="segIn">段 segment</label></div>
+                  <div class="calc-row"><span class="hex">0x</span><input class="cw-field__input" id="offIn" value="2000" spellcheck="false" autocomplete="off"><label for="offIn">偏移 offset</label></div>
+                  <div class="calc-eq" id="calcBreak">0x1000 × 0x10 + 0x2000</div>
+                  <div class="calc-out">= <span id="calcOut">0x12000</span></div>
+                  <div class="calc-note" id="calcNote"></div>
+                </div>
+              </section>
+              <section class="cw-compare__col cw-compare__col--alt">
+                <div class="fig">x86-32 · 平坦模型（基址 = 0）</div>
+                <h3 class="cw-compare__title">平坦模型 <span class="en">FLAT MODEL</span></h3>
+                <ul class="cw-list-disc">
+                  <li>段寄存器还在（CS / DS / SS…），但操作系统把它们的<b>基址全设为 0</b>、界限设为 4GB</li>
+                  <li>于是：<span class="hl">线性地址 = 0 + 偏移 = 偏移本身</span></li>
+                  <li>分段"<b>名存实亡</b>"，你只需面对一个连续、平坦的 32 位地址空间</li>
+                  <li>不用再算"段 × 16"了</li>
+                </ul>
+              </section>
+            </div>
+
+            <div class="cw-callout cw-callout--warn">
+              <strong class="cw-callout__title">一句话记住</strong>
+              <p>8086 是"两个 16 位数拼出一个 20 位地址"；x86-32 是"<b>基址固定为 0，一个 32 位偏移就是地址</b>"。你写的地址（如 <code class="cw-code">0x00401000</code>）直接就是<b><span class="term">线性地址</span></b>——但它还不是物理地址，下一章揭晓。</p>
+            </div>
+
+            <dl class="cw-terms">
+              <dt class="cw-terms__term">线性地址</dt>
+              <dd class="cw-terms__desc">分段之后、分页之前的地址。在平坦模型下，它就等于你写的那个 32 位偏移。</dd>
+            </dl>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="vm" data-title="虚拟内存与进程" data-desc="每个进程一个“私有的 4GB”">
+      <span class="cw-chapter__index">第 3 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">虚拟内存与进程</h2>
+      <p class="cw-chapter__desc">每个进程一个“私有的 4GB”</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__body">
+            <p>8086 时代，所有程序和 DOS <b>共用同一块 1MB 物理内存</b>，谁都能看谁都能改——所以一个程序写错地址，常常整机死机。x86-32 的做法是：给每个<b><span class="term">进程</span></b>发一个独立的、私有的 4GB"<b><span class="term">虚拟地址空间</span></b>"，彼此隔离。</p>
+
+            <div class="fig">FIG. 3.1 — 同一虚拟地址，不同物理位置</div>
+            <p>看下图：进程 A 和进程 B <b>都使用虚拟地址 0x00400000</b>，但经过<b>各自的页表</b>，映射到了物理内存的<b>不同位置</b>——所以它们互不影响：</p>
+
+            <div class="iso">
+              <div class="proc">
+                <div class="ph">进程 A 的虚拟空间</div>
+                <div class="pb"><div class="va">VA 0x00400000</div></div>
+              </div>
+              <div class="arrow">→</div>
+              <div class="ram">
+                <div class="rh">物理内存 RAM（只有一份）</div>
+                <div class="frame">帧 0x00A00000 ← 属于 A</div>
+                <div class="frame">帧 0x01300000 ← 属于 B</div>
+              </div>
+              <div class="arrow">←</div>
+              <div class="proc">
+                <div class="ph">进程 B 的虚拟空间</div>
+                <div class="pb"><div class="va">VA 0x00400000</div></div>
+              </div>
+            </div>
+
+            <div class="cw-callout cw-callout--info">
+              <strong class="cw-callout__title">关键点</strong>
+              <p>你在 32 位程序里写下的地址（如 <code class="cw-code">0x00400000</code>）是<b><span class="term">虚拟地址</span></b>，<b>不是</b>物理地址。真正的物理位置由操作系统和 CPU 在幕后决定。这样，A 程序崩溃不会踩到 B，也不用担心地址撞车。</p>
+            </div>
+            <div class="cw-callout cw-callout--danger">
+              <strong class="cw-callout__title">4GB 怎么分</strong>
+              <p>每个进程的 4GB 虚拟空间里，<b>低 2GB</b>（<code class="cw-code">0x0 ~ 0x7FFFFFFF</code>）给用户程序用，<b>高 2GB</b>（<code class="cw-code">0x80000000+</code>）是内核区，用户程序碰不到——这就是"保护"。</p>
+            </div>
+
+            <dl class="cw-terms">
+              <dt class="cw-terms__term">进程</dt>
+              <dd class="cw-terms__desc">一个正在运行的程序实例。每个进程都有自己独立的虚拟地址空间，彼此隔离。</dd>
+              <dt class="cw-terms__term">虚拟地址空间</dt>
+              <dd class="cw-terms__desc">每个进程独立拥有的一套地址空间。程序用的地址是虚拟地址，需经页表映射到真正的物理内存。</dd>
+              <dt class="cw-terms__term">虚拟地址</dt>
+              <dd class="cw-terms__desc">程序使用的地址，不是物理内存的真实位置，需经页表翻译才能得到物理地址。</dd>
+            </dl>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="paging" data-title="分页机制" data-desc="虚拟地址如何变成物理地址">
+      <span class="cw-chapter__index">第 4 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">分页机制</h2>
+      <p class="cw-chapter__desc">虚拟地址如何变成物理地址</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__body">
+            <p>既然程序用的是虚拟地址，CPU 怎么找到真正的物理内存？靠<b>分页</b>和<b>页表</b>。这是从 8086"地址即物理"到 x86"地址要翻译"的最大转变。先建立三个概念：</p>
+
+            <dl class="cw-terms">
+              <dt class="cw-terms__term">分页 <span class="ge">PAGING</span></dt>
+              <dd class="cw-terms__desc">把虚拟空间和物理内存都切成固定大小（<b>4KB</b> = <code class="cw-code">0x1000</code>）的小块。虚拟的叫"页"，物理的叫"<b>页帧</b>"。</dd>
+              <dt class="cw-terms__term">页表 <span class="ge">PAGE TABLE</span></dt>
+              <dd class="cw-terms__desc">每个进程一张"对照表"，记录 <b>虚拟页号 → 物理页帧</b>（或"不在内存"）。</dd>
+              <dt class="cw-terms__term">地址拆分 <span class="ge">VPN + OFFSET</span></dt>
+              <dd class="cw-terms__desc">虚拟地址 = [<b>虚拟页号</b> | <b>页内偏移</b>]。低 12 位是页内偏移，其余是页号。</dd>
+              <dt class="cw-terms__term">按需调页 <span class="ge">DEMAND PAGING</span></dt>
+              <dd class="cw-terms__desc">页表可标"该页不在内存"。访问到就触发<b>缺页中断</b>，OS 从磁盘把它读进 RAM 再继续。所以内存只装"正在用的页"。</dd>
+            </dl>
+
+            <div class="fig">FIG. 4.1 — 一次虚拟地址翻译（点“下一步”）</div>
+            <p>以虚拟地址 <code class="cw-code">0x00401002</code> 为例，看 CPU 和操作系统如何一步步把它翻译成物理地址：</p>
+
+            <div class="asplit">
+              <div class="vpn"><span class="lb">虚拟页号（高 20 位）</span><span class="vv">0x00401</span></div>
+              <div class="off"><span class="lb">页内偏移（低 12 位）</span><span class="vv">0x002</span></div>
+            </div>
+
+            <div class="demo-steps" id="transSteps">
+              <button type="button" class="demo-step is-on" data-s="1"><span class="dot">1</span>取虚拟地址<span class="arr">›</span></button>
+              <button type="button" class="demo-step" data-s="2"><span class="dot">2</span>拆页号+偏移<span class="arr">›</span></button>
+              <button type="button" class="demo-step" data-s="3"><span class="dot">3</span>查页表<span class="arr">›</span></button>
+              <button type="button" class="demo-step" data-s="4"><span class="dot">4</span>拼物理地址</button>
+            </div>
+            <div class="demo-panel" id="transPanel"></div>
+            <div class="demo-actions">
+              <button type="button" class="cw-btn cw-btn--primary" id="transNext">下一步 →</button>
+              <button type="button" class="cw-btn cw-btn--ghost" id="transReset">重置</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">和 8086 对比着记</h3>
+          </div>
+          <div class="cw-card__body">
+            <pre class="cw-pre"><code><span class="c">; 8086 实模式：地址 = 物理地址，一步到位</span>
+<span class="k">物理地址</span> = <span class="f">段 × 16</span> + <span class="f">偏移</span>
+
+<span class="c">; x86-32 保护模式：地址要“翻译”一次</span>
+<span class="k">物理地址</span> = <span class="s">页表[虚拟页号]</span>（得物理页帧） + <span class="f">页内偏移</span></code></pre>
+            <div class="cw-callout cw-callout--warn">
+              <strong class="cw-callout__title">记忆钩子</strong>
+              <p>8086 是"查一次加法"（段×16+偏移）；x86-32 是"<b>查一次表</b>"（页号→页帧）再加偏移。多出来的这张"页表"，正是虚拟内存、进程隔离、按需调页的总开关。</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="mmap" data-title="内存映射" data-desc="EXE / DLL 怎么“住”进虚拟内存">
+      <span class="cw-chapter__index">第 5 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">内存映射</h2>
+      <p class="cw-chapter__desc">EXE / DLL 怎么“住”进虚拟内存</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__body">
+            <p>有了"虚拟内存 + 分页 + 按需调页"，你就能理解 EXE 和 DLL 到底是怎么加载的了——靠的是<b><span class="term">内存映射文件</span></b>。</p>
+
+            <div class="pf-flow">
+              <div class="pf-step"><span class="pf-num">1</span>建立映射<small>把 EXE / DLL 文件映射到虚拟地址空间（如 0x00400000 / 0x7C800000），先不读内容</small></div>
+              <div class="pf-arr">→</div>
+              <div class="pf-step"><span class="pf-num">2</span>访问某页<small>程序执行到某个还没调入的代码页</small></div>
+              <div class="pf-arr">→</div>
+              <div class="pf-step"><span class="pf-num">3</span>缺页中断<small>CPU 发现该虚拟页"不在内存"，通知操作系统</small></div>
+              <div class="pf-arr">→</div>
+              <div class="pf-step"><span class="pf-num">4</span>从磁盘读入<small>OS 把那一页从 EXE / DLL 文件读进 RAM，更新页表，继续执行</small></div>
+            </div>
+
+            <div class="cw-callout cw-callout--info">
+              <strong class="cw-callout__title">串起来</strong>
+              <p>"EXE 加载到 <code class="cw-code">0x00400000</code>、DLL 加载到 <code class="cw-code">0x7C800000</code>"，说的都是<b>虚拟地址</b>；它们的物理页是<b>按需调入</b>的，而且同一份系统 DLL 的物理页还能在多个进程间<b>共享</b>——省内存。</p>
+            </div>
+            <div class="cw-callout cw-callout--warn">
+              <strong class="cw-callout__title">通往下一课</strong>
+              <p>这正是《DLL 与 EXE 的关系》里"<b>映射 DLL 到进程地址空间</b>"的底层机制。概念已经补齐，可以去那里看 EXE 与 DLL 如何协同工作了。</p>
+            </div>
+
+            <dl class="cw-terms">
+              <dt class="cw-terms__term">内存映射文件</dt>
+              <dd class="cw-terms__desc">把磁盘文件映射到进程虚拟地址空间的一段，文件内容作为后备。建立映射时不读文件，之后访问到哪页、缺页时才从磁盘读哪页。</dd>
+            </dl>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="quiz" data-title="自测一下" data-desc="6 道题 · 点选项即看答案与解析">
+      <span class="cw-chapter__index">第 6 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">自测一下</h2>
+      <p class="cw-chapter__desc">6 道题 · 点选项即看答案与解析</p>
+      <div class="cw-chapter__body">
+
+        <p class="cw-muted">这 6 道题检验你是否完成了从 8086 到 x86-32 的概念跨越。</p>
+
+        <div class="cw-quiz" data-kit-quiz>
+          <div class="cw-quiz__head">
+            <span class="cw-quiz__score">得分：<b data-quiz-score>0</b> / 6</span>
+            <button type="button" class="cw-btn cw-btn--ghost cw-btn--sm" data-quiz-reset>重新作答</button>
+          </div>
+
+          <section class="cw-quiz__q" data-answer="b">
+            <p class="cw-quiz__stem"><span class="qn">Q1</span>8086 实模式下，物理地址的计算方式是？</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">段 + 偏移</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">段 × 16 + 偏移</button>
+              <button type="button" class="cw-quiz__opt" data-opt="c">段 × 偏移</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：段 × 16 + 偏移。</b>段左移 4 位（×16）再加偏移，把两个 16 位数拼成 20 位物理地址。例如 0x1000:0x2000 → 0x12000。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="b">
+            <p class="cw-quiz__stem"><span class="qn">Q2</span>x86-32 保护模式下，程序里写的地址就是物理内存的真实地址。</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">对</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">错</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：错。</b>程序用的是<b>虚拟地址</b>，需经页表翻译才能得到物理地址。这正是与 8086 最大的不同。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="b">
+            <p class="cw-quiz__stem"><span class="qn">Q3</span>32 位平坦模型下，分段"名存实亡"，是因为？</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">段寄存器被取消了</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">段基址被设为 0，偏移即地址</button>
+              <button type="button" class="cw-quiz__opt" data-opt="c">不再使用偏移</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：段基址被设为 0。</b>段寄存器还在，但基址全为 0、界限为 4GB，所以"线性地址 = 偏移"，你面对的就是一个连续平坦的 32 位空间。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="b">
+            <p class="cw-quiz__stem"><span class="qn">Q4</span>x86-32 中，一页（页 / 页帧）的通常大小是？</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">1KB</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">4KB</button>
+              <button type="button" class="cw-quiz__opt" data-opt="c">1MB</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：4KB（0x1000）。</b>所以虚拟地址的低 12 位是"页内偏移"，其余高位是"虚拟页号"。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="b">
+            <p class="cw-quiz__stem"><span class="qn">Q5</span>每个进程都有自己独立的虚拟地址空间，彼此隔离。</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">对</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">错</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：对。</b>两个进程即使使用同一个虚拟地址，也会经各自页表映射到不同的物理帧，互不影响——这就是隔离与保护。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="b">
+            <p class="cw-quiz__stem"><span class="qn">Q6</span>程序访问一个"不在物理内存"的虚拟页时，会发生什么？</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">程序立即崩溃</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">触发缺页中断，OS 从磁盘读入该页</button>
+              <button type="button" class="cw-quiz__opt" data-opt="c">CPU 直接跳过这条指令</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：触发缺页中断。</b>操作系统把那一页从磁盘（或 EXE/DLL 文件）读进 RAM、更新页表，再重新执行该指令。这就是"按需调页"，内存映射 EXE/DLL 也靠它。</p>
+          </section>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/8086-to-x86.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "蜜罐",
+  "description": "诱捕、记录与分析",
+  "icon": "Siren",
+  "order": 8,
+  "main": "index.html"
+}

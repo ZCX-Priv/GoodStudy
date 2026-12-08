@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交互式课件导航</title>
+<!-- 白昼/黑夜双主题皮肤：布局与交互完全沿用原站（sidebar / collapse-btn / tab-bar / frames），仅样式变化 -->
+<style>
+:root{
+  --bg-main:#ffffff; --bg-side:#f3f1ec; --bg-cat:#fbfaf7; --bg-card:#ffffff;
+  --bg-tab:#e9e6de; --bg-tabbar:#eae7df; --bg-input:#ffffff; --bg-btn:#ffffff;
+  --border:#d8d4ca; --border-strong:#c2bcae;
+  --text:#232019; --text-dim:#6e6a61;
+  --accent:#2a6fbb; --accent-fg:#ffffff; --tab-active:#3577cd; --tab-active-fg:#ffffff; --hover:#e8e5dc;
+  --radius:4px; --radius-sm:3px; --radius-pill:10px;
+  --font:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+}
+html[data-theme="dark"]{
+  --bg-main:#181a1e; --bg-side:#1f2126; --bg-cat:#24272d; --bg-card:#2c3037;
+  --bg-tab:#22252a; --bg-tabbar:#14161a; --bg-input:#14161a; --bg-btn:#1f2126;
+  --border:#33363d; --border-strong:#454952;
+  --text:#dedcd6; --text-dim:#8b8880;
+  --accent:#7fb0e8; --accent-fg:#14161a; --tab-active:#234a75; --tab-active-fg:#ffffff; --hover:#2c2f36;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);font-size:14px;color:var(--text);background:var(--bg-main);
+  transition:background-color .18s ease,color .18s ease}
+.layout-container{display:flex;height:100vh;width:100%}
+
+.sidebar{width:clamp(200px,22vw,320px);flex-shrink:0;height:100%;overflow-y:auto;
+  background:var(--bg-side);border-right:1px solid var(--border);
+  padding:18px 16px 24px;display:flex;flex-direction:column;gap:16px;
+  transition:width .25s ease,padding .25s ease,background-color .18s ease}
+.sidebar.collapsed{width:0;padding-left:0;padding-right:0;border-right:none;overflow:hidden}
+.sidebar::-webkit-scrollbar{width:8px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-strong);border:2px solid var(--bg-side);border-radius:4px}
+
+.head-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sidebar header h1{font-size:17px;font-weight:600;letter-spacing:.02em;color:var(--text);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-btn,.collapse-btn{width:28px;height:28px;flex:none;padding:0;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--border);border-radius:6px;background:var(--bg-btn);color:var(--text-dim);
+  cursor:pointer;transition:color .15s,border-color .15s,background-color .15s}
+.theme-btn:hover,.collapse-btn:hover{color:var(--text);border-color:var(--border-strong)}
+html[data-theme="dark"] .i-sun{display:none}
+html:not([data-theme="dark"]) .i-moon{display:none}
+.sidebar .subtitle{font-size:12px;color:var(--text-dim);margin-top:3px}
+.sidebar .stat{margin-top:12px;padding-top:9px;border-top:1px solid var(--border);font-size:12px;color:var(--text-dim)}
+
+.search-box{margin-top:11px}
+.search-box input{width:100%;padding:8px 11px;font-family:inherit;font-size:13px;
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--bg-input);color:var(--text);outline:none;transition:border-color .15s}
+.search-box input::placeholder{color:var(--text-dim);opacity:.75}
+.search-box input:focus{border-color:var(--accent)}
+
+.category{background:var(--bg-cat);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.category h2{font-size:14px;font-weight:600;color:var(--text);padding-bottom:8px;margin-bottom:10px;
+  border-bottom:1px solid var(--border)}
+.links-container{display:flex;flex-direction:column;gap:4px}
+.link-card{display:block;text-decoration:none;position:relative;overflow:hidden;
+  padding:8px 10px 8px 12px;background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--text);
+  transition:background-color .12s,border-color .12s}
+.link-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:transparent;transition:background-color .12s}
+.link-card:hover{background:var(--hover);border-color:var(--border-strong)}
+.link-card:hover::before{background:var(--accent)}
+.link-card h3{font-size:13.5px;font-weight:500;line-height:1.4}
+.link-card p{font-size:11.5px;color:var(--text-dim);margin-top:2px}
+
+.main-content{flex-grow:1;min-width:0;height:100%;background:var(--bg-main);
+  position:relative;display:flex;flex-direction:column}
+.tool-group{display:flex;align-items:center;gap:6px;flex:none}
+.collapse-btn svg{transition:transform .25s}
+.collapse-btn.collapsed svg{transform:rotate(180deg)}
+
+/* 标签栏：圆角方形胶囊标签 */
+.tab-bar{display:flex;align-items:center;gap:6px;flex-shrink:0;
+  background:var(--bg-tabbar);border-bottom:1px solid var(--border);
+  overflow-x:auto;overflow-y:hidden;padding:8px 10px}
+.tab-bar::-webkit-scrollbar{height:6px}
+.tab-bar::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px}
+.tab{display:inline-flex;align-items:center;gap:7px;max-width:220px;
+  padding:6px 9px 6px 12px;
+  background:var(--bg-tab);color:var(--text-dim);
+  border:1px solid var(--border);border-radius:var(--radius-pill);
+  font-size:13px;cursor:pointer;white-space:nowrap;user-select:none;
+  transition:background-color .14s,color .14s,border-color .14s}
+.tab:hover{color:var(--text);border-color:var(--border-strong)}
+.tab.active{background:var(--tab-active);color:var(--tab-active-fg);
+  border-color:var(--tab-active);font-weight:600}
+.tab .tab-title{overflow:hidden;text-overflow:ellipsis}
+.tab .tab-close{flex-shrink:0;width:16px;height:16px;padding:0;border:none;border-radius:50%;
+  background:transparent;color:inherit;opacity:.7;font-size:11px;line-height:1;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;transition:opacity .12s,background-color .12s}
+.tab .tab-close:hover{opacity:1;background:rgba(0,0,0,.12)}
+.tab.active .tab-close{opacity:.85}
+.tab.active .tab-close:hover{opacity:1;background:rgba(255,255,255,.24)}
+
+.expand-tab{display:none;width:28px;height:28px;max-width:none;padding:0;justify-content:center;flex:none}
+.expand-tab svg{transform:rotate(180deg)}
+.expand-tab:hover{background:var(--hover);border-color:var(--border-strong);color:var(--text)}
+.sidebar.collapsed ~ .main-content .expand-tab{display:inline-flex}
+
+.frames{flex-grow:1;position:relative;background:var(--bg-main)}
+.frames iframe{position:absolute;inset:0;width:100%;height:100%;border:none;display:none}
+.frames iframe.active{display:block}
+
+@media (max-width:820px){.sidebar{width:200px;padding:14px 12px}.tab{max-width:150px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+    <div class="layout-container">
+        <aside class="sidebar" id="sidebar">
+            <header>
+                <div class="head-top">
+                    <h1>交互式课件</h1>
+                    <div class="tool-group">
+<button id="themeToggle" class="theme-btn" type="button" aria-label="切换白昼/黑夜" title="切换白昼/黑夜">
+                        <svg class="i-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+                        </svg>
+                        <svg class="i-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+                        </svg>
+                    </button>
+                        <button id="sidebarToggle" class="collapse-btn" type="button" aria-label="收起导航栏" aria-expanded="true" title="收起/展开导航栏">
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                                <path d="M8 2L4 6L8 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <p class="subtitle">实用工具导航</p>
+                <div class="stat">访问量：<span id="busuanzi_value_site_pv">948</span></div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜索课件..." autocomplete="off">
+                </div>
+            </header>
+
+            <div class="category">
+                <h2>计算机基础</h2>
+                <div class="links-container">
+                    <a href="https://cmd.goodstudy.fun/computerhistory/" target="contentFrame" class="link-card">
+                        <h3>计算机发展史</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/computer_components/" target="contentFrame" class="link-card">
+                        <h3>计算机组成部件</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/hardware/" target="contentFrame" class="link-card">
+                        <h3>计算机硬件</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/computer_components_sorting/" target="contentFrame" class="link-card">
+                        <h3>计算机组成部件重建练习</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/keyboard/" target="contentFrame" class="link-card">
+                        <h3>打字小达人</h3>
+                        <p>按键练习</p>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/gui/" target="contentFrame" class="link-card">
+                        <h3>窗口</h3>
+                        <p>认识窗口</p>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/filesystem/" target="contentFrame" class="link-card">
+                        <h3>Windows文件系统</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/cmdweb/" target="contentFrame" class="link-card">
+                        <h3>命令行模拟练习</h3>
+                        <p>虚拟Windows命令行</p>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/numberbase/" target="contentFrame" class="link-card">
+                        <h3>数制</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/ascii/" target="contentFrame" class="link-card">
+                        <h3>ASCII字符集</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/bytecode/" target="contentFrame" class="link-card">
+                        <h3>HexView文件查看器</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/mdeditor/" target="contentFrame" class="link-card">
+                        <h3>markdown编辑器</h3>
+                    </a>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>科技强国</h2>
+                <div class="links-container">
+                    <a href="https://cmd.goodstudy.fun/kjqgm/" target="contentFrame" class="link-card">
+                        <h3>科技强国</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/chip/" target="contentFrame" class="link-card">
+                        <h3>芯片产业链</h3>
+                    </a>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>密码学基础</h2>
+                <div class="links-container">
+                    <a href="https://cmd.goodstudy.fun/crypto/" target="contentFrame" class="link-card">
+                        <h3>密码学基础</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/cryptoprac/" target="contentFrame" class="link-card">
+                        <h3>加解密实训指导</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/sm2keygen/" target="contentFrame" class="link-card">
+                        <h3>SM2密钥对生成器</h3>
+                    </a>
+                    <a href="../../resources/03-cryptography/CyberChef/index.html" target="contentFrame" class="link-card">
+                        <h3>CyberChef</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/hashintro/" target="contentFrame" class="link-card">
+                        <h3>哈希基础</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/blockchain/" target="contentFrame" class="link-card">
+                        <h3>区块链</h3>
+                    </a>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>汇编语言</h2>
+                <div class="links-container">
+                    <a href="https://cmd.goodstudy.fun/memlayoutdrag/" target="contentFrame" class="link-card">
+                        <h3>内存显示布局1</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/memlayout/" target="contentFrame" class="link-card">
+                        <h3>内存显示布局2</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/8086-basics/" target="contentFrame" class="link-card">
+                        <h3>8086基础</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/8086-to-x86/" target="contentFrame" class="link-card">
+                        <h3>x86基础</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/8086-to-x64/" target="contentFrame" class="link-card">
+                        <h3>x64基础</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/8086game/" target="contentFrame" class="link-card">
+                        <h3>8086寓教于乐</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/8086functioncall/" target="contentFrame" class="link-card">
+                        <h3>8086函数调用</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/x32functioncall/" target="contentFrame" class="link-card">
+                        <h3>x86函数调用</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/memory/" target="contentFrame" class="link-card">
+                        <h3>内存操作</h3>
+                    </a>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>恶意代码分析</h2>
+                <div class="links-container">
+                    <a href="https://cmd.goodstudy.fun/PEformat/" target="contentFrame" class="link-card">
+                        <h3>PE格式</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/PE-analyzer/" target="contentFrame" class="link-card">
+                        <h3>PE文件查看器</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/timestamp/" target="contentFrame" class="link-card">
+                        <h3>时间戳转换器</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/ce-intro/" target="contentFrame" class="link-card">
+                        <h3>CheatEngine入门</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/cepractice/" target="contentFrame" class="link-card">
+                        <h3>CE内存搜索与修改实训指导书</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/dynamicallocation/" target="contentFrame" class="link-card">
+                        <h3>动态内存分配</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/dll-explained/" target="contentFrame" class="link-card">
+                        <h3>dll与exe</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/dynamicbasic/" target="contentFrame" class="link-card">
+                        <h3>动态基础技术实训指导书</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/dynamicadvanced/" target="contentFrame" class="link-card">
+                        <h3>动态高级技术实训指导书</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/staticadvanced/" target="contentFrame" class="link-card">
+                        <h3>静态高级技术实训指导书</h3>
+                    </a>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>网络安全</h2>
+                <div class="links-container">
+                    <a href="https://cmd.goodstudy.fun/cyberSecurityIntro/" target="contentFrame" class="link-card">
+                        <h3>网络安全概述</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/tcpip/" target="contentFrame" class="link-card">
+                        <h3>网络协议栈</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/price/" target="contentFrame" class="link-card">
+                        <h3>业务逻辑篡改</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/sqli/" target="contentFrame" class="link-card">
+                        <h3>SQL注入</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/xss/" target="contentFrame" class="link-card">
+                        <h3>XSS</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/path-traversal/" target="contentFrame" class="link-card">
+                        <h3>目录遍历</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/wifi/" target="contentFrame" class="link-card">
+                        <h3>wifi</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/honeypot/" target="contentFrame" class="link-card">
+                        <h3>蜜罐</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/Jailbreak/" target="contentFrame" class="link-card">
+                        <h3>提示词注入</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/msf/" target="contentFrame" class="link-card">
+                        <h3>渗透原理</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/cyberconcept/" target="contentFrame" class="link-card">
+                        <h3>网络攻防概念详解</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/cyber/" target="contentFrame" class="link-card">
+                        <h3>攻防演练</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/apt/" target="contentFrame" class="link-card">
+                        <h3>APT</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/cyberResponse/" target="contentFrame" class="link-card">
+                        <h3>攻防策略演练</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/ics-intro/" target="contentFrame" class="link-card">
+                        <h3>工控安全</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/ics/" target="contentFrame" class="link-card">
+                        <h3>工控模拟</h3>
+                    </a>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>数据分析</h2>
+                <div class="links-container">
+                    <a href="https://cmd.goodstudy.fun/structuredataintro/" target="contentFrame" class="link-card">
+                        <h3>结构化数据介绍</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/datajoin/" target="contentFrame" class="link-card">
+                        <h3>关联合并介绍</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/datajoinprac/" target="contentFrame" class="link-card">
+                        <h3>关联合并演示</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/dataanalysis/" target="contentFrame" class="link-card">
+                        <h3>案例练习</h3>
+                    </a>
+                    <a href="https://cmd.goodstudy.fun/vlookup/" target="contentFrame" class="link-card">
+                        <h3>vlookup函数用法</h3>
+                    </a>
+                </div>
+            </div>
+
+        </aside>
+
+        <main class="main-content">
+            <div class="tab-bar" id="tabBar">
+                <button id="expandToggle" class="tab expand-tab" type="button" aria-label="展开导航栏" title="展开导航栏">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                        <path d="M8 2L4 6L8 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="frames" id="frames">
+                <iframe class="active" srcdoc="<html style='height:100%'><body style='display:flex;justify-content:center;align-items:center;height:100%;margin:0;background:#f7f5f0;color:#2a6fbb;font-family:sans-serif'><h1>交互式课件资源平台</h1></body></html>"></iframe>
+            </div>
+        </main>
+    </div>
+<script>
+const root=document.documentElement;
+const KEY='goodstudy-theme';
+const homeFrame=document.querySelector('#frames iframe');
+function theme(){return root.dataset.theme==='dark'?'dark':'light';}
+function homeDoc(){
+  const dark=theme()==='dark';
+  const bg=dark?'#181a1e':'#f7f5f0';
+  const fg=dark?'#7fb0e8':'#2a6fbb';
+  return "<html style='height:100%'><body style='display:flex;justify-content:center;align-items:center;height:100%;margin:0;background:"+bg+";color:"+fg+";font-family:sans-serif'><h1>\u4ea4\u4e92\u5f0f\u8bfe\u4ef6\u8d44\u6e90\u5e73\u53f0</h1></body></html>";
+}
+function syncHome(){ if(homeFrame) homeFrame.setAttribute('srcdoc', homeDoc()); }
+function setTheme(t){
+  root.dataset.theme=t;
+  try{ localStorage.setItem(KEY,t); }catch(e){}
+  syncHome();
+}
+(function init(){
+  let t=null;
+  try{ t=localStorage.getItem(KEY); }catch(e){}
+  if(t!=='dark'&&t!=='light'){
+    t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  }
+  root.dataset.theme=t;
+  syncHome();
+})();
+document.getElementById('themeToggle').addEventListener('click',()=>{
+  setTheme(theme()==='dark'?'light':'dark');
+});
+
+const sidebar=document.querySelector('.sidebar'),st=document.getElementById('sidebarToggle'),ex=document.getElementById('expandToggle');
+function setCollapsed(c){
+  sidebar.classList.toggle('collapsed',c);
+  st.classList.toggle('collapsed',c);
+  st.setAttribute('aria-expanded',String(!c));
+}
+st.addEventListener('click',()=>setCollapsed(true));
+ex.addEventListener('click',()=>setCollapsed(false));
+const tabBar=document.getElementById('tabBar'),frames=document.getElementById('frames'),tabList=[];
+function activate(i){tabList.forEach((it,k)=>{it.frame.classList.toggle('active',k===i);it.tabEl.classList.toggle('active',k===i);});}
+function createTab(title,src){const f=document.createElement('iframe');if(src)f.src=src;frames.appendChild(f);
+const t=document.createElement('div');t.className='tab';t.title=title;
+t.innerHTML='<span class="tab-title"></span><button class="tab-close" aria-label="关闭标签页">\u2715</button>';
+t.querySelector('.tab-title').textContent=title;const item={frame:f,tabEl:t};tabList.push(item);
+t.addEventListener('click',e=>{if(e.target.closest('.tab-close'))return;activate(tabList.indexOf(item));});
+t.querySelector('.tab-close').addEventListener('click',()=>closeTab(item));
+tabBar.appendChild(t);activate(tabList.indexOf(item));}
+function closeTab(item){const i=tabList.indexOf(item);if(i<0)return;const was=item.tabEl.classList.contains('active');
+item.frame.remove();item.tabEl.remove();tabList.splice(i,1);
+if(was&&tabList.length)activate(Math.min(i,tabList.length-1));}
+(function(){const hf=frames.querySelector('iframe');const t=document.createElement('div');t.className='tab active';t.title='\u9996\u9875';
+t.innerHTML='<span class="tab-title"></span>';t.querySelector('.tab-title').textContent='\u9996\u9875';
+t.addEventListener('click',()=>activate(0));tabBar.appendChild(t);tabList.push({frame:hf,tabEl:t});})();
+document.querySelectorAll('.link-card').forEach(card=>{card.addEventListener('click',e=>{e.preventDefault();
+const href=card.getAttribute('href'),title=card.querySelector('h3').textContent.trim();
+const ex=tabList.findIndex(it=>it.frame.src&&it.frame.src===href);
+if(ex>=0)activate(ex);else createTab(title,href);});});
+function searchLinks(){const f=document.getElementById('searchInput').value.trim().toUpperCase();
+document.querySelectorAll('.category').forEach(cat=>{let v=0;
+cat.querySelectorAll('.link-card').forEach(c=>{const h=c.querySelector('h3'),p=c.querySelector('p');
+const txt=((h?h.textContent:'')+' '+(p?p.textContent:'')).toUpperCase();
+const hit=!f||txt.indexOf(f)>-1;c.style.display=hit?'':'none';if(hit)v++;});
+cat.style.display=(f&&!v)?'none':'';});}
+document.getElementById('searchInput').addEventListener('input',searchLinks);
+</script>
+</body>
+</html>

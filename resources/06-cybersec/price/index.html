@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>业务逻辑篡改漏洞仿真 - 绿洲大酒店</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/price.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar">
+  <span class="cw-app__title"><i class="cw-icon" data-lucide="Building"></i>业务逻辑篡改漏洞仿真 - 绿洲大酒店</span>
+  <span class="cw-badge cw-badge--warn">教学仿真</span>
+</header>
+
+<div class="cw-app__body" data-cols="3">
+
+  <!-- 第一视角：客户端（浏览器/APP） -->
+  <section class="cw-app__col price-col">
+    <div class="cw-card">
+      <div class="cw-card__head">
+        <h2 class="cw-card__title"><i class="cw-icon" data-lucide="Smartphone"></i>客房送餐系统 (客户端)</h2>
+      </div>
+      <div class="cw-card__body">
+        <p class="card-sub">房号：8012 | 宾客：张三</p>
+
+        <div class="menu-item">
+          <div class="item-info">
+            <h3 class="item-name"><i class="cw-icon" data-lucide="Coffee"></i>水果红茶</h3>
+            <span class="cw-badge cw-badge--warn">第二杯半价</span>
+          </div>
+          <div class="item-price">¥ 28.00</div>
+          <button type="button" class="cw-btn cw-btn--sm" onclick="addToCart('水果红茶', 28.00)">加入</button>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-info">
+            <h3 class="item-name"><i class="cw-icon" data-lucide="Coffee"></i>草莓酸奶</h3>
+            <span class="cw-badge cw-badge--warn">新品特惠</span>
+          </div>
+          <div class="item-price">¥ 35.00</div>
+          <button type="button" class="cw-btn cw-btn--sm" onclick="addToCart('草莓酸奶', 35.00)">加入</button>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-info">
+            <h3 class="item-name"><i class="cw-icon" data-lucide="Coffee"></i>青桔柠檬气泡水</h3>
+          </div>
+          <div class="item-price">¥ 25.00</div>
+          <button type="button" class="cw-btn cw-btn--sm" onclick="addToCart('青桔柠檬气泡水', 25.00)">加入</button>
+        </div>
+
+        <div class="cart-summary">
+          <h3 class="cart-title">已选商品 <span id="cartCount" class="cart-count">(0)</span></h3>
+          <ul id="cartList" class="cart-list"></ul>
+          <div class="cart-total">
+            <strong>总计应付：</strong>
+            <strong class="total-value">¥ <span id="totalPrice">0.00</span></strong>
+          </div>
+          <button type="button" class="cw-btn cw-btn--primary btn-block" onclick="initiatePayment()">确认微信/支付宝付款</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第二视角：网络拦截层（模拟 Burp Suite） -->
+  <section class="cw-app__col price-col">
+    <div class="cw-card">
+      <div class="cw-card__head">
+        <h2 class="cw-card__title"><i class="cw-icon" data-lucide="Skull"></i>数据包拦截器 (Proxy)</h2>
+      </div>
+      <div class="cw-card__body">
+        <p class="card-sub">模拟黑客截获并篡改网络传输数据</p>
+
+        <div class="proxy-status">
+          <div class="proxy-status__info">
+            <strong class="proxy-status__title">拦截模式</strong>
+            <span class="proxy-status__hint">开启后将挂起请求，允许手动修改数据</span>
+          </div>
+          <label class="proxy-switch">
+            <input type="checkbox" id="proxySwitch" class="proxy-switch__input">
+            <span class="proxy-switch__track"></span>
+          </label>
+        </div>
+
+        <div id="interceptArea" class="intercept-area is-off">
+          <label class="cw-field__label" for="interceptData">截获的原始报文 (JSON):</label>
+          <p class="intercept-tip">修改下方 total_amount 的值，然后点击放行</p>
+          <textarea id="interceptData" class="cw-field__area intercept-data"></textarea>
+          <button type="button" class="cw-btn btn-block" onclick="forwardToServer()"><i class="cw-icon" data-lucide="ArrowRight"></i>放行数据包 (Forward)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第三视角：服务器后端 -->
+  <section class="cw-app__col price-col">
+    <div class="cw-card">
+      <div class="cw-card__head">
+        <h2 class="cw-card__title"><i class="cw-icon" data-lucide="Laptop"></i>核心业务服务器 (Server)</h2>
+      </div>
+      <div class="cw-card__body">
+        <p class="card-sub">处理订单与扣款逻辑</p>
+
+        <div class="cw-term term-log">
+          <div class="cw-term__bar">
+            <span class="cw-term__title">server.log</span>
+            <span class="cw-term__meta">:8080</span>
+          </div>
+          <div class="cw-term__body" id="serverLog">
+            <div class="cw-term__line">[系统启动] 订单处理模块初始化完毕...</div>
+            <div class="cw-term__line">[系统日志] 监听端口 8080 等待客户端请求...</div>
+            <div class="cw-term__line cw-term__line--dim">-----------------------------------</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/price.js"></script>
+</body>
+</html>

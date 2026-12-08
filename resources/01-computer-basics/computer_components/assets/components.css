@@ -1,0 +1,1017 @@
+/* ==========================================================================
+   computer_components/assets/components.css —— 计算机组成部件页级样式
+   原课件是一套写死深色的独立设计（130+ 硬编码色值），这里按 kit 令牌重写。
+   HTML 结构保持原样，只换表皮；类名沿用原短名（课件私有命名空间）。
+   兼容约束：不用 flex 的 gap、inset、aspect-ratio、backdrop-filter
+   ========================================================================== */
+
+/* ---------- 兼容别名：原 HTML 内联 style 里用的旧变量名 ---------- */
+.lesson,
+.cw {
+  --bg: var(--bg-main);
+  --panel: var(--bg-card);
+  --panel2: var(--bg-cat);
+  --card: var(--bg-card);
+  --muted: var(--text-dim);
+  --line: var(--border);
+  --primary: var(--accent);
+  --primary2: var(--accent);
+  --shadow: var(--shadow-1);
+}
+
+/* ---------- 内容容器 ---------- */
+.lesson {
+  display: block;
+}
+
+.eyebrow {
+  display: none;
+}
+
+.hero-note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--sp-3) var(--sp-4);
+  margin: var(--sp-4) 0;
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius-sm);
+}
+
+.hero-note strong {
+  color: var(--warn);
+  font-size: var(--fs-sm);
+}
+
+.hero-note p {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.pill {
+  flex-shrink: 0;
+  margin-left: var(--sp-3);
+  padding: 2px var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+/* ---------- 栅格 ---------- */
+.grid {
+  display: grid;
+  gap: var(--sp-4);
+  margin: var(--sp-4) 0;
+}
+
+.g2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.g3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.g4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* ---------- 卡片 ---------- */
+.card {
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.card h3 {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+  font-weight: 600;
+  margin-bottom: var(--sp-2);
+}
+
+.card p {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-dim);
+}
+
+.card p + p {
+  margin-top: var(--sp-2);
+}
+
+.kicker {
+  display: inline-block;
+  margin-bottom: var(--sp-2);
+  padding: 1px var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  border-radius: var(--radius-sm);
+}
+
+.tag {
+  display: inline-block;
+  margin-right: var(--sp-2);
+  padding: 1px var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- 支线入口 ---------- */
+.branch-link {
+  display: inline-block;
+  margin-top: var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--warn);
+  background-color: var(--warn-soft);
+  border: 1px solid var(--warn-soft);
+  border-radius: var(--radius-pill);
+  transition: border-color var(--dur-1) var(--ease);
+}
+
+.branch-link:hover {
+  border-color: var(--warn);
+  text-decoration: none;
+}
+
+.branch-badge {
+  display: inline-block;
+  margin-left: var(--sp-1);
+  padding: 0 5px;
+  font-size: 11px;
+  color: var(--warn);
+  background-color: transparent;
+  border: 1px solid var(--warn);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- 图示容器 ---------- */
+.diagram {
+  margin: var(--sp-4) 0;
+  padding: var(--sp-4);
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* 树形层级 */
+.tree-root {
+  display: inline-block;
+  padding: var(--sp-2) var(--sp-4);
+  margin-bottom: var(--sp-3);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--accent-fg);
+  background-color: var(--accent-fill);
+  border-radius: var(--radius);
+}
+
+.tree-level {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: repeat(3, 1fr);
+  padding-top: var(--sp-3);
+  margin-top: var(--sp-2);
+  border-top: 1px dashed var(--border-strong);
+}
+
+.node {
+  padding: var(--sp-2) var(--sp-3);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+}
+
+.node strong {
+  display: block;
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+
+.node small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+/* 横向流程 */
+.flow {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.flow .step {
+  position: relative;
+  padding: var(--sp-3);
+  text-align: center;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.flow .step b {
+  color: var(--text);
+}
+
+/* ---------- 两套存储视图 ---------- */
+.memory-views {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: 1fr 1fr;
+  margin: var(--sp-4) 0;
+}
+
+.memory-view {
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.memory-view > h3 {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  padding-bottom: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.memory-view > .sub,
+.sub {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  margin-bottom: var(--sp-2);
+}
+
+/* 教材存储分类树 */
+.storage-tree {
+  margin: var(--sp-3) 0;
+}
+
+.storage-root {
+  display: inline-block;
+  padding: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent-fg);
+  background-color: var(--accent-fill);
+  border-radius: var(--radius-sm);
+}
+
+.storage-branches {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: 1fr 1fr;
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px dashed var(--border-strong);
+}
+
+.storage-group {
+  padding: var(--sp-3);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.storage-group h4 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--sp-1);
+}
+
+.storage-group p {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.storage-mini {
+  margin-top: var(--sp-2);
+}
+
+.storage-mini div {
+  padding: var(--sp-2) var(--sp-3);
+  margin-top: var(--sp-2);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+  border-left: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.storage-mini b {
+  color: var(--text);
+}
+
+/* 现代整机存储位置图 */
+.hardware-map {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: 1fr 1fr;
+  margin: var(--sp-3) 0;
+}
+
+.package-box {
+  padding: var(--sp-3);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.package-label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: var(--sp-2);
+}
+
+.cpu-inside {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.core-box,
+.cache-box,
+.outside-box,
+.firmware-box,
+.external-box {
+  padding: var(--sp-2) var(--sp-3);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.core-box strong,
+.cache-box strong,
+.outside-box strong,
+.firmware-box strong,
+.external-box strong {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.register-box {
+  margin-top: var(--sp-2);
+  padding: var(--sp-2);
+  font-size: 11px;
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+  background-color: var(--accent-soft);
+  border-radius: var(--radius-sm);
+}
+
+.map-right {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.external-items {
+  display: grid;
+  gap: var(--sp-1);
+  margin-top: var(--sp-2);
+}
+
+.external-items div {
+  padding: var(--sp-1) var(--sp-2);
+  font-size: 11px;
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+  border-radius: var(--radius-sm);
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--sp-3);
+}
+
+.legend-row span {
+  margin: 0 var(--sp-2) var(--sp-2) 0;
+  padding: 1px var(--sp-2);
+  font-size: 11px;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- 冯·诺依曼机器图 ---------- */
+.vn-machine {
+  margin: var(--sp-3) 0;
+}
+
+.vn-stage {
+  display: grid;
+  gap: var(--sp-2);
+  grid-template-columns: 1fr;
+}
+
+.vn-box {
+  padding: var(--sp-3);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.vn-box b {
+  display: block;
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+
+.vn-box small {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.vn-memory {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.vn-cpu {
+  position: relative;
+  border-color: var(--accent);
+}
+
+.vn-cpu-label {
+  display: inline-block;
+  margin-bottom: var(--sp-1);
+  padding: 0 6px;
+  font-size: 11px;
+  color: var(--accent-fg);
+  background-color: var(--accent-fill);
+  border-radius: var(--radius-sm);
+}
+
+.vn-cpu-inner {
+  display: grid;
+  gap: var(--sp-2);
+  grid-template-columns: 1fr 1fr;
+  margin-top: var(--sp-2);
+}
+
+.vn-cpu-inner span {
+  padding: var(--sp-2);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+  border-radius: var(--radius-sm);
+}
+
+.vn-cpu-inner b {
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+/* 连线：用文字箭头代替原版的伪元素画线，简单且不依赖定位技巧 */
+.vn-link {
+  position: relative;
+  min-height: 22px;
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  text-align: center;
+}
+
+.vn-link:before {
+  content: "↓ 数据 / 指令流向 ↓";
+  display: block;
+  line-height: 22px;
+}
+
+.vn-link.v.up:before {
+  content: "↑ 结果写回 ↑";
+}
+
+.vn-link.h:before {
+  content: "↓ 流向下一部件 ↓";
+}
+
+/* 小字里的 <b> 保持内联，避免被 .vn-box b 的 display:block 拆断 */
+.vn-box small b,
+.node small b,
+.storage-group p b {
+  display: inline;
+  font-size: inherit;
+  color: var(--text);
+}
+
+.flow-dot {
+  display: none;
+}
+
+.vn-cycle {
+  display: grid;
+  gap: var(--sp-2);
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px dashed var(--border-strong);
+}
+
+.vn-cycle div {
+  padding: var(--sp-2);
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+  border-radius: var(--radius-sm);
+}
+
+.vn-cycle b {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+/* ---------- 速度阶梯 ---------- */
+.speed-ladder {
+  margin: var(--sp-3) 0;
+}
+
+.speed-caption {
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  margin-bottom: var(--sp-2);
+}
+
+.speed-row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: var(--sp-3);
+  align-items: center;
+  margin-bottom: var(--sp-2);
+}
+
+.speed-label {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.speed-track {
+  height: 10px;
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.speed-bar {
+  display: block;
+  height: 100%;
+  background-color: var(--accent-fill);
+}
+
+.speed-row.slow .speed-bar {
+  background-color: var(--text-faint);
+}
+
+/* ---------- 堆叠条 ---------- */
+.stack {
+  display: grid;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0;
+}
+
+.stack-item {
+  padding: var(--sp-2) var(--sp-3);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+.stack-item b {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.stack-item span {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+/* ---------- 对比表 ---------- */
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--sp-3) 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  background-color: var(--bg-card);
+}
+
+.compare th {
+  padding: var(--sp-2) var(--sp-3);
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+}
+
+.compare td {
+  padding: var(--sp-2) var(--sp-3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.compare td:first-child {
+  font-weight: 600;
+  color: var(--text);
+  background-color: var(--bg-cat);
+  white-space: nowrap;
+}
+
+/* ---------- 提示块 ---------- */
+.callout {
+  padding: var(--sp-3) var(--sp-4);
+  margin: var(--sp-4) 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+  background-color: var(--info-soft);
+  border: 1px solid var(--info-soft);
+  border-left: 3px solid var(--info);
+  border-radius: var(--radius-sm);
+}
+
+.callout b {
+  color: var(--text);
+}
+
+.callout.warn {
+  background-color: var(--warn-soft);
+  border-color: var(--warn-soft);
+  border-left-color: var(--warn);
+}
+
+/* ---------- 小图格 ---------- */
+.mini-map {
+  display: grid;
+  gap: var(--sp-1);
+  grid-template-columns: repeat(5, 1fr);
+  margin: var(--sp-2) 0;
+}
+
+.mini-map div {
+  padding: var(--sp-2) 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.mini-map .hot {
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---------- SoC 与芯片 ---------- */
+.soc {
+  display: grid;
+  gap: var(--sp-2);
+  grid-template-columns: repeat(3, 1fr);
+  padding: var(--sp-3);
+  margin: var(--sp-3) 0;
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.chip {
+  padding: var(--sp-2);
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--text);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- 图片组 ---------- */
+.photo-section {
+  margin: var(--sp-4) 0;
+}
+
+.photo-section-title {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.photo-section-title span {
+  margin-left: var(--sp-2);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--text-faint);
+}
+
+.photo-strip,
+.photo-strip.six {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}
+
+.photo-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.photo-card .pic {
+  position: relative;
+  cursor: zoom-in;
+  background-color: var(--bg-cat);
+}
+
+.photo-card .pic img {
+  display: block;
+  width: 100%;
+  height: 132px;
+  object-fit: cover;
+}
+
+.photo-card .cap {
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+}
+
+.photo-card .cap b {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.photo-card .cap span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.photo-feature {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  margin: var(--sp-4) 0;
+}
+
+.photo-feature.reverse .photo-wrap {
+  order: 2;
+}
+
+.photo-feature .photo-wrap {
+  cursor: zoom-in;
+}
+
+.photo-feature .photo-wrap img {
+  display: block;
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.photo-feature h3 {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  margin-bottom: var(--sp-2);
+}
+
+.photo-feature p {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-dim);
+}
+
+.photo-tip {
+  margin-top: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--warn);
+  background-color: var(--warn-soft);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- 自测题 ---------- */
+.quiz-list {
+  margin: var(--sp-4) 0;
+}
+
+.q {
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  margin-bottom: var(--sp-3);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.q h4 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: var(--lh-normal);
+  margin-bottom: var(--sp-3);
+}
+
+.opts {
+  display: flex;
+  flex-direction: column;
+}
+
+.opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.opt:last-child {
+  margin-bottom: 0;
+}
+
+.opt:hover {
+  border-color: var(--border-strong);
+  background-color: var(--hover);
+}
+
+.opt.correct {
+  color: var(--ok);
+  background-color: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+.opt.wrong {
+  color: var(--danger);
+  background-color: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+.feedback {
+  display: none;
+  margin-top: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.feedback.show {
+  display: block;
+}
+
+/* ---------- 术语速查 ---------- */
+.glossary-search {
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  margin: var(--sp-3) 0;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+
+.glossary-search:focus {
+  border-color: var(--accent);
+}
+
+.terms {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: 1fr 1fr;
+}
+
+.term {
+  padding: var(--sp-3);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.term b {
+  display: block;
+  font-size: var(--fs-md);
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+
+.term span {
+  display: block;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+/* ---------- 支线内容 ---------- */
+.branch-content h4 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  margin: var(--sp-3) 0 var(--sp-1);
+}
+
+.branch-content p {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-dim);
+}
+
+.branch-content code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  padding: 1px 4px;
+  background-color: var(--bg-cat);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .g3,
+  .g4,
+  .tree-level,
+  .storage-branches,
+  .hardware-map,
+  .memory-views,
+  .photo-strip,
+  .photo-strip.six,
+  .photo-feature,
+  .terms {
+    grid-template-columns: 1fr;
+  }
+
+  .flow {
+    grid-auto-flow: row;
+  }
+
+  .speed-row {
+    grid-template-columns: 1fr;
+  }
+
+  .soc,
+  .mini-map {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media print {
+  .branch-link {
+    display: none;
+  }
+}

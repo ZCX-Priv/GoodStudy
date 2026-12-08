@@ -1,0 +1,8 @@
+{
+  "name": "x64 基础",
+  "description": "64 位扩展与新增寄存器",
+  "icon": "Microchip",
+  "order": 5,
+  "main": "index.html",
+  "chapters": "auto"
+}

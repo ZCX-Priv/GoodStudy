@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数制 · 计算机基础</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/numberbase.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">数制</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 6 章</li>
+    </ol>
+    <h1 class="cw-title">二进制、十进制与十六进制</h1>
+    <p class="cw-lead">同一数值的三种写法，以及它们之间的六条转换路径。</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="same-number" data-title="同一个数，换种方式看懂" data-desc="二进制、十进制、十六进制不是三个不同的数，而是同一数值的三种写法。">
+      <span class="cw-chapter__index">第 1 章 / 共 6 章</span>
+<div class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-lead">二进制、十进制、十六进制并不是三个不同的数，而是同一数值的三种写法。从 <strong>173</strong> 开始，把每一次转换拆开看。</p>
+          <div class="hero-actions">
+            <a class="cw-btn cw-btn--primary" href="#sync-lab">从一个数开始 <span aria-hidden="true">→</span></a>
+            <a class="cw-btn cw-btn--ghost" href="#nibble-bridge">先看 8421 法 <span aria-hidden="true">↘</span></a>
+          </div>
+          <p class="nb-badges"><span class="cw-badge">03 种常用进制</span>
+<span class="cw-badge">06 条转换路径</span>
+<span class="cw-badge">02 个核心方法</span></p>
+        </div>
+
+        <div class="hero-visual" aria-label="同一个数值的三种进制表示">
+          <div class="orbit orbit-one" aria-hidden="true"></div>
+          <div class="orbit orbit-two" aria-hidden="true"></div>
+          <div class="hero-card">
+            <div class="hero-card-head"><span>同一数值 · 三种表达</span><span class="live-dot">实时联动</span></div>
+            <div class="hero-number">
+              <span class="number-caption">当前数值</span>
+              <strong data-value="dec">173</strong>
+              <span class="base-sub">十进制 / DECIMAL</span>
+            </div>
+            <div class="representation-list">
+              <div class="representation binary-rep">
+                <span class="rep-index">02</span>
+                <div><small>二进制</small><code data-value="groupedBin">1010 1101</code></div>
+                <span class="rep-tag">BIN</span>
+              </div>
+              <div class="representation decimal-rep">
+                <span class="rep-index">10</span>
+                <div><small>十进制</small><code data-value="dec">173</code></div>
+                <span class="rep-tag">DEC</span>
+              </div>
+              <div class="representation hex-rep">
+                <span class="rep-index">16</span>
+                <div><small>十六进制</small><code data-value="hex">AD</code></div>
+                <span class="rep-tag">HEX</span>
+              </div>
+            </div>
+            <p class="hero-card-foot"><span aria-hidden="true">=</span> 写法改变，数值不变</p>
+          </div>
+          <div class="floating-note note-weight"><span>位权</span><strong>2<sup>n</sup></strong></div>
+          <div class="floating-note note-nibble"><span>4 位一组</span><strong>8 · 4 · 2 · 1</strong></div>
+        </div>
+      </div>
+    </div>
+    </section>
+
+    <section class="cw-chapter" id="counting-rules" data-title="进制，是一套计数规则" data-desc="基数决定有多少种数码，位权决定每个位置值多少。">
+      <span class="cw-chapter__index">第 2 章 / 共 6 章</span>
+<div class="section">
+      <div class="container">
+        <h2 class="cw-chapter__title">进制，是一套计数规则</h2>
+<p class="cw-chapter__desc">先分清两个概念：<strong>基数</strong>决定有多少种数码，<strong>位权</strong>决定每个位置值多少。</p>
+
+        <div class="base-guide">
+          <article class="base-card base-card-binary">
+            <div class="base-card-top"><span class="base-symbol">₂</span><span class="base-name-en">BINARY</span></div>
+            <h3>二进制</h3>
+            <p>只有 <strong>0、1</strong> 两个数码，满 2 进 1。每一位的位权都是 2 的幂。</p>
+            <div class="digit-chips" aria-label="二进制数码"><span>0</span><span>1</span></div>
+            <div class="base-example"><small>当前数写成</small><code><span data-value="groupedBin">1010 1101</span><sub>2</sub></code></div>
+            <div class="weight-ribbon"><span>2³</span><span>2²</span><span>2¹</span><span>2⁰</span></div>
+          </article>
+
+          <article class="base-card base-card-decimal">
+            <div class="base-card-top"><span class="base-symbol">₁₀</span><span class="base-name-en">DECIMAL</span></div>
+            <h3>十进制</h3>
+            <p>使用 <strong>0–9</strong> 十个数码，满 10 进 1。个、十、百、千就是熟悉的位权。</p>
+            <div class="digit-chips digit-chips-ten" aria-label="十进制数码"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+            <div class="base-example"><small>当前数写成</small><code><span data-value="dec">173</span><sub>10</sub></code></div>
+            <div class="weight-ribbon"><span>10³</span><span>10²</span><span>10¹</span><span>10⁰</span></div>
+          </article>
+
+          <article class="base-card base-card-hex">
+            <div class="base-card-top"><span class="base-symbol">₁₆</span><span class="base-name-en">HEXADECIMAL</span></div>
+            <h3>十六进制</h3>
+            <p>使用 <strong>0–9、A–F</strong> 十六个数码，其中 A–F 依次表示 10–15。</p>
+            <div class="digit-chips digit-chips-hex" aria-label="十六进制数码"><span>0–9</span><span>A=10</span><span>B=11</span><span>C=12</span><span>D=13</span><span>E=14</span><span>F=15</span></div>
+            <div class="base-example"><small>当前数写成</small><code><span data-value="hex">AD</span><sub>16</sub></code></div>
+            <div class="weight-ribbon"><span>16³</span><span>16²</span><span>16¹</span><span>16⁰</span></div>
+          </article>
+        </div>
+
+        <div class="key-insight">
+          <div class="insight-label"><span>关键发现</span><strong>位置，赋予数字价值。</strong></div>
+          <div class="insight-formula" id="decimalConceptFormula">173 = 1×100 + 7×10 + 3×1</div>
+          <p>无论哪种进制，都可以写成：<strong>各位数码 × 该位位权，再求和。</strong></p>
+        </div>
+      </div>
+    </div>
+    </section>
+
+    <section class="cw-chapter" id="sync-lab" data-title="换一个数，三种表示一起变" data-desc="在任意一张卡片中输入，另外两张会同步更新。支持 0–65535 的非负整数。">
+      <span class="cw-chapter__index">第 3 章 / 共 6 章</span>
+<div class="section section-lab">
+      <div class="container">
+        <h2 class="cw-chapter__title">换一个数，三种表示一起变</h2>
+<p class="cw-chapter__desc">在任意一张卡片中输入，另外两张会同步更新。支持 0–65535 的非负整数。</p>
+
+        <div class="lab-toolbar">
+          <div class="preset-group" aria-label="示例数值">
+            <span>试试这些数</span>
+            <button type="button" data-preset="10">10</button>
+            <button type="button" data-preset="42">42</button>
+            <button type="button" data-preset="173" class="active">173</button>
+            <button type="button" data-preset="255">255</button>
+            <button type="button" id="randomValue" class="random-button">随机一个</button>
+          </div>
+          <span class="lab-status"><i></i> 三端已同步</span>
+        </div>
+
+        <div class="sync-grid">
+          <article class="number-card number-card-binary" id="binaryCard">
+            <div class="number-card-head"><label for="binaryInput">二进制</label><span>BASE 02</span></div>
+            <div class="number-input-wrap"><input id="binaryInput" value="10101101" spellcheck="false" autocomplete="off" inputmode="numeric" aria-describedby="binaryError"><sub>2</sub></div>
+            <p class="input-error" id="binaryError" aria-live="polite"></p>
+            <div class="number-card-foot"><span>只用 0 和 1</span><button type="button" class="mini-copy" data-copy="bin" aria-label="复制二进制结果">复制</button></div>
+          </article>
+
+          <article class="number-card number-card-decimal" id="decimalCard">
+            <div class="number-card-head"><label for="decimalInput">十进制</label><span>BASE 10</span></div>
+            <div class="number-input-wrap"><input id="decimalInput" value="173" spellcheck="false" autocomplete="off" inputmode="numeric" aria-describedby="decimalError"><sub>10</sub></div>
+            <p class="input-error" id="decimalError" aria-live="polite"></p>
+            <div class="number-card-foot"><span>我们最熟悉的写法</span><button type="button" class="mini-copy" data-copy="dec" aria-label="复制十进制结果">复制</button></div>
+          </article>
+
+          <article class="number-card number-card-hex" id="hexCard">
+            <div class="number-card-head"><label for="hexInput">十六进制</label><span>BASE 16</span></div>
+            <div class="number-input-wrap"><input id="hexInput" value="AD" spellcheck="false" autocomplete="off" inputmode="text" aria-describedby="hexError"><sub>16</sub></div>
+            <p class="input-error" id="hexError" aria-live="polite"></p>
+            <div class="number-card-foot"><span>A–F 不区分大小写</span><button type="button" class="mini-copy" data-copy="hex" aria-label="复制十六进制结果">复制</button></div>
+          </article>
+        </div>
+
+        <div class="range-panel">
+          <label for="valueRange"><span>拖动探索</span><strong id="rangeReadout">173</strong></label>
+          <input type="range" id="valueRange" min="0" max="65535" value="173" step="1" aria-label="选择0到65535之间的数值">
+          <div class="range-labels"><span>0</span><span>16 384</span><span>32 768</span><span>49 152</span><span>65 535</span></div>
+        </div>
+
+        <div class="equivalence-bar" aria-live="polite">
+          <span>所以，它们完全相等</span>
+          <div><code data-value="groupedBin">1010 1101</code><sub>2</sub><b>=</b><code data-value="dec">173</code><sub>10</sub><b>=</b><code data-value="hex">AD</code><sub>16</sub></div>
+        </div>
+      </div>
+    </div>
+    </section>
+
+    <section class="cw-chapter" id="weight-method" data-title="权值法：把每一位的价值算清楚" data-desc="二进制、十六进制与十进制互转，都沿同一条思路：找位权，算贡献，再组合。">
+      <span class="cw-chapter__index">第 4 章 / 共 6 章</span>
+<div class="section">
+      <div class="container">
+        <h2 class="cw-chapter__title">权值法：把每一位的价值算清楚</h2>
+<p class="cw-chapter__desc">二进制、十六进制与十进制互转，都沿同一条思路：<strong>找位权，算贡献，再组合。</strong></p>
+
+        <div class="method-tabs" role="tablist" aria-label="权值法转换方向">
+          <button type="button" role="tab" data-weight-mode="bin-dec" class="active" aria-selected="true"><span>二进制</span><b>→</b><span>十进制</span></button>
+          <button type="button" role="tab" data-weight-mode="hex-dec" aria-selected="false"><span>十六进制</span><b>→</b><span>十进制</span></button>
+          <button type="button" role="tab" data-weight-mode="dec-bin" aria-selected="false"><span>十进制</span><b>→</b><span>二进制</span></button>
+          <button type="button" role="tab" data-weight-mode="dec-hex" aria-selected="false"><span>十进制</span><b>→</b><span>十六进制</span></button>
+        </div>
+
+        <div class="method-layout">
+          <div class="demo-panel">
+            <div class="demo-panel-head">
+              <div><span class="demo-badge">权值法</span><h3 id="weightDemoTitle">二进制转十进制</h3></div>
+              <div class="demo-value" id="weightDemoValue">10101101₂ → ?</div>
+            </div>
+
+            <div class="step-explainer" aria-live="polite">
+              <span class="step-count" id="weightStepCount">准备</span>
+              <div><strong id="weightStepTitle">第一步：标出位权</strong><p id="weightStepText"></p></div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="conversion-table" id="weightTable">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="live-formula" id="weightLiveFormula"></div>
+
+            <div class="demo-controls">
+              <button type="button" class="control-button" id="weightPrev" aria-label="上一步">← 上一步</button>
+              <button type="button" class="control-button play-button" id="weightPlay"><span class="play-icon" aria-hidden="true">▶</span><span>自动演示</span></button>
+              <button type="button" class="control-button control-next" id="weightNext">下一步 →</button>
+            </div>
+            <div class="progress-track" aria-hidden="true"><span id="weightProgress"></span></div>
+          </div>
+
+          <aside class="method-aside">
+            <div class="aside-block aside-formula">
+              <span class="aside-index">通用公式</span>
+              <h3>数码 × 位权</h3>
+              <div class="general-formula">N = d<sub>n</sub>×b<sup>n</sup> + … + d<sub>1</sub>×b<sup>1</sup> + d<sub>0</sub>×b<sup>0</sup></div>
+              <p><strong>b</strong> 是基数，<strong>d</strong> 是每位数码。最右边的位权永远是 b⁰ = 1。</p>
+            </div>
+            <div class="aside-block">
+              <span class="aside-index">转出十进制</span>
+              <h3>不是短除，还是位权</h3>
+              <ol class="compact-steps">
+                <li><span>1</span>找到不超过当前数值的最大位权。</li>
+                <li><span>2</span>看剩余数里包含几个这个位权，商就是该位数码。</li>
+                <li><span>3</span>扣掉这部分，继续处理更低的位权。</li>
+              </ol>
+            </div>
+            <div class="aside-tip"><strong>小提示</strong><p>点击表格中的某一行，可以直接跳到那一步。</p></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+    </section>
+
+    <section class="cw-chapter" id="nibble-bridge" data-title="4 位一组，二进制与十六进制直接互译" data-desc="因为 16 = 2⁴，一个十六进制位恰好对应四个二进制位。组内只看 8、4、2、1。">
+      <span class="cw-chapter__index">第 5 章 / 共 6 章</span>
+<div class="section section-bridge">
+      <div class="container">
+        <h2 class="cw-chapter__title">4 位一组，二进制与十六进制直接互译</h2>
+<p class="cw-chapter__desc">因为 <strong>16 = 2⁴</strong>，一个十六进制位恰好对应四个二进制位。组内只看 8、4、2、1。</p>
+
+        <div class="bridge-rule" aria-label="8421位权规则">
+          <div class="bridge-rule-title"><span>一组之内</span><strong>只看这四个位权</strong></div>
+          <div class="weight-boxes"><div><strong>8</strong><span>2³</span></div><div><strong>4</strong><span>2²</span></div><div><strong>2</strong><span>2¹</span></div><div><strong>1</strong><span>2⁰</span></div></div>
+          <div class="bridge-example"><code>1010</code><span>= 8 + 2 = 10 =</span><strong>A</strong></div>
+        </div>
+
+        <div class="method-tabs bridge-tabs" role="tablist" aria-label="8421法转换方向">
+          <button type="button" role="tab" data-bridge-mode="bin-hex" class="active" aria-selected="true"><span>二进制</span><b>→</b><span>十六进制</span></button>
+          <button type="button" role="tab" data-bridge-mode="hex-bin" aria-selected="false"><span>十六进制</span><b>→</b><span>二进制</span></button>
+        </div>
+
+        <div class="demo-panel bridge-demo">
+          <div class="demo-panel-head">
+            <div><span class="demo-badge demo-badge-dark">分组 + 8421</span><h3 id="bridgeDemoTitle">二进制转十六进制</h3></div>
+            <div class="demo-value" id="bridgeDemoValue">10101101₂ → ?</div>
+          </div>
+
+          <div class="grouping-notice" id="groupingNotice"></div>
+          <div class="step-explainer bridge-step" aria-live="polite">
+            <span class="step-count" id="bridgeStepCount">分组</span>
+            <div><strong id="bridgeStepTitle">先分组，再计算</strong><p id="bridgeStepText"></p></div>
+          </div>
+
+          <div class="nibble-grid" id="nibbleGrid"></div>
+          <div class="bridge-result" id="bridgeResult" aria-live="polite"></div>
+
+          <div class="demo-controls">
+            <button type="button" class="control-button" id="bridgePrev">← 上一步</button>
+            <button type="button" class="control-button bridge-reset" id="bridgeReset">重新演示</button>
+            <button type="button" class="control-button control-next" id="bridgeNext">看第一组 →</button>
+          </div>
+          <div class="progress-track" aria-hidden="true"><span id="bridgeProgress"></span></div>
+        </div>
+
+        <details class="reference-details">
+          <summary><span>需要时查一查</span><strong>完整的 0–F / 8421 对照表</strong><i aria-hidden="true">+</i></summary>
+          <div class="reference-grid" id="referenceGrid"></div>
+        </details>
+      </div>
+    </div>
+    </section>
+
+    <section class="cw-chapter" id="practice" data-title="六条路径，各练一次" data-desc="先想方法，再填答案；答错也会看到完整解析。">
+      <span class="cw-chapter__index">第 6 章 / 共 6 章</span>
+<div class="section section-practice">
+      <div class="container practice-container">
+        <h2 class="cw-chapter__title">六条路径，各练一次</h2>
+<p class="cw-chapter__desc">不用着急。先想方法，再填答案；答错也会看到完整解析。</p>
+
+        <div class="quiz-shell" id="quizShell">
+          <div class="quiz-sidebar">
+            <span class="quiz-label">学习检查点</span>
+            <h3>现在，轮到你了。</h3>
+            <p>答案只写数值，不用写进制下标。二进制分组空格可写可不写。</p>
+            <div class="quiz-score"><strong id="quizScore">0</strong><span>/ 6<br>当前得分</span></div>
+            <div class="quiz-dots" id="quizDots" aria-label="答题进度"></div>
+          </div>
+
+          <div class="quiz-main" id="quizMain">
+            <div class="quiz-meta"><span id="quizNumber">问题 01 / 06</span><span class="quiz-method" id="quizMethod">权值法</span></div>
+            <h3 id="quizQuestion">把 10110₂ 转成十进制</h3>
+            <div class="quiz-equation" id="quizEquation">10110₂ = <span>?</span>₁₀</div>
+            <form id="quizForm">
+              <label for="quizAnswer">你的答案</label>
+              <div class="quiz-answer-row"><input id="quizAnswer" autocomplete="off" spellcheck="false" placeholder="在这里输入"><button type="submit" class="button button-primary" id="quizCheck">检查答案</button></div>
+            </form>
+            <button type="button" class="hint-button" id="quizHint">给我一点提示 <span aria-hidden="true">+</span></button>
+            <div class="hint-text" id="quizHintText" hidden></div>
+            <div class="quiz-feedback" id="quizFeedback" aria-live="polite" hidden></div>
+            <button type="button" class="button quiz-next" id="quizNext" hidden>下一题 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    </section>
+
+  </main>
+
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/numberbase.js"></script>
+</body>
+</html>

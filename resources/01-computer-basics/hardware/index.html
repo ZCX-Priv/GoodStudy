@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="使用真实三维模型认识计算机硬件：查看功能介绍，自由旋转、缩放和平移，一键装配与爆炸拆解。">
+<title>计算机硬件 · 三维拆解，看清每个部件的作用</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/hardware.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw cw-app">
+
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="计算机硬件首页">
+      <span class="brand-mark"><i class="cw-icon" data-lucide="Cpu" data-lucide-size="26"></i></span>
+      <span><strong>硬件学习实验室</strong><small>HARDWARE LAB <b>/</b> 3D EXPLORER</small></span>
+    </a>
+    <div class="main-actions" aria-label="装配控制">
+      <button class="btn primary" id="assemble" data-needs-model disabled><i class="cw-icon" data-lucide="Layers" data-lucide-size="16"></i>一键装配</button>
+      <button class="btn" id="explode" data-needs-model disabled><i class="cw-icon" data-lucide="Boxes" data-lucide-size="16"></i>爆炸拆解</button>
+      <button class="btn icon-btn header-reset" id="reset" data-needs-model disabled title="重置视角（R）" aria-label="重置视角"><i class="cw-icon" data-lucide="RefreshCw" data-lucide-size="16"></i></button>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <aside class="parts-panel" aria-labelledby="parts-heading">
+      <div class="panel-heading"><h2 id="parts-heading">硬件清单</h2><span class="count">09</span></div>
+      <p class="panel-subtitle">选择部件，了解它的作用</p>
+      <nav class="part-list" id="part-list" aria-label="选择硬件"></nav>
+      <div class="learning-note"><span class="eyebrow">从部件到整机</span><p>先认识每个部件，再观察它们如何连接、协同工作。</p><div class="note-rule"></div><span class="small-meta">通用 ATX 平台 · 9 个独立部件</span></div>
+    </aside>
+
+    <section class="viewer-panel" aria-label="三维硬件交互视图">
+      <div class="viewer-heading"><div><span class="eyebrow">INTERACTIVE WORKSPACE</span><h1 id="view-title">拆开看，理解一台电脑</h1></div><span class="view-badge" id="view-badge">拆解视图</span></div>
+      <div id="viewport" class="viewport" tabindex="0" role="region" aria-label="三维模型：拖动旋转，滚轮缩放，右键拖动平移。也可使用下方按钮和硬件清单。">
+        <div class="canvas-labels" id="labels"></div>
+        <div class="loading" id="loading" role="status"><div class="loading-symbol"><i class="cw-icon" data-lucide="Cpu" data-lucide-size="30"></i></div><strong id="load-title">正在载入硬件模型</strong><p id="load-message">准备你的三维学习空间…</p><div class="load-track"><span id="load-bar"></span></div><button class="btn" id="retry" hidden>重新加载</button></div>
+        <noscript><div class="no-script">请开启浏览器 JavaScript，以使用三维硬件学习功能。</div></noscript>
+        <button class="btn back-button" id="back" hidden><i class="cw-icon" data-lucide="ArrowRight" data-lucide-size="16"></i>返回整体</button>
+        <div class="viewer-tools" role="group" aria-label="三维查看工具">
+          <button class="tool active" id="rotate" data-needs-model disabled aria-label="拖动旋转" aria-pressed="true" title="拖动旋转"><i class="cw-icon" data-lucide="Rotate3d" data-lucide-size="18"></i></button>
+          <button class="tool" id="pan" data-needs-model disabled aria-label="拖动平移" aria-pressed="false" title="拖动平移"><i class="cw-icon" data-lucide="Move" data-lucide-size="18"></i></button>
+          <span class="tool-divider"></span>
+          <button class="tool" id="zoom-in" data-needs-model disabled aria-label="放大" title="放大"><i class="cw-icon" data-lucide="Plus" data-lucide-size="18"></i></button>
+          <button class="tool" id="zoom-out" data-needs-model disabled aria-label="缩小" title="缩小"><i class="cw-icon" data-lucide="Minus" data-lucide-size="18"></i></button>
+          <span class="tool-divider"></span>
+          <button class="tool active" id="toggle-labels" data-needs-model disabled aria-label="显示部件名称" aria-pressed="true" title="显示或隐藏部件名称"><i class="cw-icon" data-lucide="Tag" data-lucide-size="18"></i></button>
+        </div>
+        <span class="axis-key" aria-hidden="true"><i class="axis-y"></i>Y 向上</span>
+      </div>
+      <div class="explosion-control"><div class="slider-top"><label for="spread">拆解进度</label><output id="spread-value" for="spread">100%</output></div><div class="slider-row"><span>装配</span><input id="spread" aria-label="拆解进度" type="range" min="0" max="100" value="100" data-needs-model disabled><span>分离</span></div></div>
+      <div class="viewer-footer"><span class="mouse-help">左键旋转<span>·</span>滚轮缩放<span>·</span>右键平移</span><span class="touch-help">单指旋转 · 双指缩放与平移</span><span id="model-status" aria-live="polite">模型加载中</span></div>
+    </section>
+
+    <aside class="detail-panel" aria-labelledby="detail-title">
+      <div class="detail-top"><span class="eyebrow">认识硬件</span><span class="detail-number" id="detail-number">01 / 09</span></div>
+      <div class="detail-hero"><span class="detail-icon" id="detail-icon"><i class="cw-icon" data-lucide="CircuitBoard" data-lucide-size="28"></i></span><span class="category" id="detail-category">连接枢纽</span></div>
+      <h2 id="detail-title">主板</h2><p class="english-name" id="detail-english">MOTHERBOARD</p>
+      <p class="detail-summary" id="detail-summary">连接并承载 CPU、内存和显卡，为硬件之间的数据交换提供通路。</p>
+      <button class="btn inspect-button" id="inspect" data-needs-model disabled><i class="cw-icon" data-lucide="Scan" data-lucide-size="16"></i><span>单独查看此部件</span><i class="cw-icon inspect-arrow" data-lucide="ArrowRight" data-lucide-size="17"></i></button>
+      <div class="detail-section"><h3>它负责什么</h3><ul id="detail-functions"></ul></div>
+      <div class="detail-section"><h3>连接与安装</h3><div class="connection-tag" id="connection-tag">ATX 平台</div><p id="detail-install"></p></div>
+      <div class="takeaway"><span>这样理解</span><p id="detail-analogy"></p></div>
+      <p class="model-note" id="model-note"></p>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../_shared/polyfill-at.js"></script>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/hardware.js" type="module"></script>
+</body>
+</html>

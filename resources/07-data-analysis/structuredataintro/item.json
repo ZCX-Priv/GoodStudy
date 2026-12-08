@@ -1,0 +1,8 @@
+{
+  "name": "结构化数据介绍",
+  "description": "表结构与字段类型",
+  "icon": "Table",
+  "order": 1,
+  "main": "index.html",
+  "chapters": "auto"
+}

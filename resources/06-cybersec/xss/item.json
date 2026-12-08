@@ -1,0 +1,7 @@
+{
+  "name": "XSS",
+  "description": "跨站脚本的注入点与利用",
+  "icon": "Code",
+  "order": 5,
+  "main": "index.html"
+}

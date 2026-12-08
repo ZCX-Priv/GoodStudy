@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>结构化数据介绍</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/structuredataintro.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">结构化数据介绍</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 6 章</li>
+    </ol>
+    <h1 class="cw-title">结构化数据基本概念介绍</h1>
+    <p class="cw-lead">在开始学习数据分析之前，我们需要先了解一些基本概念。本页面将帮助您理解什么是结构化数据，以及它与表格之间的关系。</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="01-what" data-title="什么是结构化数据" data-desc="字段、记录、值三个基本单位">
+      <span class="cw-chapter__index">第 1 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">什么是结构化数据？</h2>
+      <p class="cw-chapter__desc">统一格式、统一组织方式，通常以表格形式存储。</p>
+
+      <div class="cw-chapter__body">
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">结构化数据的定义</h3>
+            <span class="cw-badge cw-badge--info">概念解析</span>
+          </div>
+          <div class="cw-card__body">
+            <p>结构化数据是指具有统一格式和组织方式的数据，通常以表格形式存储，其中：</p>
+            <ul class="cw-list-disc">
+              <li><strong>字段（Field）</strong>：表格中的列，表示数据的属性或特征</li>
+              <li><strong>记录（Record）</strong>：表格中的行，表示一个完整的数据条目</li>
+              <li><strong>值（Value）</strong>：字段中的具体数据内容</li>
+            </ul>
+            <p>结构化数据的特点是每个字段都有明确定义的数据类型和含义，使得数据易于存储、查询和分析。</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="02-vs-table" data-title="结构化数据 vs 表格" data-desc="表格是一种呈现方式，不等于结构化">
+      <span class="cw-chapter__index">第 2 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">结构化数据 vs 表格</h2>
+      <p class="cw-chapter__desc">两者经常被混为一谈，但一个是数据组织方式，一个只是呈现形式。</p>
+
+      <div class="cw-chapter__body">
+        <div class="cw-compare">
+          <section class="cw-compare__col">
+            <span class="cvd-ico"><i class="cw-icon" data-lucide="Activity" data-lucide-size="18"></i></span>
+            <h3 class="cw-compare__title">结构化数据</h3>
+            <p>具有明确定义的字段和记录</p>
+            <p>每个字段有固定的数据类型</p>
+            <p>易于存储、查询和分析</p>
+            <p>通常以表格形式呈现</p>
+          </section>
+
+          <section class="cw-compare__col cw-compare__col--alt">
+            <span class="cvd-ico"><i class="cw-icon" data-lucide="FileText" data-lucide-size="18"></i></span>
+            <h3 class="cw-compare__title">表格形式的数据</h3>
+            <p>仅仅是数据的一种可视化表现形式</p>
+            <p>不一定都是结构化数据</p>
+            <p>可能包含不规则或非标准化的信息</p>
+          </section>
+        </div>
+
+        <div class="cw-callout cw-callout--info">
+          <strong class="cw-callout__title">重要提示：</strong>
+          <p>虽然结构化数据通常以表格形式展示，但并不是所有表格形式的数据都是结构化数据。只有当数据具有明确定义的字段、记录和数据类型时，才能被称为结构化数据。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="03-structured-example" data-title="结构化数据示例" data-desc="一张标准的员工信息表">
+      <span class="cw-chapter__index">第 3 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">结构化数据示例</h2>
+      <p class="cw-chapter__desc">先看一张标准表：每个员工占一行，每一列含义与类型固定。</p>
+
+      <div class="cw-chapter__body">
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">员工信息表（结构化数据）</h3>
+            <span class="cw-badge cw-badge--ok">示例</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table">
+                <thead>
+                  <tr>
+                    <th>员工ID</th>
+                    <th>姓名</th>
+                    <th>部门</th>
+                    <th>入职日期</th>
+                    <th>薪资</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>101</td>
+                    <td>张三</td>
+                    <td>销售部</td>
+                    <td>2020-01-15</td>
+                    <td>8000</td>
+                  </tr>
+                  <tr>
+                    <td>102</td>
+                    <td>李四</td>
+                    <td>技术部</td>
+                    <td>2019-03-22</td>
+                    <td>12000</td>
+                  </tr>
+                  <tr>
+                    <td>103</td>
+                    <td>王五</td>
+                    <td>人事部</td>
+                    <td>2021-07-10</td>
+                    <td>9000</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">概念解析</h3>
+            <span class="cw-badge cw-badge--info">概念解析</span>
+          </div>
+          <div class="cw-card__body">
+            <ul class="cw-list-disc">
+              <li>
+                <strong>字段（列）</strong>：
+                <ul class="cw-list-disc">
+                  <li>"员工ID"、"姓名"、"部门"、"入职日期"、"薪资"都是字段</li>
+                  <li>每个字段都有明确的含义和数据类型</li>
+                </ul>
+              </li>
+              <li>
+                <strong>记录（行）</strong>：
+                <ul class="cw-list-disc">
+                  <li>每一行代表一个员工的完整信息</li>
+                  <li>例如，第一行记录是员工ID为101的张三的信息</li>
+                </ul>
+              </li>
+              <li>
+                <strong>值</strong>：
+                <ul class="cw-list-disc">
+                  <li>每个单元格中的具体内容就是值</li>
+                  <li>如"101"、"张三"、"销售部"等</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="04-unstructured-example" data-title="非结构化数据示例" data-desc="看着像表格，其实不是">
+      <span class="cw-chapter__index">第 4 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">非结构化数据示例</h2>
+      <p class="cw-chapter__desc">下面这张表一眼看去很规整，但它并不是结构化数据。</p>
+
+      <div class="cw-chapter__body">
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">员工信息表（非结构化数据）</h3>
+            <span class="cw-badge cw-badge--warn">易错示例</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table cvd-table--wide">
+                <thead>
+                  <tr>
+                    <th>姓名</th>
+                    <th>部门</th>
+                    <th>入职日期</th>
+                    <th>薪资</th>
+                    <th>姓名</th>
+                    <th>部门</th>
+                    <th>入职日期</th>
+                    <th>薪资</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>张三</td>
+                    <td>销售部</td>
+                    <td>2020-01-15</td>
+                    <td>8000</td>
+                    <td>李四</td>
+                    <td>技术部</td>
+                    <td>2019-03-22</td>
+                    <td>12000</td>
+                  </tr>
+                  <tr>
+                    <td>王五</td>
+                    <td>人事部</td>
+                    <td>2021-07-10</td>
+                    <td>9000</td>
+                    <td>赵六</td>
+                    <td>财务部</td>
+                    <td>2020-11-05</td>
+                    <td>10000</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <div class="cw-callout cw-callout--warn">
+          <strong class="cw-callout__title">分析：</strong>
+          <p>这个表格一眼看去是规整的2行8列，具有明显的表格样式。但仔细观察会发现，它实际上是将两个员工的信息放在同一行中，而不是每个员工占据一行。这样的数据虽然以表格形式呈现，但由于没有按照统一的记录结构组织，不能算是结构化数据。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="05-practice" data-title="结构化数据练习" data-desc="用两张表各做三题">
+      <span class="cw-chapter__index">第 5 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">结构化数据练习</h2>
+      <p class="cw-chapter__desc">读完表再回答，答案都能在表里找到。</p>
+
+      <div class="cw-chapter__body">
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">订单信息表</h3>
+            <span class="cw-badge cw-badge--neutral">练习素材</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table">
+                <thead>
+                  <tr>
+                    <th>订单编号</th>
+                    <th>客户ID</th>
+                    <th>产品名称</th>
+                    <th>数量</th>
+                    <th>订单日期</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>ORD001</td>
+                    <td>CUST101</td>
+                    <td>笔记本电脑</td>
+                    <td>1</td>
+                    <td>2023-01-15</td>
+                  </tr>
+                  <tr>
+                    <td>ORD002</td>
+                    <td>CUST102</td>
+                    <td>无线鼠标</td>
+                    <td>2</td>
+                    <td>2023-01-16</td>
+                  </tr>
+                  <tr>
+                    <td>ORD003</td>
+                    <td>CUST103</td>
+                    <td>机械键盘</td>
+                    <td>1</td>
+                    <td>2023-01-17</td>
+                  </tr>
+                  <tr>
+                    <td>ORD004</td>
+                    <td>CUST101</td>
+                    <td>显示器</td>
+                    <td>1</td>
+                    <td>2023-01-18</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">练习题</h3>
+            <span class="cw-badge cw-badge--accent">第 1 组</span>
+          </div>
+          <div class="cw-card__body">
+            <p>请根据上面的"订单信息表"回答以下问题：</p>
+            <ol class="cw-list-num">
+              <li>这个表格中一共有多少个字段（列）？</li>
+              <li>订单编号为"ORD003"的记录中，客户ID是什么？</li>
+              <li>在"产品名称"字段中，"机械键盘"对应的订单数量是多少？</li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">学生成绩表</h3>
+            <span class="cw-badge cw-badge--neutral">练习素材</span>
+          </div>
+          <div class="cw-card__body">
+            <div class="cw-table-wrap">
+              <table class="cw-table">
+                <thead>
+                  <tr>
+                    <th>学号</th>
+                    <th>姓名</th>
+                    <th>数学成绩</th>
+                    <th>英语成绩</th>
+                    <th>班级</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>STU001</td>
+                    <td>张小明</td>
+                    <td>85</td>
+                    <td>92</td>
+                    <td>高三(1)班</td>
+                  </tr>
+                  <tr>
+                    <td>STU002</td>
+                    <td>李小红</td>
+                    <td>78</td>
+                    <td>88</td>
+                    <td>高三(2)班</td>
+                  </tr>
+                  <tr>
+                    <td>STU003</td>
+                    <td>王小强</td>
+                    <td>92</td>
+                    <td>85</td>
+                    <td>高三(1)班</td>
+                  </tr>
+                  <tr>
+                    <td>STU004</td>
+                    <td>赵小丽</td>
+                    <td>88</td>
+                    <td>90</td>
+                    <td>高三(2)班</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">练习题</h3>
+            <span class="cw-badge cw-badge--accent">第 2 组</span>
+          </div>
+          <div class="cw-card__body">
+            <p>请根据上面的"学生成绩表"回答以下问题：</p>
+            <ol class="cw-list-num">
+              <li>这个表格中一共有多少条记录（行）？</li>
+              <li>学号为"STU002"的学生姓名是什么？</li>
+              <li>在"英语成绩"字段中，赵小丽的成绩是多少？</li>
+            </ol>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="06-why" data-title="为什么需要了解" data-desc="数据分析的四项基础能力">
+      <span class="cw-chapter__index">第 6 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">为什么需要了解结构化数据？</h2>
+      <p class="cw-chapter__desc">后面要学的清洗、建模、查询、关联，全都建立在这个概念上。</p>
+
+      <div class="cw-chapter__body">
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">数据分析的基础</h3>
+            <span class="cw-badge cw-badge--info">为什么重要</span>
+          </div>
+          <div class="cw-card__body">
+            <p>理解结构化数据的概念对于学习数据分析至关重要：</p>
+            <ul class="cw-list-disc">
+              <li><strong>数据清洗</strong>：识别和处理非结构化或不规范的数据</li>
+              <li><strong>数据建模</strong>：设计合理的数据结构以支持分析需求</li>
+              <li><strong>数据查询</strong>：使用SQL等工具高效地检索数据</li>
+              <li><strong>数据关联</strong>：将多个结构化数据表进行连接以获得更全面的信息</li>
+            </ul>
+            <p>掌握这些基本概念将帮助您更好地理解和应用数据分析技术。</p>
+          </div>
+        </section>
+
+        <div class="cw-callout cw-callout--ok">
+          <strong class="cw-callout__title">总结</strong>
+          <p>结构化数据是数据分析的基础，它具有明确定义的字段、记录和数据类型。</p>
+          <p>虽然结构化数据通常以表格形式展示，但并非所有表格都是结构化数据。</p>
+          <p>理解这些基本概念对于后续学习数据关联操作和其他数据分析技术非常重要。</p>
+        </div>
+
+        <div class="cw-row">
+          <a class="cw-btn cw-btn--primary" href="../datajoin/index.html">继续学习为什么需要数据关联操作</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+</body>
+</html>

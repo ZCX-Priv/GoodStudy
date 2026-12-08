@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>关联合并演示</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/datajoinprac.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page cw-page--wide">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">关联合并演示</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">单页工具</li>
+    </ol>
+    <h1 class="cw-title">数据拼接可视化学习工具</h1>
+    <p class="cw-lead">本工具帮助您理解数据分析中的"关联"操作（类似Excel的VLOOKUP功能）。</p>
+    <p class="cw-lead">通过手动拖拽左侧表格的行到右侧表格中匹配的行，您可以直观体验如何根据相同字段值拼接两个表格的数据。</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="01-demo" data-title="拖拽体验数据拼接" data-desc="左表拖到右表对应行，系统按员工ID把两张表拼接起来。">
+      <span class="cw-chapter__index">第 1 章 / 共 1 章</span>
+      <h2 class="cw-chapter__title">拖拽体验数据拼接</h2>
+      <p class="cw-chapter__desc">左表拖到右表对应行，系统按员工ID把两张表拼接起来。</p>
+
+      <div class="cw-chapter__body">
+
+        <div class="djp-tables">
+          <section class="cw-card">
+            <div class="cw-card__head">
+              <h3 class="cw-card__title">左表 (员工信息)</h3>
+              <span class="cw-badge cw-badge--info">拖这里</span>
+            </div>
+            <div class="cw-card__body djp-card-body">
+              <div class="cw-table-wrap">
+                <table id="left-table" class="cw-table">
+                  <thead>
+                    <tr>
+                      <th>员工ID</th>
+                      <th>姓名</th>
+                      <th>部门</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="draggable" data-id="101">
+                      <td>101</td>
+                      <td>张三</td>
+                      <td>销售部</td>
+                    </tr>
+                    <tr class="draggable" data-id="102">
+                      <td>102</td>
+                      <td>李四</td>
+                      <td>技术部</td>
+                    </tr>
+                    <tr class="draggable" data-id="103">
+                      <td>103</td>
+                      <td>王五</td>
+                      <td>人事部</td>
+                    </tr>
+                    <tr class="draggable" data-id="104">
+                      <td>104</td>
+                      <td>赵六</td>
+                      <td>财务部</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="cw-card">
+            <div class="cw-card__head">
+              <h3 class="cw-card__title">右表 (薪资信息)</h3>
+              <span class="cw-badge cw-badge--warn">放到这里</span>
+            </div>
+            <div class="cw-card__body djp-card-body">
+              <div class="cw-table-wrap">
+                <table id="right-table" class="cw-table">
+                  <thead>
+                    <tr>
+                      <th>员工ID</th>
+                      <th>基本工资</th>
+                      <th>奖金</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="droppable" data-id="103">
+                      <td>103</td>
+                      <td>9000</td>
+                      <td>1500</td>
+                    </tr>
+                    <tr class="droppable" data-id="105">
+                      <td>105</td>
+                      <td>10000</td>
+                      <td>2500</td>
+                    </tr>
+                    <tr class="droppable" data-id="101">
+                      <td>101</td>
+                      <td>8000</td>
+                      <td>2000</td>
+                    </tr>
+                    <tr class="droppable" data-id="102">
+                      <td>102</td>
+                      <td>12000</td>
+                      <td>3000</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="cw-callout cw-callout--info djp-instruction">
+          <strong class="cw-callout__title">怎么操作</strong>
+          <p>请将左侧表格中的行拖拽到右侧表格中具有相同员工ID的行上，体验数据拼接过程</p>
+        </div>
+
+        <div class="cw-row">
+          <button type="button" class="cw-btn cw-btn--primary" id="auto-join">
+            <i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i> 自动完成拼接
+          </button>
+          <button type="button" class="cw-btn" id="reset">
+            <i class="cw-icon" data-lucide="RefreshCw" data-lucide-size="14"></i> 重置
+          </button>
+        </div>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">拼接结果</h3>
+            <span class="cw-badge cw-badge--ok">按员工ID关联</span>
+          </div>
+          <div class="cw-card__body djp-card-body">
+            <div class="cw-table-wrap">
+              <table id="result-table" class="cw-table">
+                <thead>
+                  <tr>
+                    <th>员工ID</th>
+                    <th>姓名</th>
+                    <th>部门</th>
+                    <th>基本工资</th>
+                    <th>奖金</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- 结果由 assets/datajoinprac.js 写入 -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">操作说明</h3>
+            <span class="cw-badge cw-badge--neutral">5 条要点</span>
+          </div>
+          <div class="cw-card__body">
+            <p>1. 左表和右表都包含"员工ID"字段，这是两个表的关联键</p>
+            <p>2. 当您将左表的某一行拖拽到右表的对应行时，系统会根据员工ID将两个表的数据拼接在一起</p>
+            <p>3. 只有当两个表的员工ID相同时，才能成功拼接</p>
+            <p>4. 右表中的员工ID为105的记录在左表中没有对应记录，因此不会出现在最终结果中</p>
+            <p>5. 左表中的所有记录都会尝试在右表中寻找匹配项</p>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/datajoinprac.js"></script>
+</body>
+</html>

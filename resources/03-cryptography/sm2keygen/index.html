@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SM2 密钥对生成器 · 密码学基础</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/sm2keygen.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar">
+  <h1 class="cw-app__title"><i class="cw-icon" data-lucide="Key" data-lucide-size="18"></i>SM2 密钥对生成器</h1>
+  <span class="cw-badge cw-badge--neutral">教学工具</span>
+</header>
+
+<div class="cw-app__body cw-app__scroll">
+  <div class="sk-wrap">
+
+    <p class="sk-subtitle">国密椭圆曲线 sm2p256v1（GB/T 32918）· 完全离线运行 · 密钥只保存在本机</p>
+
+    <section class="sk-block">
+      <h2 class="sk-block__title">这是什么</h2>
+      <p>SM2 是我国自主设计的椭圆曲线公钥密码算法。一对 SM2 密钥由三部分组成：
+      私钥 <code>d</code> 是随机整数，公钥是曲线上的点，由两个 64 位十六进制坐标
+      <code>x</code>、<code>y</code> 表示。加密用公钥 (x, y)，解密用私钥 d；
+      两者的数学关系是 <code>(x, y) = d·G</code>（G 为曲线标准基点），由私钥可以算出公钥，反之不能。</p>
+    </section>
+
+    <section class="sk-block">
+      <h2 class="sk-block__title">生成</h2>
+      <div class="sk-actions">
+        <button type="button" id="generate" class="cw-btn cw-btn--primary">生成 SM2 密钥对</button>
+        <span class="sk-status" id="status">尚未生成——点击按钮，密钥只保存在你自己的电脑上</span>
+      </div>
+      <div id="rows">
+        <p class="sk-placeholder">（生成后在这里显示公钥 X / 公钥 Y / 私钥 d）</p>
+      </div>
+    </section>
+
+    <section class="sk-block">
+      <h2 class="sk-block__title">使用提示</h2>
+      <p>· 请把三个值复制或抄写保存。重新生成会使旧密钥作废；若旧公钥加密的密文尚未解密，旧私钥必须保留。</p>
+      <p>· 本页每次打开都会恢复上次生成的密钥对（浏览器本机存储），换浏览器或换电脑不会同步。</p>
+      <p>· 校验方法：把生成的公钥 X/Y 填入 CyberChef 的 SM2 Encrypt、私钥 d 填入 SM2 Decrypt，加解密可互相还原即为有效密钥对。</p>
+
+      <p class="sk-warn">自检说明：每次生成都会验证公钥点满足曲线方程 y² ≡ x³ + ax + b (mod p)，不满足自动重抽（数学上不会发生）。</p>
+    </section>
+
+  </div>
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/sm2keygen.js"></script>
+</body>
+</html>

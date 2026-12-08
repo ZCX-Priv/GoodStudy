@@ -1,0 +1,55 @@
+/* ==========================================================================
+   datajoin.css —— 关联合并介绍（数据分析分类）专属样式
+   通用样式全部来自 ../../_shared/courseware-kit.css；本文件只补：
+   1. 章节正文与卡片正文的垂直节奏（kit 只管章节之间）
+   2. 对比列顶部图标位 + 标题内徽标（原页用 📋➡️📄 / 🔗 两个 emoji）
+   3. 「错误结果 / 正确结果」两张表的语义描边
+   硬约束：Chrome 80 可运行，不写死色值，不用 flex 的 gap。
+   ========================================================================== */
+
+/* ---------- 垂直节奏 ---------- */
+.cw-chapter__body > * + * {
+  margin-top: var(--sp-5);
+}
+
+.cw-card__body > * + * {
+  margin-top: var(--sp-3);
+}
+
+/* ---------- 对比列 ---------- */
+.djp-ico {
+  display: block;
+  color: var(--accent);
+  margin-bottom: var(--sp-2);
+}
+
+/* 徽标跟在对比列标题后面（kit 只处理了 .cw-card__head 里的徽标） */
+.cw-compare__title .cw-badge {
+  margin-left: var(--sp-2);
+  font-weight: 400;
+  vertical-align: 1px;
+}
+
+.cw-compare__col ul {
+  padding-left: var(--sp-5);
+}
+
+.cw-compare__col p + ul {
+  margin-top: var(--sp-1);
+}
+
+/* ---------- 结果表的语义描边 ---------- */
+.cw-card--bad {
+  border-left: 3px solid var(--danger);
+}
+
+.cw-card--ok {
+  border-left: 3px solid var(--ok);
+}
+
+/* ---------- 方法对比的小节标题 ---------- */
+.djp-sub {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text);
+}

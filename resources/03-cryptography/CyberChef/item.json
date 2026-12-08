@@ -1,0 +1,7 @@
+{
+  "name": "CyberChef",
+  "description": "离线加解密与编码工具箱",
+  "icon": "FlaskConical",
+  "order": 4,
+  "main": "index.html"
+}

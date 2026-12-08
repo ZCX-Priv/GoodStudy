@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网络安全策略靶场</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/cyberresponse.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar">
+  <span class="cw-app__title"><i class="cw-icon" data-lucide="Swords"></i>网络安全策略靶场</span>
+  <span class="target-meta">高层面、抽象层面的网络安全流程训练平台</span>
+</header>
+
+<div class="cw-app__body">
+  <div class="cw-app__col cw-app__scroll target-shell">
+
+    <nav class="navigation">
+      <button type="button" class="cw-btn nav-btn active" id="home-btn">首页</button>
+      <button type="button" class="cw-btn nav-btn" id="attack-btn">攻击案例</button>
+      <button type="button" class="cw-btn nav-btn" id="response-btn">应急案例</button>
+      <button type="button" class="cw-btn nav-btn" id="progress-btn">学习进度</button>
+    </nav>
+
+    <!-- 首页内容 -->
+    <div class="page" id="home-page">
+      <div class="welcome-section">
+        <h2>欢迎来到网络安全策略靶场</h2>
+        <p>本平台专门为网络安全初学者和管理者设计，帮助您从战略和流程角度理解网络攻击与防御。</p>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <h3>攻击案例</h3>
+            <p>通过攻击链条的逐步选择，学习攻击者的思维模式和攻击流程</p>
+            <button type="button" class="cw-btn cw-btn--primary" onclick="switchPage('attack')">开始学习</button>
+          </div>
+          <div class="feature-card">
+            <h3>应急案例</h3>
+            <p>模拟真实的安全事件，练习应急响应决策和防御策略</p>
+            <button type="button" class="cw-btn cw-btn--primary" onclick="switchPage('response')">开始训练</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 攻击案例页面 -->
+    <div class="page hidden" id="attack-page">
+      <div class="page-header">
+        <h2>攻击案例</h2>
+        <p>选择一个攻击场景，体验完整的攻击链条</p>
+      </div>
+
+      <div class="cases-grid" id="attack-cases">
+        <!-- 攻击案例将通过JavaScript动态加载 -->
+      </div>
+    </div>
+
+    <!-- 应急案例页面 -->
+    <div class="page hidden" id="response-page">
+      <div class="page-header">
+        <h2>应急响应案例</h2>
+        <p>面对安全事件，做出正确的应急响应决策</p>
+      </div>
+
+      <div class="cases-grid" id="response-cases">
+        <!-- 应急案例将通过JavaScript动态加载 -->
+      </div>
+    </div>
+
+    <!-- 学习进度页面 -->
+    <div class="page hidden" id="progress-page">
+      <div class="page-header">
+        <h2>学习进度</h2>
+        <p>查看您的学习成果和完成情况</p>
+      </div>
+
+      <div class="progress-content">
+        <div class="progress-stats">
+          <div class="stat-card">
+            <h3 id="completed-attacks">0</h3>
+            <p>已完成攻击案例</p>
+          </div>
+          <div class="stat-card">
+            <h3 id="completed-responses">0</h3>
+            <p>已完成应急案例</p>
+          </div>
+          <div class="stat-card">
+            <h3 id="total-score">0</h3>
+            <p>总分</p>
+          </div>
+        </div>
+
+        <div class="progress-list" id="progress-list">
+          <!-- 进度详情将通过JavaScript动态加载 -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 案例执行模态框 -->
+<div class="modal hidden" id="case-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modal-title"></h3>
+      <button type="button" class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="case-content">
+        <div class="scenario-section">
+          <h4>场景描述</h4>
+          <p id="scenario-description"></p>
+        </div>
+
+        <div class="step-section">
+          <h4 id="step-title">选择您的行动</h4>
+          <div class="step-content" id="step-content">
+            <!-- 步骤内容将动态加载 -->
+          </div>
+        </div>
+
+        <div class="progress-bar">
+          <div class="cw-meter__track">
+            <div class="progress-fill cw-meter__bar" id="progress-fill"></div>
+          </div>
+          <span class="progress-text" id="progress-text">步骤 1 / 5</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="cw-btn" onclick="resetCase()">重新开始</button>
+      <button type="button" class="cw-btn cw-btn--primary hidden" id="next-btn" onclick="nextStep()">下一步</button>
+    </div>
+  </div>
+</div>
+
+<!-- 结果模态框 -->
+<div class="modal hidden" id="result-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>案例完成</h3>
+      <button type="button" class="close-btn" onclick="closeResultModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="result-content">
+        <div class="result-icon" id="result-icon">
+          <i class="cw-icon ico-ok" data-lucide="CircleCheck"></i>
+          <i class="cw-icon ico-bad" data-lucide="Lightbulb"></i>
+        </div>
+        <h4 id="result-title"></h4>
+        <p id="result-description"></p>
+        <div class="score-section">
+          <span class="score-label">得分：</span>
+          <span class="score-value" id="final-score">0</span>
+        </div>
+        <div class="lessons-section">
+          <h5>关键要点</h5>
+          <ul id="lessons-list"></ul>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="cw-btn" onclick="closeResultModal()">关闭</button>
+      <button type="button" class="cw-btn cw-btn--primary" onclick="restartCase()">再试一次</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/cyberresponse.data.js"></script>
+<script src="assets/cyberresponse.js"></script>
+</body>
+</html>

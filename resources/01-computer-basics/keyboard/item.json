@@ -1,0 +1,7 @@
+{
+  "name": "打字小达人",
+  "description": "键盘闯关，从字母到汉字",
+  "icon": "Keyboard",
+  "order": 5,
+  "main": "index.html"
+}

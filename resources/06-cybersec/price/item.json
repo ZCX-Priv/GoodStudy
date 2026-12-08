@@ -1,0 +1,7 @@
+{
+  "name": "业务逻辑篡改",
+  "description": "价格参数篡改与防护",
+  "icon": "Activity",
+  "order": 3,
+  "main": "index.html"
+}

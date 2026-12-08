@@ -1,0 +1,22 @@
+/* GoodStudy · CyberChef 语言切换按钮：跟随顶栏文字风格，颜色走 currentColor，不写死色值 */
+.gs-lang-toggle {
+  margin-right: 12px;
+  padding: 0 2px;
+  font-size: 13px;
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  opacity: 0.85;
+  vertical-align: middle;
+}
+.gs-lang-toggle:hover { opacity: 1; text-decoration: underline; }
+.gs-lang-toggle:focus { outline: 1px solid currentColor; outline-offset: 2px; }
+
+/* 操作名译文：只改显示，textContent 保持英文，CyberChef 的双击/拖拽照常工作 */
+li.operation.gs-op-zh { font-size: 0; }
+li.operation.gs-op-zh::before { content: attr(data-gs-zh); font-size: var(--gs-op-size, 14px); }
+
+/* 顶栏：去掉绿色底与底部行分割线；高度必须保留（#workspace-wrapper 依赖 top:30px） */
+#banner { background-color: transparent; border-bottom: 0; }

@@ -1,0 +1,299 @@
+/* Evil Twin 仿真：左侧手机是浅色卡片，右侧攻击者终端用 --sim-*。
+   原外站占位图已删除，改为纯 CSS 的 portal-logo 文字块（无任何外部请求）。
+   显示切换统一走 .sim-hidden，JS 不再写 style.display。 */
+
+/* ---------- 手机壳 ---------- */
+.phone-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.sim-phone {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.sim-phone__bar {
+  padding: var(--sp-2) var(--sp-3);
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  background-color: var(--bg-cat);
+  border-bottom: 1px solid var(--border);
+}
+
+.sim-phone__bar .cw-icon {
+  margin-right: var(--sp-1);
+  color: var(--text-dim);
+}
+
+.sim-phone__screen {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-3);
+}
+
+.phone-status-bar {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: var(--sp-2);
+  margin-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+
+.phone-h3 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--sp-2);
+}
+
+/* ---------- WLAN 列表 ---------- */
+.wifi-list {
+  border-top: 1px solid var(--border);
+}
+
+.wifi-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-1);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease);
+}
+
+.wifi-item:hover {
+  background-color: var(--hover);
+}
+
+.wifi-name {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.wifi-name .cw-icon {
+  margin-right: var(--sp-1);
+  color: var(--text-dim);
+}
+
+.wifi-signal {
+  color: var(--accent);
+}
+
+.rogue-wifi .wifi-name,
+.rogue-wifi .wifi-name .cw-icon {
+  color: var(--danger);
+}
+
+/* 新 AP 出现时短暂点亮 */
+.wifi-item--new {
+  background-color: var(--warn-soft);
+}
+
+.phone-note {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-faint);
+}
+
+/* ---------- 钓鱼认证页 ---------- */
+.portal-page {
+  text-align: center;
+}
+
+/* 原外站占位图的纯 CSS 替代（不抓图、不留外链） */
+.portal-logo {
+  width: 64px;
+  height: 64px;
+  line-height: 62px;
+  margin: 0 auto var(--sp-2);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+}
+
+.portal-title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.portal-text {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-dim);
+}
+
+.portal-input {
+  margin-top: var(--sp-2);
+}
+
+.portal-submit {
+  display: block;
+  width: 100%;
+  margin-top: var(--sp-3);
+}
+
+.portal-terms {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+
+.portal-wait {
+  margin-top: var(--sp-6);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.connected-page {
+  margin-top: var(--sp-6);
+}
+
+.connected-page__ico {
+  color: var(--ok);
+}
+
+.connected-page__ico svg {
+  width: 40px;
+  height: 40px;
+}
+
+/* ---------- 攻击者终端 ---------- */
+.atk-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.atk-term {
+  flex: 1 1 auto;
+  height: 280px;
+  max-height: none;
+}
+
+.atk-term .cw-term__title .cw-icon {
+  margin-right: var(--sp-1);
+}
+
+.atk-controls {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--sp-3);
+}
+
+.atk-btn {
+  display: block;
+  width: 100%;
+  margin-bottom: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.atk-btn:disabled {
+  cursor: default;
+}
+
+.atk-btn--ready {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.atk-btn--ready:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+/* 日志里的特殊行 */
+.term-line--gap {
+  margin-top: var(--sp-3);
+}
+
+.cw-term__line--cred {
+  padding: 1px var(--sp-1);
+  color: var(--sim-bg);
+  background-color: var(--sim-danger);
+}
+
+/* ---------- 利用结果面板 ---------- */
+.exploit-panel {
+  margin-top: var(--sp-2);
+  padding: var(--sp-3);
+  background-color: var(--warn-soft);
+  border: 1px dashed var(--danger);
+  border-radius: var(--radius-sm);
+}
+
+.exploit-panel__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.exploit-panel__title .cw-icon {
+  margin-right: var(--sp-1);
+}
+
+.exploit-panel__note {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.exploit-table {
+  width: 100%;
+  margin-top: var(--sp-2);
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
+}
+
+.exploit-table td {
+  padding: var(--sp-1) 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-align: left;
+}
+
+.exploit-table__k {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.exploit-table tr:last-child td {
+  border-bottom: none;
+}
+
+.highlight-danger {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* ---------- 显示切换：放在最后，压过各块的 display ---------- */
+.sim-hidden {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .atk-term {
+    height: 220px;
+  }
+}

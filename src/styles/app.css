@@ -1,0 +1,964 @@
+/* ============ 骨架：左侧栏 + 右侧主区 ============ */
+.layout {
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+.sidebar {
+  width: 320px;
+  flex-shrink: 0;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-side);
+  border-right: 1px solid var(--border);
+  transition: width 0.25s ease, border-color 0.25s ease;
+}
+
+.sidebar--collapsed {
+  width: 0;
+  border-right-color: transparent;
+}
+
+.sidebar__scroll {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 18px 16px 24px;
+}
+
+/* ============ 品牌图标 ============ */
+/* 宽高只在具体使用处给（.sidebar__brand-icon / .welcome__logo），
+   这里只负责「等比缩放、不溢出」：换任何比例/格式的图片都不会变形或撑破布局。 */
+.brand-icon {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+  object-position: center;
+  max-width: 100%;
+}
+
+/* ============ 侧栏顶部 ============ */
+.sidebar__head {
+  margin-bottom: 16px;
+}
+
+.head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 品牌块：图标 + 标题/副标题两行，占满左侧剩余宽度 */
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.sidebar__brand-icon {
+  /* 44 = 标题行高 24 + 间距 2 + 副标题行高 18：与右侧文字块精确等高 */
+  width: 44px;
+  height: 44px;
+  margin-right: 9px;
+}
+
+.sidebar__titles {
+  min-width: 0;
+}
+
+.sidebar__title {
+  font-size: 17px;
+  /* 行高显式给出：上下两条行高 + 2px 间距 = 图标边长 44px，改字时三个数一起改 */
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.tool-btn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--bg-btn);
+  color: var(--text-dim);
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.tool-btn + .tool-btn {
+  margin-left: 6px;
+}
+
+/* 主题按钮：Sun / Moon 叠放，切换时一枚旋出、一枚旋入。
+   换图标（重建 DOM）会闪一下，叠放 + transform 才是连续的。 */
+.tool-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.tool-btn__icons {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.tool-btn__icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+  transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease-out);
+}
+
+.tool-btn__icon--on {
+  opacity: 1;
+  transform: none;
+}
+
+.tool-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.sidebar__subtitle {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-dim);
+}
+
+.sidebar__stat {
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* ============ 搜索 ============ */
+.search {
+  margin-top: 11px;
+}
+
+.search__input {
+  width: 100%;
+  padding: 8px 11px;
+  font-size: 13px;
+  color: var(--text);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.search__input::-webkit-input-placeholder {
+  color: var(--text-dim);
+  opacity: 0.75;
+}
+
+.search__input:focus {
+  border-color: var(--accent);
+}
+
+/* ============ 分类卡片 ============ */
+.category {
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.category:last-child {
+  margin-bottom: 0;
+}
+
+.category__head {
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.category__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+}
+
+.category__icon {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 7px;
+  color: var(--accent);
+}
+
+.category__desc {
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+.category__empty {
+  font-size: 12px;
+  color: var(--text-dim);
+  padding: 6px 2px;
+}
+
+/* ============ 资源卡片 ============ */
+.card-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px 6px 10px;
+  margin-bottom: 4px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  transition: background-color 0.12s, border-color 0.12s;
+}
+
+.card:last-child {
+  margin-bottom: 0;
+}
+
+.card__stripe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background-color: transparent;
+  transition: background-color 0.12s;
+}
+
+.card:hover {
+  background-color: var(--hover);
+  border-color: var(--border-strong);
+}
+
+.card:hover .card__stripe {
+  background-color: var(--accent);
+}
+
+.card--open .card__stripe {
+  background-color: var(--accent);
+}
+
+.card__icon {
+  flex-shrink: 0;
+  margin-right: 9px;
+  margin-top: 1px;
+  color: var(--text-dim);
+}
+
+.card:hover .card__icon,
+.card--open .card__icon {
+  color: var(--accent);
+}
+
+.card__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.card__name {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card__desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card--open .card__name {
+  color: var(--accent);
+}
+
+/* ============ 主区 ============ */
+.main {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-main);
+}
+
+/* ============ 标签栏 ============ */
+.tabbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  background-color: var(--bg-tabbar);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.tabbar::-webkit-scrollbar {
+  height: 6px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  max-width: 220px;
+  margin-right: 6px;
+  padding: 6px 9px 6px 12px;
+  font-size: 13px;
+  color: var(--text-dim);
+  background-color: var(--bg-tab);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+}
+
+.tab:last-child {
+  margin-right: 0;
+}
+
+.tab:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.tab--active {
+  background-color: var(--tab-active);
+  border-color: var(--tab-active);
+  color: var(--tab-active-fg);
+  font-weight: 600;
+}
+
+/* hover 的特异性（类 + 伪类）高于 .tab--active（单类），不显式接住就会把白字刷成 --text。 */
+.tab--active:hover {
+  background-color: var(--tab-active);
+  border-color: var(--tab-active);
+  color: var(--tab-active-fg);
+}
+
+.tab__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab__close {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-left: 7px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background-color: transparent;
+  color: inherit;
+  opacity: 0.7;
+  transition: opacity 0.12s, background-color 0.12s;
+}
+
+.tab__close:hover {
+  opacity: 1;
+}
+
+.tab--active .tab__close {
+  opacity: 0.85;
+}
+
+/* 激活标签是蓝底白字：悬停关闭按钮只提亮，不叠色块（任何令牌底色都会与 --tab-active 打架）。 */
+.tab--active .tab__close:hover {
+  opacity: 1;
+}
+
+/* 收起态下出现在标签栏最左的方形展开按钮 */
+.expand-btn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  margin-right: 6px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-tab);
+  color: var(--text-dim);
+  transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+}
+
+.expand-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background-color: var(--hover);
+}
+
+/* ============ iframe 舞台 ============ */
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background-color: var(--bg-main);
+}
+
+.stage__frame {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background-color: var(--bg-main);
+  /* 用 visibility 而不是 display:none：
+     display:none 会把 iframe 的内部滚动位置重置为 0，切回标签就回到页首。
+     单文件课件是长页面，这一点直接决定"切走再切回还能不能待在原来那一章"。 */
+  visibility: hidden;
+  /* 就绪前不绘制：课件自己的 loading 动画（如 CyberChef 的彩色弧）
+     不会在宿主遮罩之前先露脸。 */
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease);
+}
+
+.stage__frame--active {
+  visibility: visible;
+}
+
+.stage__frame--ready {
+  opacity: 1;
+}
+
+/* 首页欢迎页 */
+.welcome {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+  background-color: var(--bg-main);
+}
+
+.welcome--active {
+  display: flex;
+}
+
+/* 首页品牌图标：固定方形 + contain；矮屏降一档，换任何图片都不会变形或撑破布局 */
+.welcome__logo {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 18px;
+}
+
+@media (max-height: 620px) {
+  .welcome__logo {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 14px;
+  }
+}
+
+.welcome__title {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.welcome__hint {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--text-dim);
+}
+
+/* ============ 空状态 ============ */
+.empty-result {
+  padding: 30px 4px;
+  font-size: 13px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+/* ============ 资源文件树 ============ */
+
+/* 当前滚动到的章节：浅底 + 加粗 + 左侧竖条加宽，与 card--open（整个课件打开）区分 */
+.card--current {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.card--current .card__stripe {
+  width: 4px;
+  background-color: var(--accent);
+}
+
+.card--current .card__name {
+  color: var(--accent);
+  font-weight: 600;
+}
+.tree-item,
+.tree-node {
+  display: block;
+}
+
+/* 子级缩进：14px 导轨，层级再多也不会被挤没 */
+.tree-children {
+  margin-left: 11px;
+  padding-left: 9px;
+  border-left: 1px solid var(--border);
+  /* 高度由 JS 写成 inline style，原因见 src/hooks/useUnfold.ts：
+     Chrome 80 没有 grid-template-rows 的插值，height: auto 又不可过渡。 */
+  overflow: hidden;
+  transition: height var(--dur-3) var(--ease-out);
+}
+
+/* 新展开的一组子项逐个淡入上浮；第 9 项起不再起动画（长列表批量动画会卡） */
+.tree-children > * {
+  animation: unfold-in var(--dur-3) var(--ease-out) both;
+}
+
+.tree-children > *:nth-child(n + 9) {
+  animation: none;
+}
+
+@keyframes unfold-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tree-children .card {
+  margin-bottom: 3px;
+}
+
+/* 箭头：只展开，不打开 */
+.card__arrow {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  transition: color 0.12s, background-color 0.12s;
+}
+
+.card__arrow:hover {
+  color: var(--accent);
+  background-color: var(--hover);
+}
+
+/* 没有子节点时保留占位，让同一层级的名称对齐 */
+.card__arrow--empty {
+  visibility: hidden;
+}
+
+/* 卡片本体：真正的打开目标 */
+.card__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  text-align: left;
+  padding: 0;
+  color: inherit;
+}
+
+/* 教学场景以鼠标操作为主：点击条目不再留焦点框。
+   Chrome 80 没有 :focus-visible，无法只对键盘显示焦点环，键盘提示一并取消（见 docs/02-layout.md §1.2）。 */
+.card__main:focus,
+.card__arrow:focus,
+.tool-btn:focus,
+.expand-btn:focus,
+.tab__close:focus {
+  outline: none;
+}
+
+/* 页面数角标 */
+.card__count {
+  flex-shrink: 0;
+  align-self: center;
+  margin-left: 6px;
+  padding: 0 5px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-dim);
+  background-color: var(--hover);
+  border-radius: 8px;
+}
+
+.card--node {
+  padding: 5px 8px 5px 6px;
+}
+
+.card--node .card__name {
+  font-size: 12.5px;
+}
+
+.card--node .card__desc {
+  font-size: 11px;
+}
+
+.card--disabled {
+  opacity: 0.62;
+}
+
+.card--disabled:hover {
+  border-color: var(--border);
+  background-color: var(--bg-card);
+}
+
+.card--match .card__name {
+  color: var(--accent);
+}
+
+/* 箭头图标固定是 ChevronRight，靠 90° 旋转表示展开：
+   换图标会让 DOM 重建、看起来「闪一下」，旋转是连续过渡。 */
+.card__arrow-icon {
+  display: block;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.card__arrow-icon--on {
+  transform: rotate(90deg);
+}
+
+/* 舞台自成一块：布局与绘制不外泄，减少主题切换与 iframe 加载时的重排传播 */
+.stage {
+  contain: layout paint;
+}
+
+/* ============ 课件加载页（四层：icon.svg + 标题 + 真实进度条 + 字幕） ============ */
+/* 三层的动画全部是 @keyframes，不依赖 rAF 推进，也不持有 JS 定时器：
+   上一版靠 transition + 双 requestAnimationFrame 置可见性，在 rAF 被冻结的环境
+   （CDP / 后台标签页 / 部分低端机）里会永远停在 transparent，等于加载中白屏。 */
+.veil {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* 视觉重心略高于正中，避免整块看起来往下坠 */
+  padding-bottom: 6vh;
+  /* 与页面 --bg-main 拉开一档：纯白遮罩与页面同色，看不出「正在加载」 */
+  background-color: var(--bg-cat);
+  /* 切主题时整块硬跳 = 用户说的「由白突然变黑」。这里让底色自己过渡。
+     揭示期（html.is-theme-snap .layout *）会用 !important 掐掉过渡 —— 那是期望行为，
+     圆内外必须保持终态色、过渡交给 clip-path。本条的收益在揭示之外的路径：
+     prefers-reduced-motion 直接 apply，以及淡出时把底色交给课件真实底色的缓变。 */
+  transition: background-color var(--dur-2) var(--ease);
+  pointer-events: none;
+  /* 默认就是可见的：入场动画只做位移，不碰透明度。
+     这样即使动画帧被节流（后台标签、低端机），遮罩也不会停在透明状态而变成白屏。 */
+  opacity: 1;
+}
+
+.veil--on {
+  animation: veil-in var(--dur-2) var(--ease-out);
+}
+
+.veil--off {
+  /* 基态就写成 0：快照层会把动画掐掉（冻结一帧），没有基态值就会退成 opacity:1，
+     让本该淡出的遮罩在快照里实出一下 */
+  opacity: 0;
+  animation: veil-out var(--dur-2) var(--ease) both;
+}
+
+@keyframes veil-in {
+  from {
+    opacity: 0.35;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes veil-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* 层 1：品牌图标，呼吸。不旋转 —— 方形 logo 转起来图形朝向会乱跳。
+   88px 的依据：标题行「交互式课件」= 5 字 × 16px ≈ 80px，图标必须比它宽才立得住。 */
+.veil__mark {
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 14px;
+  transform-origin: center;
+  /* 提升到合成层：加载最吃力的那几百毫秒里主线程被 iframe 解析占满，
+     不提升的话呼吸会跟着卡住 —— 而那时正是用户盯着遮罩看的时候。 */
+  will-change: transform;
+  animation: veil-breathe 2.4s var(--ease) infinite alternate;
+}
+
+.veil__logo {
+  display: block;
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+}
+
+@keyframes veil-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.045);
+  }
+}
+
+/* 层 2：标题行 —— 让这一层有主语（品牌图标 → 名称 → 进度 → 状态），
+   不再是一个任何加载器都能套用的通用形状。
+   16px 的依据：与 --fs-lg 同级，比 13px 字幕高一级；5 个字 ≈ 80px，仍窄于 88px 图标。 */
+.veil__label {
+  display: block;
+  margin-bottom: 18px;
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  white-space: nowrap;
+  transition: color var(--dur-2) var(--ease);
+}
+
+/* 层 3：真实进度条。280×4 与上一版一致 —— 用户只要求「微调」，加高属于未要求的设计变更。
+   填充长度 = 真实信号算出的百分比，但**不用 width 表达**：
+   width 过渡靠主线程 tick 推进，而加载最吃力的那几百毫秒里主线程正被 iframe 解析占满，
+   实测过渡会停在起点（数字已 100%、条还是空的），这正是「进度卡死」的观感来源。
+   改用 transform: scaleX()：合成层动画，不依赖主线程、不触发重排。 */
+.veil__track {
+  position: relative;
+  display: block;
+  width: 280px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: var(--hover);
+  overflow: hidden;
+  transition: background-color var(--dur-2) var(--ease);
+}
+
+.veil__fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background-color: var(--accent);
+  /* 左端为缩放原点：scaleX(0.47) 就是 47% */
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  /* overflow 必须留：高光只能在「已完成」那一段里跑，跑到空白区就等于假装进度 */
+  overflow: hidden;
+  /* 与 .veil__mark 同理：进度数字长时间不动时，这层高光是唯一的「还活着」证据，
+     必须走合成层，不能跟着主线程一起卡住。 */
+  will-change: transform;
+  /* 不给 transform 加过渡：过渡要靠帧推进，而加载最吃力的那几百毫秒里主线程被
+     iframe 解析占满，实测过渡停在起点（数字已 100%、条还是空的）。
+     直接跳到真实值的代价只是「步进」，但每一步都等于真实进度，永远不会和数字不同步。 */
+  transition: background-color var(--dur-2) var(--ease);
+}
+
+/* 活着的高光：数字长时间不动时（例如一张大图还在慢慢下载）也能看出「还在跑」。
+   这是唯一不违反「不编造进度」的 liveness 手段：高光只移动，不推进条的宽度。
+   transform 驱动走合成层，4px 高的元素动起来不会重绘整页。 */
+.veil__fill::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 34px;
+  background-color: var(--accent-fg);
+  opacity: 0.32;
+  transform: translateX(-34px);
+  animation: veil-sheen 1.8s linear infinite;
+}
+
+@keyframes veil-sheen {
+  from {
+    transform: translateX(-34px);
+  }
+  to {
+    transform: translateX(280px);
+  }
+}
+
+/* 层 4：字幕行「加载中 · 47%」。
+   百分比用等宽字体 + 定宽盒子：9% → 10% → 100% 时这一行的总宽度不变，文字不会左右跳。 */
+.veil__words {
+  display: block;
+  width: 280px;
+  height: 20px;
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: color var(--dur-2) var(--ease);
+}
+
+.veil__pct {
+  display: inline-block;
+  width: 44px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  text-align: left;
+}
+
+/* ============ 降低动效偏好 ============ */
+/* docs/01-tokens.md §9 要求：系统开了「减少动态效果」就全部关掉。
+   用 0.01ms 而不是 none —— useUnfold 靠 transitionend 把高度归位 auto，
+   写 none 的话事件不触发，收起来的子树会卡在固定像素高度。 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  /* 动画被压到一帧后，高光会停在起点常亮着，直接关掉。
+     进度条本身靠 width 表达，不受影响：width 的过渡同样被压到 0.01ms，
+     即「系统要求少动效」时，进度直接跳到真实值。 */
+  .veil__fill::after {
+    display: none;
+  }
+}
+
+/* ============ 昼夜切换的圆形揭示 ============ */
+/* 与 src/lib/themeSweep.ts 配套，读代码前先看那边的长注释。两条分支：
+   - VT（Chrome 111+）：浏览器自己拍快照，这里只负责关掉默认交叉淡化
+   - Legacy（Chrome 80）：克隆旧画面成 .theme-snap 层，对 .layout 做 clip-path
+   Chrome 80 不认识 ::view-transition-*，整条规则被丢弃，无副作用。 */
+
+/* 揭示期间：掐掉全站逐元素颜色过渡，保证圆内外都是「终态色」。
+   否则卡片/标签各自 120~260ms 的颜色渐变会在圆内露出半途色（撕裂）。
+   选择器只覆盖 .layout 的**后代**：.layout 自己身上挂着圆形揭示的 inline
+   transition，作者样式的 !important 会盖掉 inline 声明，把揭示也一起掐掉。
+   不用 animation: none —— 入场动画带 both，掐掉会停在首帧。 */
+html.is-theme-snap .layout *,
+html.is-theme-snap .layout *::before,
+html.is-theme-snap .layout *::after {
+  transition: none !important;
+}
+
+/* 旧画面快照层：fixed 铺满视口、不吃鼠标、栅格不出界。
+   背景色取 --bg-main，而快照根上已内联了旧主题的令牌值，所以这里是旧底色。 */
+.theme-snap {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9998;
+  overflow: hidden;
+  contain: paint;
+  pointer-events: none;
+  background-color: var(--bg-main);
+}
+
+/* 快照是「冻结的一帧」：克隆体会把 CSS 动画从头重播，必须掐掉 */
+.theme-snap,
+.theme-snap *,
+.theme-snap *::before,
+.theme-snap *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* VT 分支：默认交叉淡化会让旧快照同时淡出、透出底色，必须关掉。
+   扩散动画全由 JS 对 ::view-transition-new(root) 的 clip-path 驱动；
+   mix-blend-mode 复位为 normal —— 默认值 plus-lighter 只适配双层淡化，
+   单向揭示下会产生错误提亮。 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}

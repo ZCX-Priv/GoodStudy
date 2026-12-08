@@ -1,0 +1,8 @@
+{
+  "name": "关联合并演示",
+  "description": "逐步演示关联过程",
+  "icon": "Play",
+  "order": 3,
+  "main": "index.html",
+  "chapters": "auto"
+}

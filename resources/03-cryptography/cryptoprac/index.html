@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>加解密实训指导 · 密码学基础</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/cryptoprac.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw">
+
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">密码学基础</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">实训指导</li>
+    </ol>
+    <h1 class="cw-title">加解密实训指导</h1>
+    <p class="cw-lead">从认识 CyberChef 界面开始，按 7 组实训步骤走完 SM4、RSA 与 SM2 的加密和解密流程。</p>
+    <p><button type="button" class="cw-btn cw-btn--primary" data-kit-open="03-cryptography/CyberChef" data-kit-open-href="../CyberChef/index.html">打开 CyberChef 实训工具</button></p>
+  </header>
+
+  <main class="cw-body">
+
+    <div class="cp-shell">
+
+      <nav class="cp-index" id="step-nav" aria-label="实训步骤"></nav>
+
+      <section class="cp-guide" aria-label="当前步骤指导">
+        <p class="cp-guide__chapter" id="step-chapter"></p>
+        <h2 class="cp-guide__title" id="step-title">实训指导</h2>
+        <p class="cp-note" id="progress-note" role="status" hidden></p>
+        <div class="cp-guide__body" id="guide-body"></div>
+        <div class="cp-guide__foot">
+          <p class="cp-status" id="check-status" role="status">正在准备…</p>
+          <label class="cp-manual" id="manual-row" for="manual-confirm">
+            <input id="manual-confirm" type="checkbox">
+            <span>我已完成</span>
+          </label>
+          <button id="next-step" type="button" class="cw-btn cw-btn--primary">下一步</button>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="cw-fold" data-kit-fold>
+      <button type="button" class="cw-fold__trigger" aria-expanded="false">关于本实训指导页</button>
+      <div class="cw-fold__panel" hidden>
+        <p>本页面是加解密实训课程的教学指导页，基于 CyberChef v11.5.0 修改构建。</p>
+        <p class="cp-about__strong">基于 CyberChef（Crown Copyright, Apache-2.0）修改构建。</p>
+        <p>CyberChef 原项目由 Crown Copyright 拥有，采用 Apache License 2.0 许可。本页在官方发布版页面上追加了引导脚本（<code>assets-guide/chef-bridge.js</code>），用于提供亮洞高亮、步骤提示与完成检测；官方功能本身未作修改。</p>
+        <p>全部步骤说明、检测规则与学习进度均在本机离线运行，不上传任何数据。请通过目录中的 <code>启动实训.bat</code> 启动本页（双击 HTML 文件时浏览器的 file:// 限制会导致加密模块无法运行）。</p>
+      </div>
+    </div>
+
+    <p class="cp-attrib">基于 CyberChef（Crown Copyright, Apache-2.0）修改构建</p>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/steps.js"></script>
+<script src="assets/sm2-keygen.js"></script>
+<script src="assets/cryptoprac.js"></script>
+</body>
+</html>

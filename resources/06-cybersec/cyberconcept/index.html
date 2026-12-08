@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网络安全概念详解 - 初学者指南</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/cyberconcept.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">网络攻防概念详解</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 3 个部分</li>
+    </ol>
+    <h1 class="cw-title"><i class="cw-icon" data-lucide="Shield"></i>网络安全概念详解</h1>
+    <p class="cw-lead">初学者必备 - 深入理解网络攻击的每个环节</p>
+  </header>
+
+  <main class="cw-body">
+    <div class="cw-tabs" data-kit-tabs>
+      <div class="cw-tabs__bar" role="tablist">
+        <button type="button" class="cw-tabs__tab cw-tabs__tab--on" role="tab" aria-selected="true" data-tab="devices"><i class="cw-icon" data-lucide="Building"></i>网络设备</button>
+        <button type="button" class="cw-tabs__tab" role="tab" aria-selected="false" data-tab="phases"><i class="cw-icon" data-lucide="Swords"></i>攻击阶段</button>
+        <button type="button" class="cw-tabs__tab" role="tab" aria-selected="false" data-tab="weapons"><i class="cw-icon" data-lucide="Wrench"></i>攻击武器</button>
+      </div>
+
+      <div class="cw-tabs__panel" data-tabs-panel="devices">
+        <h2><i class="cw-icon" data-lucide="Building"></i>网络设备详解</h2>
+
+        <div class="cw-grid cw-grid--2">
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Globe"></i>互联网 (Internet)</h3></div>
+            <div class="cw-card__body">
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>设备功能</h4>
+              <ul class="cw-list-disc">
+                <li>提供全球网络连接</li>
+                <li>信息传输的起点和终点</li>
+                <li>各种网络服务的载体</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="TriangleAlert"></i>易遭受的攻击</h4>
+              <ul class="cw-list-disc">
+                <li>网络扫描和侦察</li>
+                <li>DDoS拒绝服务攻击</li>
+                <li>DNS污染和劫持</li>
+                <li>中间人攻击</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>攻击目的</h4>
+              <ul class="cw-list-disc">
+                <li>收集目标网络信息</li>
+                <li>寻找攻击入口点</li>
+                <li>建立攻击跳板</li>
+                <li>为后续攻击做准备</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Server"></i>DMZ服务器 (DMZ Web Server)</h3></div>
+            <div class="cw-card__body">
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>设备功能</h4>
+              <ul class="cw-list-disc">
+                <li>提供对外Web服务</li>
+                <li>处理公网用户请求</li>
+                <li>隔离内外网访问</li>
+                <li>承载企业门户网站</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="TriangleAlert"></i>易遭受的攻击</h4>
+              <ul class="cw-list-disc">
+                <li>SQL注入攻击</li>
+                <li>跨站脚本攻击(XSS)</li>
+                <li>文件上传漏洞</li>
+                <li>Web应用漏洞利用</li>
+                <li>暴力破解登录</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>攻击目的</h4>
+              <ul class="cw-list-disc">
+                <li>获得Web服务器控制权</li>
+                <li>窃取用户数据</li>
+                <li>植入恶意代码</li>
+                <li>作为内网渗透跳板</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Flame"></i>防火墙 (Firewall)</h3></div>
+            <div class="cw-card__body">
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>设备功能</h4>
+              <ul class="cw-list-disc">
+                <li>过滤网络流量</li>
+                <li>阻断恶意连接</li>
+                <li>监控网络活动</li>
+                <li>实施访问控制策略</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="TriangleAlert"></i>易遭受的攻击</h4>
+              <ul class="cw-list-disc">
+                <li>规则绕过攻击</li>
+                <li>协议隧道攻击</li>
+                <li>配置错误利用</li>
+                <li>零日漏洞攻击</li>
+                <li>DDoS饱和攻击</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>攻击目的</h4>
+              <ul class="cw-list-disc">
+                <li>绕过安全防护</li>
+                <li>建立持久化后门</li>
+                <li>获得网络控制权</li>
+                <li>为横向移动铺路</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Radio"></i>路由器 (Router)</h3></div>
+            <div class="cw-card__body">
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>设备功能</h4>
+              <ul class="cw-list-disc">
+                <li>网络数据包转发</li>
+                <li>路由表维护</li>
+                <li>网络分段管理</li>
+                <li>连接内外网络</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="TriangleAlert"></i>易遭受的攻击</h4>
+              <ul class="cw-list-disc">
+                <li>默认密码攻击</li>
+                <li>固件漏洞利用</li>
+                <li>配置劫持</li>
+                <li>路由表污染</li>
+                <li>中间人攻击</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>攻击目的</h4>
+              <ul class="cw-list-disc">
+                <li>控制网络流量</li>
+                <li>监听网络通信</li>
+                <li>获得内网访问权</li>
+                <li>建立攻击跳板</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Folder"></i>内部文件服务器 (File Server)</h3></div>
+            <div class="cw-card__body">
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>设备功能</h4>
+              <ul class="cw-list-disc">
+                <li>存储企业文件</li>
+                <li>提供文件共享服务</li>
+                <li>数据备份管理</li>
+                <li>权限访问控制</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="TriangleAlert"></i>易遭受的攻击</h4>
+              <ul class="cw-list-disc">
+                <li>SMB协议漏洞</li>
+                <li>权限提升攻击</li>
+                <li>勒索软件加密</li>
+                <li>数据窃取</li>
+                <li>文件篡改</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>攻击目的</h4>
+              <ul class="cw-list-disc">
+                <li>窃取敏感文档</li>
+                <li>植入恶意文件</li>
+                <li>加密勒索数据</li>
+                <li>获取更多凭据</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Database"></i>数据库服务器 (Database Server)</h3></div>
+            <div class="cw-card__body">
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>设备功能</h4>
+              <ul class="cw-list-disc">
+                <li>存储核心业务数据</li>
+                <li>处理数据查询请求</li>
+                <li>维护数据完整性</li>
+                <li>提供事务处理</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="TriangleAlert"></i>易遭受的攻击</h4>
+              <ul class="cw-list-disc">
+                <li>SQL注入攻击</li>
+                <li>权限提升</li>
+                <li>数据库密码破解</li>
+                <li>备份文件窃取</li>
+                <li>数据库服务漏洞</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>攻击目的</h4>
+              <ul class="cw-list-disc">
+                <li>窃取客户数据</li>
+                <li>获取商业机密</li>
+                <li>篡改关键记录</li>
+                <li>实施勒索攻击</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Laptop"></i>管理员PC (Admin Workstation)</h3></div>
+            <div class="cw-card__body">
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>设备功能</h4>
+              <ul class="cw-list-disc">
+                <li>系统管理操作</li>
+                <li>高权限账户使用</li>
+                <li>网络配置管理</li>
+                <li>安全策略制定</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="TriangleAlert"></i>易遭受的攻击</h4>
+              <ul class="cw-list-disc">
+                <li>钓鱼邮件攻击</li>
+                <li>恶意软件感染</li>
+                <li>凭据窃取</li>
+                <li>权限滥用</li>
+                <li>内部威胁</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>攻击目的</h4>
+              <ul class="cw-list-disc">
+                <li>获取管理员权限</li>
+                <li>控制整个网络</li>
+                <li>窃取管理凭据</li>
+                <li>长期潜伏控制</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="User"></i>用户PC (User Workstation)</h3></div>
+            <div class="cw-card__body">
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>设备功能</h4>
+              <ul class="cw-list-disc">
+                <li>日常办公作业</li>
+                <li>访问业务系统</li>
+                <li>处理工作文档</li>
+                <li>网络通信工具</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="TriangleAlert"></i>易遭受的攻击</h4>
+              <ul class="cw-list-disc">
+                <li>钓鱼攻击</li>
+                <li>恶意软件下载</li>
+                <li>USB病毒传播</li>
+                <li>浏览器漏洞</li>
+                <li>社会工程学</li>
+              </ul>
+              <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>攻击目的</h4>
+              <ul class="cw-list-disc">
+                <li>作为攻击跳板</li>
+                <li>窃取用户信息</li>
+                <li>安装恶意软件</li>
+                <li>横向移动准备</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="cw-tabs__panel" data-tabs-panel="phases" hidden>
+        <h2><i class="cw-icon" data-lucide="Swords"></i>网络攻击阶段详解</h2>
+
+        <div class="cw-callout cw-callout--info">
+          <strong class="cw-callout__title"><i class="cw-icon" data-lucide="Lightbulb"></i>攻击链 (Cyber Kill Chain) 概念</strong>
+          <p>网络攻击是一个系统性的过程，攻击者需要按照特定的步骤逐步深入目标网络。这个过程被称为"攻击链"，每个阶段都有其特定的目标和方法。</p>
+        </div>
+
+        <div class="ci-flow">
+          <span class="ci-flow__step">侦察</span><i class="cw-icon" data-lucide="ArrowRight"></i>
+          <span class="ci-flow__step">武器化</span><i class="cw-icon" data-lucide="ArrowRight"></i>
+          <span class="ci-flow__step">投递</span><i class="cw-icon" data-lucide="ArrowRight"></i>
+          <span class="ci-flow__step">利用</span><i class="cw-icon" data-lucide="ArrowRight"></i>
+          <span class="ci-flow__step">安装</span><i class="cw-icon" data-lucide="ArrowRight"></i>
+          <span class="ci-flow__step">控制</span><i class="cw-icon" data-lucide="ArrowRight"></i>
+          <span class="ci-flow__step">行动</span>
+        </div>
+
+        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Search"></i>侦察阶段 (Reconnaissance)</h3></div>
+          <div class="cw-card__body">
+            <p class="ci-desc">攻击的第一步，收集目标信息，了解攻击面</p>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>阶段作用</h4>
+            <ul class="cw-list-disc">
+              <li>识别攻击目标和范围</li>
+              <li>收集技术和人员信息</li>
+              <li>分析网络架构和防护</li>
+              <li>寻找潜在的攻击入口</li>
+            </ul>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="RefreshCw"></i>与其他阶段关系</h4>
+            <ul class="cw-list-disc">
+              <li><strong>前置条件：</strong>无，是攻击的起始阶段</li>
+              <li><strong>后续阶段：</strong>为武器化阶段提供目标信息</li>
+              <li><strong>贯穿全程：</strong>在攻击过程中持续进行</li>
+            </ul>
+            <div class="cw-callout cw-callout--info">
+              <strong class="cw-callout__title"><i class="cw-icon" data-lucide="Lightbulb"></i>实战意义</strong>
+              <p>就像军事行动中的情报收集，侦察阶段决定了后续攻击的成功率。"知己知彼，百战不殆"在网络安全中同样适用。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Wrench"></i>武器化阶段 (Weaponization)</h3></div>
+          <div class="cw-card__body">
+            <p class="ci-desc">根据侦察信息，制作专门的攻击工具和载荷</p>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>阶段作用</h4>
+            <ul class="cw-list-disc">
+              <li>制作针对性攻击载荷</li>
+              <li>选择合适的攻击向量</li>
+              <li>准备社会工程学材料</li>
+              <li>配置攻击工具参数</li>
+            </ul>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="RefreshCw"></i>与其他阶段关系</h4>
+            <ul class="cw-list-disc">
+              <li><strong>基于侦察：</strong>利用侦察阶段获得的信息</li>
+              <li><strong>服务投递：</strong>为投递阶段准备攻击载荷</li>
+              <li><strong>持续优化：</strong>根据攻击反馈不断改进</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="MessageSquare"></i>投递阶段 (Delivery)</h3></div>
+          <div class="cw-card__body">
+            <p class="ci-desc">将制作好的攻击载荷传递到目标系统</p>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>阶段作用</h4>
+            <ul class="cw-list-disc">
+              <li>选择合适的传递渠道</li>
+              <li>绕过安全检测机制</li>
+              <li>确保载荷成功到达</li>
+              <li>建立初始访问通道</li>
+            </ul>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="RefreshCw"></i>与其他阶段关系</h4>
+            <ul class="cw-list-disc">
+              <li><strong>承接武器化：</strong>投递武器化阶段的成果</li>
+              <li><strong>触发利用：</strong>成功投递后启动利用阶段</li>
+              <li><strong>多次尝试：</strong>可能需要多种投递方式</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Zap"></i>利用阶段 (Exploitation)</h3></div>
+          <div class="cw-card__body">
+            <p class="ci-desc">执行攻击代码，利用漏洞获得系统访问权限</p>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>阶段作用</h4>
+            <ul class="cw-list-disc">
+              <li>触发系统漏洞</li>
+              <li>获得代码执行权限</li>
+              <li>绕过安全防护</li>
+              <li>建立初始立足点</li>
+            </ul>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="RefreshCw"></i>与其他阶段关系</h4>
+            <ul class="cw-list-disc">
+              <li><strong>接续投递：</strong>在投递成功后执行</li>
+              <li><strong>开启安装：</strong>为安装阶段创造条件</li>
+              <li><strong>关键转折：</strong>从外部攻击转向内部控制</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Settings"></i>安装阶段 (Installation)</h3></div>
+          <div class="cw-card__body">
+            <p class="ci-desc">在目标系统中安装持久化工具，确保长期访问</p>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>阶段作用</h4>
+            <ul class="cw-list-disc">
+              <li>建立持久化机制</li>
+              <li>隐藏攻击痕迹</li>
+              <li>确保重启后仍可访问</li>
+              <li>部署更多攻击工具</li>
+            </ul>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="RefreshCw"></i>与其他阶段关系</h4>
+            <ul class="cw-list-disc">
+              <li><strong>巩固利用：</strong>将临时访问转为持久控制</li>
+              <li><strong>支持控制：</strong>为命令控制阶段做准备</li>
+              <li><strong>隐蔽性：</strong>避免被安全工具检测</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Gamepad2"></i>命令控制阶段 (Command &amp; Control)</h3></div>
+          <div class="cw-card__body">
+            <p class="ci-desc">建立远程控制通道，实现对被攻破系统的操控</p>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>阶段作用</h4>
+            <ul class="cw-list-disc">
+              <li>建立通信信道</li>
+              <li>远程执行命令</li>
+              <li>上传下载文件</li>
+              <li>监控系统状态</li>
+            </ul>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="RefreshCw"></i>与其他阶段关系</h4>
+            <ul class="cw-list-disc">
+              <li><strong>依赖安装：</strong>需要安装阶段建立的基础</li>
+              <li><strong>支持行动：</strong>为后续攻击行动提供控制能力</li>
+              <li><strong>持续交互：</strong>贯穿整个攻击生命周期</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="ArrowRight"></i>横向移动阶段 (Lateral Movement)</h3></div>
+          <div class="cw-card__body">
+            <p class="ci-desc">在网络内部扩展访问范围，攻击更多目标</p>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>阶段作用</h4>
+            <ul class="cw-list-disc">
+              <li>扩大攻击范围</li>
+              <li>寻找高价值目标</li>
+              <li>收集更多凭据</li>
+              <li>绕过网络分段</li>
+            </ul>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="RefreshCw"></i>与其他阶段关系</h4>
+            <ul class="cw-list-disc">
+              <li><strong>基于控制：</strong>利用已建立的控制能力</li>
+              <li><strong>重复周期：</strong>可能触发新的利用和安装</li>
+              <li><strong>目标导向：</strong>为最终目标做准备</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="TrendingUp"></i>权限提升阶段 (Privilege Escalation)</h3></div>
+          <div class="cw-card__body">
+            <p class="ci-desc">获得更高级别的系统权限，突破访问限制</p>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>阶段作用</h4>
+            <ul class="cw-list-disc">
+              <li>突破权限限制</li>
+              <li>获得管理员权限</li>
+              <li>访问受保护资源</li>
+              <li>绕过安全控制</li>
+            </ul>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="RefreshCw"></i>与其他阶段关系</h4>
+            <ul class="cw-list-disc">
+              <li><strong>贯穿全程：</strong>在多个阶段都可能需要</li>
+              <li><strong>增强能力：</strong>提升其他阶段的效果</li>
+              <li><strong>关键突破：</strong>是攻击成功的关键环节</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="ArrowDown"></i>数据窃取阶段 (Exfiltration)</h3></div>
+          <div class="cw-card__body">
+            <p class="ci-desc">提取和窃取目标数据，实现攻击的最终目标</p>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="Target"></i>阶段作用</h4>
+            <ul class="cw-list-disc">
+              <li>定位目标数据</li>
+              <li>提取敏感信息</li>
+              <li>隐蔽传输数据</li>
+              <li>清理攻击痕迹</li>
+            </ul>
+            <h4 class="ci-sub"><i class="cw-icon" data-lucide="RefreshCw"></i>与其他阶段关系</h4>
+            <ul class="cw-list-disc">
+              <li><strong>最终目标：</strong>往往是攻击的最终目的</li>
+              <li><strong>需要权限：</strong>通常需要高权限支持</li>
+              <li><strong>隐蔽性：</strong>需要避开监控检测</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <div class="cw-tabs__panel" data-tabs-panel="weapons" hidden>
+        <h2><i class="cw-icon" data-lucide="Wrench"></i>攻击武器详解</h2>
+
+        <div class="cw-callout cw-callout--warn">
+          <strong class="cw-callout__title"><i class="cw-icon" data-lucide="TriangleAlert"></i>重要声明</strong>
+          <p>以下内容仅用于教育和防护目的，帮助理解网络安全威胁。请勿将这些信息用于非法攻击活动。</p>
+        </div>
+
+        <div class="ci-group">
+          <h3><i class="cw-icon" data-lucide="Search"></i>侦察阶段武器</h3>
+          <p class="ci-desc">用于收集目标信息和分析攻击面的工具</p>
+          <div class="cw-grid cw-grid--2">
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Search"></i>Nmap扫描</h3></div>
+              <div class="cw-card__body">
+                <p>网络发现和安全审计工具，用于扫描网络中的主机和服务。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>发现网络中开放的端口、运行的服务、操作系统类型等信息。例如：扫描发现目标开放了80端口(HTTP)和22端口(SSH)。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Search"></i>Whois查询</h3></div>
+              <div class="cw-card__body">
+                <p>查询域名注册信息的工具，获取域名所有者、注册商、DNS服务器等信息。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>了解目标公司的网络基础设施，获取联系人信息用于社会工程学攻击。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Users"></i>社会工程学</h3></div>
+              <div class="cw-card__body">
+                <p>通过心理操控和欺骗手段获取敏感信息的方法。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>冒充IT技术支持致电员工，获取登录凭据；通过社交网络收集员工个人信息。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="FileText"></i>开源情报(OSINT)</h3></div>
+              <div class="cw-card__body">
+                <p>从公开可获得的信息源收集情报的方法。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>通过公司网站、社交媒体、招聘信息等收集技术栈、员工信息、组织架构等。</p>
+              </div>
+            </section>
+          </div>
+          <div class="cw-callout">
+            <strong class="cw-callout__title"><i class="cw-icon" data-lucide="Link"></i>武器搭配关系</strong>
+            <ul class="cw-list-disc">
+              <li><strong>Nmap + Whois：</strong>技术侦察组合，全面了解目标网络</li>
+              <li><strong>社会工程学 + OSINT：</strong>人员信息收集组合，为后续钓鱼攻击做准备</li>
+              <li><strong>全套侦察：</strong>四种工具结合使用，获得最全面的目标信息</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ci-group">
+          <h3><i class="cw-icon" data-lucide="Wrench"></i>武器化阶段武器</h3>
+          <p class="ci-desc">用于制作和准备攻击载荷的工具</p>
+          <div class="cw-grid cw-grid--2">
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Swords"></i>Metasploit</h3></div>
+              <div class="cw-card__body">
+                <p>强大的渗透测试框架，包含大量的漏洞利用模块和载荷生成器。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>根据侦察发现的服务版本，选择对应的漏洞利用模块；生成针对特定系统的反向Shell载荷。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Target"></i>定制载荷</h3></div>
+              <div class="cw-card__body">
+                <p>根据目标特点定制的攻击代码，具有更强的针对性和隐蔽性。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>针对特定应用程序的漏洞编写专门的利用代码；绕过特定杀毒软件的检测。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Bug"></i>木马程序</h3></div>
+              <div class="cw-card__body">
+                <p>伪装成正常软件的恶意程序，用于获取系统控制权。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>将恶意代码嵌入到PDF文档或Office文件中；制作看似正常的安装程序。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="LockKeyhole"></i>后门程序</h3></div>
+              <div class="cw-card__body">
+                <p>为持久化访问而设计的隐蔽程序，可绕过正常的身份验证。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>在Web应用中植入WebShell；在系统中安装隐蔽的远程访问工具。</p>
+              </div>
+            </section>
+          </div>
+          <div class="cw-callout">
+            <strong class="cw-callout__title"><i class="cw-icon" data-lucide="Link"></i>武器搭配关系</strong>
+            <ul class="cw-list-disc">
+              <li><strong>Metasploit + 定制载荷：</strong>使用框架生成基础载荷，再进行定制化修改</li>
+              <li><strong>木马 + 后门：</strong>木马用于初始感染，后门用于持久化访问</li>
+              <li><strong>载荷分离：</strong>使用多个小型载荷分步骤完成复杂攻击</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ci-group">
+          <h3><i class="cw-icon" data-lucide="MessageSquare"></i>投递阶段武器</h3>
+          <p class="ci-desc">用于将攻击载荷传递到目标系统的方法</p>
+          <div class="cw-grid cw-grid--2">
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="MessageSquare"></i>钓鱼邮件</h3></div>
+              <div class="cw-card__body">
+                <p>伪装成合法邮件的恶意邮件，诱骗用户点击链接或下载附件。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>伪装成银行通知邮件，包含恶意PDF附件；冒充同事发送包含恶意链接的邮件。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="HardDrive"></i>USB投递</h3></div>
+              <div class="cw-card__body">
+                <p>通过USB设备传播恶意软件的物理投递方式。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>在目标公司停车场"丢失"带有恶意软件的USB；利用自动运行功能感染插入的系统。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Waves"></i>水坑攻击</h3></div>
+              <div class="cw-card__body">
+                <p>在目标经常访问的网站植入恶意代码，等待目标"掉入陷阱"。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>攻击目标行业的专业论坛或新闻网站；在公司内部常用的在线工具中植入恶意脚本。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Link"></i>供应链攻击</h3></div>
+              <div class="cw-card__body">
+                <p>通过攻击软件供应链，在软件更新或分发过程中植入恶意代码。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>攻击软件开发商，在软件更新中注入恶意代码；攻击代码库，影响依赖该库的所有应用。</p>
+              </div>
+            </section>
+          </div>
+          <div class="cw-callout">
+            <strong class="cw-callout__title"><i class="cw-icon" data-lucide="Link"></i>武器搭配关系</strong>
+            <ul class="cw-list-disc">
+              <li><strong>钓鱼邮件 + 社会工程学：</strong>结合OSINT信息制作更具说服力的钓鱼邮件</li>
+              <li><strong>水坑攻击 + 0day漏洞：</strong>在网站中利用浏览器0day漏洞</li>
+              <li><strong>多渠道投递：</strong>同时使用多种投递方式提高成功率</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ci-group">
+          <h3><i class="cw-icon" data-lucide="Zap"></i>利用阶段武器</h3>
+          <p class="ci-desc">用于利用系统漏洞获得访问权限的技术</p>
+          <div class="cw-grid cw-grid--2">
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="LockKeyhole"></i>CVE漏洞利用</h3></div>
+              <div class="cw-card__body">
+                <p>利用已公开的安全漏洞编号(CVE)对应的漏洞进行攻击。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>利用未打补丁的Windows SMB漏洞(如EternalBlue)；攻击Web服务器的Apache Struts漏洞。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Zap"></i>缓冲区溢出</h3></div>
+              <div class="cw-card__body">
+                <p>通过向程序输入超长数据造成内存溢出，从而执行恶意代码。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>攻击有缓冲区溢出漏洞的网络服务；利用栈溢出获得Shell权限。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Database"></i>SQL注入</h3></div>
+              <div class="cw-card__body">
+                <p>在Web应用的数据库查询中注入恶意SQL代码。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>通过登录表单的SQL注入绕过身份验证；利用Union注入获取数据库中的敏感信息。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Code"></i>XSS攻击</h3></div>
+              <div class="cw-card__body">
+                <p>跨站脚本攻击，在网页中注入恶意脚本代码。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>在论坛评论中注入JavaScript窃取用户Cookie；利用存储型XSS攻击网站管理员。</p>
+              </div>
+            </section>
+          </div>
+          <div class="cw-callout">
+            <strong class="cw-callout__title"><i class="cw-icon" data-lucide="Link"></i>武器搭配关系</strong>
+            <ul class="cw-list-disc">
+              <li><strong>SQL注入 + XSS：</strong>Web应用攻击组合，全面控制Web系统</li>
+              <li><strong>CVE漏洞 + 缓冲区溢出：</strong>系统级攻击组合，获得系统控制权</li>
+              <li><strong>多漏洞链：</strong>利用多个小漏洞组合成严重攻击</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ci-group">
+          <h3><i class="cw-icon" data-lucide="Settings"></i>安装阶段武器</h3>
+          <p class="ci-desc">用于建立持久化访问和隐藏攻击痕迹的工具</p>
+          <div class="cw-grid cw-grid--2">
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Ghost"></i>Rootkit</h3></div>
+              <div class="cw-card__body">
+                <p>深度隐藏的恶意软件套件，可以隐藏文件、进程和网络连接。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>安装内核级Rootkit隐藏恶意进程；使用用户态Rootkit隐藏恶意文件。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Wrench"></i>服务安装</h3></div>
+              <div class="cw-card__body">
+                <p>将恶意程序注册为系统服务，确保开机自启动。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>创建Windows服务运行后门程序；在Linux中创建systemd服务。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="FileText"></i>注册表修改</h3></div>
+              <div class="cw-card__body">
+                <p>修改Windows注册表实现持久化和权限提升。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>修改启动项注册表键值；创建映像劫持实现权限提升。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Clock"></i>计划任务</h3></div>
+              <div class="cw-card__body">
+                <p>利用操作系统的任务调度功能定期执行恶意代码。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>创建Windows计划任务定期上线；使用cron任务在Linux中持久化。</p>
+              </div>
+            </section>
+          </div>
+          <div class="cw-callout">
+            <strong class="cw-callout__title"><i class="cw-icon" data-lucide="Link"></i>武器搭配关系</strong>
+            <ul class="cw-list-disc">
+              <li><strong>Rootkit + 服务安装：</strong>隐蔽性和持久性的完美结合</li>
+              <li><strong>注册表 + 计划任务：</strong>多重持久化机制，提高生存能力</li>
+              <li><strong>分层隐藏：</strong>在不同系统层面部署持久化机制</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ci-group">
+          <h3><i class="cw-icon" data-lucide="Gamepad2"></i>命令控制阶段武器</h3>
+          <p class="ci-desc">用于建立和维护远程控制通道的技术</p>
+          <div class="cw-grid cw-grid--2">
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Terminal"></i>C2服务器</h3></div>
+              <div class="cw-card__body">
+                <p>命令控制服务器，用于远程控制被攻破的系统。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>部署Cobalt Strike团队服务器；使用Empire框架建立C2通道。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Globe"></i>DNS隧道</h3></div>
+              <div class="cw-card__body">
+                <p>通过DNS协议建立隐蔽的通信通道，绕过防火墙检测。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>在严格的网络环境中使用DNS查询传输数据；绕过基于端口的网络监控。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Link"></i>HTTP隧道</h3></div>
+              <div class="cw-card__body">
+                <p>通过HTTP/HTTPS协议建立通信通道，利用合法Web流量掩护。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>将命令控制流量伪装成正常的Web请求；使用HTTPS加密通信内容。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="RefreshCw"></i>P2P通信</h3></div>
+              <div class="cw-card__body">
+                <p>点对点通信方式，没有中央控制服务器，难以被阻断。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>建立去中心化的僵尸网络；在被感染主机间直接通信。</p>
+              </div>
+            </section>
+          </div>
+          <div class="cw-callout">
+            <strong class="cw-callout__title"><i class="cw-icon" data-lucide="Link"></i>武器搭配关系</strong>
+            <ul class="cw-list-disc">
+              <li><strong>C2服务器 + HTTP隧道：</strong>常见的C2架构，兼顾功能性和隐蔽性</li>
+              <li><strong>DNS隧道 + P2P通信：</strong>高度隐蔽的通信组合</li>
+              <li><strong>多通道冗余：</strong>同时使用多种通信方式确保连接稳定</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ci-group">
+          <h3><i class="cw-icon" data-lucide="ArrowRight"></i>横向移动阶段武器</h3>
+          <p class="ci-desc">用于在网络内部扩展攻击范围的技术</p>
+          <div class="cw-grid cw-grid--2">
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Key"></i>Pass-the-Hash</h3></div>
+              <div class="cw-card__body">
+                <p>利用获取的密码哈希值进行身份认证，无需知道明文密码。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>从内存中提取NTLM哈希进行横向认证；利用哈希值访问其他Windows系统。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Server"></i>RDP暴破</h3></div>
+              <div class="cw-card__body">
+                <p>对远程桌面协议进行暴力破解攻击，获取远程访问权限。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>使用常见密码字典攻击RDP服务；利用已知用户名进行密码喷洒攻击。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Folder"></i>SMB利用</h3></div>
+              <div class="cw-card__body">
+                <p>利用SMB协议漏洞或配置错误进行横向移动。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>利用EternalBlue漏洞在网络中快速传播；通过SMB共享访问其他主机。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Zap"></i>WMI执行</h3></div>
+              <div class="cw-card__body">
+                <p>使用Windows管理规范远程执行命令和程序。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>通过WMI在远程系统中创建进程；使用WMI查询远程系统信息。</p>
+              </div>
+            </section>
+          </div>
+          <div class="cw-callout">
+            <strong class="cw-callout__title"><i class="cw-icon" data-lucide="Link"></i>武器搭配关系</strong>
+            <ul class="cw-list-disc">
+              <li><strong>Pass-the-Hash + WMI：</strong>高效的Windows内网渗透组合</li>
+              <li><strong>SMB利用 + RDP暴破：</strong>多协议攻击，提高成功率</li>
+              <li><strong>凭据收集 + 横向移动：</strong>不断收集新凭据扩大攻击面</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ci-group">
+          <h3><i class="cw-icon" data-lucide="TrendingUp"></i>权限提升阶段武器</h3>
+          <p class="ci-desc">用于获得更高系统权限的技术</p>
+          <div class="cw-grid cw-grid--2">
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Shield"></i>UAC绕过</h3></div>
+              <div class="cw-card__body">
+                <p>绕过Windows用户账户控制机制，获得管理员权限。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>利用可信的Windows程序绕过UAC提示；使用DLL劫持技术提升权限。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Key"></i>令牌窃取</h3></div>
+              <div class="cw-card__body">
+                <p>窃取高权限进程的访问令牌，模拟其身份。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>窃取SYSTEM进程的令牌获得最高权限；模拟管理员用户的令牌。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Wrench"></i>内核漏洞</h3></div>
+              <div class="cw-card__body">
+                <p>利用操作系统内核漏洞获得系统最高权限。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>利用本地权限提升漏洞(如MS16-032)；攻击Linux内核漏洞获得root权限。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="File"></i>DLL劫持</h3></div>
+              <div class="cw-card__body">
+                <p>通过替换或劫持动态链接库文件实现权限提升。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>在PATH环境变量中放置恶意DLL；劫持应用程序加载的特定DLL。</p>
+              </div>
+            </section>
+          </div>
+          <div class="cw-callout">
+            <strong class="cw-callout__title"><i class="cw-icon" data-lucide="Link"></i>武器搭配关系</strong>
+            <ul class="cw-list-disc">
+              <li><strong>UAC绕过 + 令牌窃取：</strong>从普通用户逐步提升到最高权限</li>
+              <li><strong>DLL劫持 + 内核漏洞：</strong>多层次权限提升攻击</li>
+              <li><strong>环境适应：</strong>根据目标系统选择合适的提权方式</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ci-group">
+          <h3><i class="cw-icon" data-lucide="ArrowDown"></i>数据窃取阶段武器</h3>
+          <p class="ci-desc">用于提取和传输敏感数据的技术</p>
+          <div class="cw-grid cw-grid--2">
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Folder"></i>FTP传输</h3></div>
+              <div class="cw-card__body">
+                <p>通过FTP协议上传窃取的数据到攻击者控制的服务器。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>将收集的文档打包后上传到匿名FTP服务器；使用SFTP加密传输敏感数据。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="MessageSquare"></i>邮件窃取</h3></div>
+              <div class="cw-card__body">
+                <p>将窃取的数据通过邮件系统发送出去。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>利用目标的邮件系统发送数据到外部邮箱；使用临时邮箱服务传输数据。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Globe"></i>云存储</h3></div>
+              <div class="cw-card__body">
+                <p>将数据上传到公共云存储服务，如Google Drive、Dropbox等。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>使用受害者的云存储账户上传数据；创建匿名云存储账户传输数据。</p>
+              </div>
+            </section>
+            <section class="cw-card">
+              <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="File"></i>隐写术</h3></div>
+              <div class="cw-card__body">
+                <p>将数据隐藏在图片、音频或视频文件中，避免被检测。</p>
+                <p class="ci-scenario"><strong>应用场景：</strong>将敏感文档隐藏在无害的图片中；使用LSB隐写技术隐藏数据。</p>
+              </div>
+            </section>
+          </div>
+          <div class="cw-callout">
+            <strong class="cw-callout__title"><i class="cw-icon" data-lucide="Link"></i>武器搭配关系</strong>
+            <ul class="cw-list-disc">
+              <li><strong>隐写术 + 云存储：</strong>高度隐蔽的数据窃取组合</li>
+              <li><strong>FTP + 邮件：</strong>多渠道数据传输，提高成功率</li>
+              <li><strong>分批传输：</strong>将大量数据分批次小量传输避免检测</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+</body>
+</html>

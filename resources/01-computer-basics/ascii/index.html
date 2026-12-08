@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASCII 字符集 · 计算机基础</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/ascii.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">ASCII 字符集</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 5 章</li>
+    </ol>
+    <h1 class="cw-title">ASCII 字符集</h1>
+    <p class="cw-lead">字符与编码的双向转换：字符怎样变成编号，编号又怎样变回字符。</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="char-experiment" data-title="每个字符都有自己的编号" data-desc="输入一个字符，看它的十进制、十六进制、八进制与二进制。计算机只认识 0 和 1，字符是靠编号存进去的。">
+      <span class="cw-chapter__index">第 1 章 / 共 5 章</span>
+<div id="top" class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p>计算机只认识 0 和 1，那字母、数字和汉字是怎样存进去的？从 ASCII 开始，亲手把字符变成数字，再把数字还原成文字。</p>
+        <div class="hero-actions">
+          <a class="cw-btn cw-btn--primary" href="#char-experiment">开始学习 <span aria-hidden="true">→</span></a>
+          <a class="cw-btn" href="#bidirectional">直达转换工具</a>
+        </div>
+        <p class="ascii-badges"><span class="cw-badge">7 bit 标准 ASCII 位宽</span>
+<span class="cw-badge">128 个字符编号</span>
+<span class="cw-badge">0—127 十进制范围</span></p>
+<div class="keyboard-lab" aria-label="字符编号实时实验">
+        <div class="char-input-wrap">
+          <label for="heroCharInput">输入一个字符</label>
+          <input class="char-input" id="heroCharInput" value="A" maxlength="2" autocomplete="off" spellcheck="false" aria-describedby="heroNote">
+          <span class="char-input-hint">试试 A、a、0 或中</span>
+        </div>
+        <div class="ascii-display">
+          <div class="big-glyph" id="heroGlyph">A</div>
+          <div class="number-grid">
+            <div class="number-item"><span id="heroDecLabel">十进制 DEC</span><strong id="heroDecimal">65</strong></div>
+            <div class="number-item"><span id="heroHexLabel">十六进制 HEX</span><strong id="heroHex">41</strong></div>
+            <div class="number-item"><span id="heroOctLabel">八进制 OCT</span><strong id="heroOctal">101</strong></div>
+          </div>
+        </div>
+        <div class="bit-row" id="heroBits" aria-label="字符的二进制表示"></div>
+        <p class="hero-note" id="heroNote">大写字母 A 的 ASCII 编号是 65，计算机用 7 个二进制位即可保存它。</p>
+      </div>
+    </div>
+  </div>
+    </section>
+
+    <section class="cw-chapter" id="char-map" data-title="先建立一幅“字符地图”" data-desc="ASCII 是一份字符与整数之间的对照表。看见字符时查编号，看见编号时查字符，这就是编码与解码。">
+      <span class="cw-chapter__index">第 2 章 / 共 5 章</span>
+<div class="lesson-section">
+      <h2 class="cw-chapter__title">先建立一幅“字符地图”</h2>
+<p class="ascii-badges"><span class="cw-badge">建议 8 分钟</span></p>
+<p class="cw-chapter__desc">ASCII 是一份字符与整数之间的对照表。看见字符时查编号，看见编号时查字符，这就是编码与解码。</p>
+
+      <div class="concept-grid">
+        <article class="concept-card">
+          <span class="concept-no">01</span>
+          <h3>字符不是数字</h3>
+          <p>字符 <code>A</code> 给人阅读，编号 <code>65</code> 是 ASCII 为它分配的代号。两者通过对照表关联。</p>
+          <div class="formula">字符 A ⇄ 编号 65</div>
+        </article>
+        <article class="concept-card">
+          <span class="concept-no">02</span>
+          <h3>数字最后变成二进制</h3>
+          <p>十进制 65 等于十六进制 41，也等于二进制 1000001。存储时通常占 1 字节，最高位补 0。</p>
+          <div class="formula">65₁₀ = 41₁₆ = 01000001₂</div>
+        </article>
+        <article class="concept-card">
+          <span class="concept-no">03</span>
+          <h3>字符 '1' 不是数值 1</h3>
+          <p>字符 <code>'1'</code> 的 ASCII 编号是 49。数字键敲出的字形与参与算术的数值，不是同一回事。</p>
+          <div class="formula">'1' → 49，而数值 1 → 1</div>
+        </article>
+      </div>
+
+      <div class="tool-panel" id="asciiTableTool">
+        <div class="tool-head">
+          <div><h3>可交互 ASCII 全表</h3><p>点击任意格子查看详情；支持输入字符、十进制数或 0x 开头的十六进制数。</p></div>
+          <span class="live-dot tool-label">128 CODES</span>
+        </div>
+        <div class="tool-body">
+          <div class="control-row">
+            <div class="search-wrap"><input class="text-input" id="asciiSearch" type="search" placeholder="搜索：A、65 或 0x41" aria-label="搜索 ASCII 字符"></div>
+            <label class="sr-only" for="asciiBase">表格数值进制</label>
+            <select class="select" id="asciiBase">
+              <option value="dec">显示十进制</option>
+              <option value="hex">显示十六进制</option>
+              <option value="bin">显示二进制</option>
+            </select>
+          </div>
+          <div class="filter-row" id="asciiFilters" aria-label="字符分类筛选">
+            <button class="filter-btn active" type="button" data-filter="all">全部 128</button>
+            <button class="filter-btn" type="button" data-filter="control">控制字符</button>
+            <button class="filter-btn" type="button" data-filter="digit">数字 0—9</button>
+            <button class="filter-btn" type="button" data-filter="upper">大写字母</button>
+            <button class="filter-btn" type="button" data-filter="lower">小写字母</button>
+            <button class="filter-btn" type="button" data-filter="punct">标点与符号</button>
+            <button class="filter-btn" type="button" data-filter="space">空格</button>
+          </div>
+          <div class="ascii-layout">
+            <div>
+              <div class="ascii-grid" id="asciiGrid" role="group" aria-label="ASCII 字符表"></div>
+              <p class="table-caption" id="asciiResultCount">显示全部 128 个字符 · 蓝绿色缩写代表不可见的控制字符。</p>
+            </div>
+            <aside class="ascii-detail" aria-live="polite">
+              <div class="tool-label">CHARACTER INSPECTOR</div>
+              <div class="detail-glyph" id="asciiDetailGlyph">A</div>
+              <div class="detail-values">
+                <div><span>十进制 DEC</span><strong id="asciiDetailDec">65</strong></div>
+                <div><span>十六进制 HEX</span><strong id="asciiDetailHex">0x41</strong></div>
+                <div><span>八进制 OCT</span><strong id="asciiDetailOct">101</strong></div>
+                <div><span>分类 TYPE</span><strong id="asciiDetailType">大写</strong></div>
+              </div>
+              <div class="bit-row" id="asciiDetailBits" aria-label="所选字符的 8 位二进制"></div>
+              <p class="detail-description" id="asciiDetailDescription">大写字母 A。大写字母 A—Z 的 ASCII 编号为 65—90。</p>
+            </aside>
+          </div>
+          <div class="info-strip"><span class="info-mark">i</span><p><strong>记忆三组边界：</strong>数字 <code>0—9 → 48—57</code>，大写 <code>A—Z → 65—90</code>，小写 <code>a—z → 97—122</code>。同一个字母的大小写编号相差 32。</p></div>
+          <div class="info-strip warning"><span class="info-mark">!</span><p><strong>标准 ASCII 只有 128 个字符。</strong>128—255 属于各种“扩展 ASCII”方案，并非统一标准；中文也不在标准 ASCII 中，需要使用 GBK、UTF-8 等编码。</p></div>
+        </div>
+      </div>
+    </div>
+    </section>
+
+    <section class="cw-chapter" id="bidirectional" data-title="编码与解码，互相验证" data-desc="左边把字符串拆成字符编号，右边把编号还原为字符串。">
+      <span class="cw-chapter__index">第 3 章 / 共 5 章</span>
+<div class="lesson-section">
+      <h2 class="cw-chapter__title">编码与解码，互相验证</h2>
+<p class="ascii-badges"><span class="cw-badge">本地计算 · 无需联网</span></p>
+<p class="cw-chapter__desc">左边把字符串拆成字符编号，右边把编号还原为字符串。试试“Hello!”，再观察空格和大小写。</p>
+
+      <div class="converter-shell">
+        <div class="tool-tabs" role="tablist" aria-label="转换方向">
+          <button class="tool-tab active" id="encodeTab" type="button" role="tab" aria-selected="true" aria-controls="encodePanel" data-tooltab="encode"><span>TEXT → CODE</span><strong>字符串转数值</strong></button>
+          <button class="tool-tab" id="decodeTab" type="button" role="tab" aria-selected="false" aria-controls="decodePanel" data-tooltab="decode"><span>CODE → TEXT</span><strong>数值转字符串</strong></button>
+          <p class="tab-aside-note">本工具使用标准 ASCII 范围 0—127。数值之间请用空格或逗号分隔。</p>
+        </div>
+        <div class="converter-content">
+          <div class="converter-page" id="encodePanel" role="tabpanel" aria-labelledby="encodeTab">
+            <div class="field-head"><label for="textInput">输入 ASCII 字符串</label><span class="char-count" id="textCharCount">6 个字符</span></div>
+            <textarea class="textarea" id="textInput" maxlength="160" spellcheck="false">Hello!</textarea>
+            <div class="example-row"><span>快速示例</span><button class="example-btn" type="button" data-text-example="ABC">ABC</button><button class="example-btn" type="button" data-text-example="A a 0">A a 0</button><button class="example-btn" type="button" data-text-example="Hi, 2026!">Hi, 2026!</button><button class="example-btn" type="button" data-text-example="中文">试试中文</button></div>
+            <div class="error-message" id="encodeError" role="alert"></div>
+            <div class="results-head"><h4>逐字符拆解</h4><span class="tool-label">DEC / HEX / BIN</span></div>
+            <div class="char-cards" id="encodeCharCards"></div>
+            <div class="output-list">
+              <div class="output-row"><span>十进制</span><code id="decimalOutput">72 101 108 108 111 33</code><button class="copy-btn" type="button" data-copy="decimalOutput">复制</button></div>
+              <div class="output-row"><span>十六进制</span><code id="hexOutput">48 65 6C 6C 6F 21</code><button class="copy-btn" type="button" data-copy="hexOutput">复制</button></div>
+              <div class="output-row"><span>二进制</span><code id="binaryOutput">01001000 01100101 01101100 01101100 01101111 00100001</code><button class="copy-btn" type="button" data-copy="binaryOutput">复制</button></div>
+            </div>
+          </div>
+
+          <div class="converter-page" id="decodePanel" role="tabpanel" aria-labelledby="decodeTab" hidden>
+            <div class="field-head"><label for="numberInput">输入 ASCII 数值</label><select class="select" id="decodeBase" aria-label="输入数值的进制"><option value="dec">十进制</option><option value="hex">十六进制</option></select></div>
+            <textarea class="textarea" id="numberInput" spellcheck="false" placeholder="例如：72 101 108 108 111 33">72 101 108 108 111 33</textarea>
+            <div class="example-row"><span>快速示例</span><button class="example-btn" type="button" data-number-example="dec" data-value="65 66 67">十进制 ABC</button><button class="example-btn" type="button" data-number-example="hex" data-value="48 65 6C 6C 6F 21">十六进制 Hello!</button><button class="example-btn" type="button" data-number-example="dec" data-value="72 101 108 108 111 32 20320">超出范围</button></div>
+            <div class="error-message" id="decodeError" role="alert"></div>
+            <div class="results-head"><h4>还原结果</h4><button class="btn small secondary" id="sendBackBtn" type="button">送回字符串工具 ↗</button></div>
+            <div class="decode-result">
+              <div class="decode-box"><label for="decodeOutput">实际字符串（可复制）</label><textarea class="textarea" id="decodeOutput" readonly></textarea></div>
+              <div class="decode-box"><label>可见化预览（空格与控制符）</label><div class="escaped-preview" id="decodePreview"></div></div>
+            </div>
+            <div class="results-head"><h4>数值对照</h4><span class="tool-label">INPUT → CHAR</span></div>
+            <div class="char-cards" id="decodeCharCards"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </section>
+
+    <section class="cw-chapter" id="chinese-encoding" data-title="超出 127，中文怎样存" data-desc="Unicode 负责给全世界的字符编号；UTF-8、UTF-16 负责把编号变成实际字节。GBK 是另一套常见的中文编码方案。">
+      <span class="cw-chapter__index">第 4 章 / 共 5 章</span>
+<div class="lesson-section">
+      <h2 class="cw-chapter__title">超出 127，中文怎样存？</h2>
+<p class="ascii-badges"><span class="cw-badge">进阶 · 建议 12 分钟</span></p>
+<p class="cw-chapter__desc">先分清两件事：Unicode 负责给全世界的字符编号；UTF-8、UTF-16 负责把编号变成实际字节。GBK 则是另一套常见的中文编码方案。</p>
+
+      <div class="encoding-timeline" aria-label="字符编码发展简图">
+        <article class="time-item"><span class="year">1963 · ASCII</span><h3>英文字符够用</h3><p>7 位编号，覆盖英文、数字与控制符，不含中文。</p></article>
+        <article class="time-item"><span class="year">1980 · GB2312</span><h3>常用汉字入场</h3><p>收录常用简体汉字与符号，汉字通常用双字节表示。</p></article>
+        <article class="time-item"><span class="year">1995 · GBK</span><h3>扩充汉字容量</h3><p>兼容 GB2312，扩展更多汉字；英文 ASCII 字节保持兼容。</p></article>
+        <article class="time-item"><span class="year">今天 · Unicode</span><h3>全球字符统一编号</h3><p>UTF-8 用 1—4 字节表示一个 Unicode 码点，是网页常用编码。</p></article>
+      </div>
+
+      <div class="encoding-workbench">
+        <div class="encoding-controls">
+          <div><label for="unicodeInput">输入文字，观察每个字符的存储字节</label><input class="text-input mono" id="unicodeInput" value="A中国" maxlength="24" autocomplete="off" spellcheck="false"></div>
+          <div><label for="encodingSelect">选择编码方式</label><select class="select" id="encodingSelect"><option value="utf8">UTF-8</option><option value="utf16le">UTF-16 LE（小端）</option><option value="utf16be">UTF-16 BE（大端）</option><option value="gbk">GBK</option></select></div>
+        </div>
+        <div class="encoding-stage" id="encodingStage">
+          <div class="tool-label">01 / 选择一个字符，下方会解释它的 UTF-8 编码过程</div>
+          <div class="character-selector" id="unicodeCharTokens"></div>
+          <div class="tool-label">02 / 点击字节，查看内存中的十六进制与二进制</div>
+          <div class="encoding-summary" id="encodingSummary"></div>
+          <div class="memory-scroll"><div class="memory-strip" id="memoryStrip"></div></div>
+          <div id="encodingWarning"></div>
+          <div class="byte-inspector" id="byteInspector"><div class="byte-inspector-value">--</div><p>点击上方任意字节，这里会显示它的十进制、二进制以及所属字符。</p></div>
+          <div class="utf8-recipe">
+            <div class="recipe-head"><h4>UTF-8 是怎样拼出这些字节的？</h4><code id="recipeCharLabel">中 · U+4E2D</code></div>
+            <div class="recipe-flow">
+              <div class="recipe-codepoint"><span>Unicode 码点的有效二进制位</span><div class="recipe-binary" id="recipeCodepointBits"></div></div>
+              <div class="recipe-arrow" aria-hidden="true">→</div>
+              <div class="recipe-bytes"><span>分组填入 UTF-8 字节模板</span><div id="recipeByteLines"></div></div>
+            </div>
+            <p class="recipe-note" id="recipeNote"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mojibake-lab">
+        <div class="mojibake-copy">
+          <div class="eyebrow">为什么会看到乱码？</div>
+          <h3>字节没变，解读方式错了</h3>
+          <p>文件里保存的是字节，不一定同时保存编码名称。用 UTF-8 写入，却按 GBK 打开，同一串字节就会被解释成另一串文字。</p>
+          <p><strong>修复思路：</strong>先确认原始编码，再用相同编码解码，而不是反复手动修改乱码文字。</p>
+        </div>
+        <div class="mojibake-demo">
+          <div class="mojibake-controls"><input class="text-input" id="mojibakeText" value="中文编码" maxlength="20" aria-label="用于乱码实验的文字"><select class="select" id="wrongEncoding" aria-label="错误解读方式"><option value="gbk">误按 GBK 解读</option><option value="latin1">误按 Latin-1 解读</option></select></div>
+          <div class="mojibake-result"><span id="mojibakeLabel">UTF-8 字节被误读为</span><strong id="mojibakeResult">涓枃缂栫爜</strong><code id="mojibakeBytes"></code></div>
+          <div class="mojibake-actions"><button class="btn small" id="repairMojibake" type="button">按 UTF-8 正确解码</button><button class="btn small secondary" id="remakeMojibake" type="button">重新制造乱码</button></div>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="comparison-table">
+          <thead><tr><th>编码</th><th>字符编号来源</th><th>典型字节长度</th><th>需要记住的特点</th></tr></thead>
+          <tbody>
+            <tr><td>ASCII</td><td>ASCII</td><td>固定 1 字节</td><td>仅 0—127；UTF-8、GBK 中的 ASCII 字符仍保持原字节。</td></tr>
+            <tr><td>GBK</td><td>GBK 字符集</td><td>英文 1 字节，中文通常 2 字节</td><td>面向中文环境，不是 Unicode；无法表示所有世界字符。</td></tr>
+            <tr><td>UTF-8</td><td>Unicode 码点</td><td>1—4 字节，可变长</td><td>兼容 ASCII；常见汉字通常 3 字节；网页中很常见。</td></tr>
+            <tr><td>UTF-16</td><td>Unicode 码点</td><td>2 或 4 字节，可变长</td><td>基本平面字符用 2 字节；补充平面字符用 4 字节代理对。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </section>
+
+    <section class="cw-chapter" id="practice" data-title="六道题，检查是否真的会了" data-desc="不用背完整张表。理解字符、码点、编码和字节之间的关系，就掌握了最重要的部分。">
+      <span class="cw-chapter__index">第 5 章 / 共 5 章</span>
+<div class="lesson-section">
+      <h2 class="cw-chapter__title">六道题，检查是否真的会了</h2>
+<p class="ascii-badges"><span class="cw-badge">即时反馈</span></p>
+<p class="cw-chapter__desc">不用背完整张表。理解字符、码点、编码和字节之间的关系，就掌握了最重要的部分。</p>
+      <div class="quiz-shell">
+        <div class="quiz-top"><div class="quiz-score">当前得分 <strong id="quizScore">0</strong> / 6 · 已答 <span id="quizAnswered">0</span> 题</div><div class="progress-track" aria-hidden="true"><div class="progress-bar" id="quizProgress"></div></div></div>
+        <div class="quiz-grid">
+          <article class="quiz-question" data-answer="b"><h3><span class="question-no">Q1</span>标准 ASCII 一共定义了多少个字符编号？</h3><div class="quiz-options"><button class="quiz-option" data-option="a">A. 64 个</button><button class="quiz-option" data-option="b">B. 128 个</button><button class="quiz-option" data-option="c">C. 256 个</button></div><p class="quiz-explanation">标准 ASCII 使用 7 位，2⁷ = 128，所以编号范围是 0—127。</p></article>
+          <article class="quiz-question" data-answer="c"><h3><span class="question-no">Q2</span>字符 <code>A</code> 的 ASCII 编号 65，写成十六进制是？</h3><div class="quiz-options"><button class="quiz-option" data-option="a">A. 0x40</button><button class="quiz-option" data-option="b">B. 0x61</button><button class="quiz-option" data-option="c">C. 0x41</button></div><p class="quiz-explanation">65 = 4 × 16 + 1，因此是 0x41。0x61 对应小写 a。</p></article>
+          <article class="quiz-question" data-answer="a"><h3><span class="question-no">Q3</span>字符 <code>'1'</code> 和数值 1 的 ASCII 关系，哪项正确？</h3><div class="quiz-options"><button class="quiz-option" data-option="a">A. 字符 '1' 的编号是 49</button><button class="quiz-option" data-option="b">B. 字符 '1' 的编号就是 1</button><button class="quiz-option" data-option="c">C. 数字字符没有 ASCII 编号</button></div><p class="quiz-explanation">数字字符 0—9 的编号是 48—57，因此字符 '1' 对应 49（0x31）。</p></article>
+          <article class="quiz-question" data-answer="b"><h3><span class="question-no">Q4</span>关于 Unicode 与 UTF-8，哪项正确？</h3><div class="quiz-options"><button class="quiz-option" data-option="a">A. 它们是同一套固定双字节编码</button><button class="quiz-option" data-option="b">B. Unicode 分配码点，UTF-8 把码点编码成字节</button><button class="quiz-option" data-option="c">C. UTF-8 只能表示中文</button></div><p class="quiz-explanation">Unicode 是字符编号体系，UTF-8 是实现存储与传输的一种编码方式，能表示 Unicode 字符。</p></article>
+          <article class="quiz-question" data-answer="c"><h3><span class="question-no">Q5</span>常见汉字“中”在 UTF-8 中占几个字节？</h3><div class="quiz-options"><button class="quiz-option" data-option="a">A. 1 个</button><button class="quiz-option" data-option="b">B. 2 个</button><button class="quiz-option" data-option="c">C. 3 个</button></div><p class="quiz-explanation">“中”的码点是 U+4E2D，UTF-8 编码为 E4 B8 AD，共 3 字节。</p></article>
+          <article class="quiz-question" data-answer="a"><h3><span class="question-no">Q6</span>UTF-8 文件被误按 GBK 打开出现乱码，优先怎么做？</h3><div class="quiz-options"><button class="quiz-option" data-option="a">A. 改用 UTF-8 重新解码原字节</button><button class="quiz-option" data-option="b">B. 把每个乱码字符删除</button><button class="quiz-option" data-option="c">C. 随意反复另存为不同编码</button></div><p class="quiz-explanation">先用正确的编码解释原始字节。对已经损坏并覆盖保存的内容，可能需要从备份恢复。</p></article>
+        </div>
+        <div class="quiz-footer"><p id="quizMessage">选择答案后会显示解析。可以回到上方工具验证。</p><button class="btn secondary small" id="resetQuiz" type="button">重新作答</button></div>
+      </div>
+    </div>
+    </section>
+
+  </main>
+
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/ascii.js"></script>
+</body>
+</html>

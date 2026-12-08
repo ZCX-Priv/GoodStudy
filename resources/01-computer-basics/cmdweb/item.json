@@ -1,0 +1,7 @@
+{
+  "name": "命令行模拟练习",
+  "description": "虚拟 Windows 命令行与目录树",
+  "icon": "Terminal",
+  "order": 8,
+  "main": "index.html"
+}

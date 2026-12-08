@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网络安全攻击演示 - 交互式学习平台</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/cyber.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar">
+  <span class="cw-app__title"><i class="cw-icon" data-lucide="Shield"></i>网络安全攻击链演示平台</span>
+  <span class="cw-badge cw-badge--warn">教学仿真 · 选择攻击阶段和武器，在网络拓扑图上模拟真实的网络攻击场景</span>
+</header>
+
+<div class="cw-app__body theater">
+
+  <aside class="armory cw-app__scroll">
+    <h2 class="armory__title"><i class="cw-icon" data-lucide="Target"></i>攻击阶段</h2>
+
+      <div class="attack-phase" data-phase="reconnaissance">
+        <h3 class="phase__title"><i class="cw-icon" data-lucide="Search"></i>侦察阶段</h3>
+        <p class="phase__desc">收集目标信息，识别潜在攻击点</p>
+        <div class="weapon-grid">
+          <button type="button" class="weapon" data-weapon="nmap">Nmap扫描</button>
+          <button type="button" class="weapon" data-weapon="whois">Whois查询</button>
+          <button type="button" class="weapon" data-weapon="social">社会工程</button>
+          <button type="button" class="weapon" data-weapon="osint">开源情报</button>
+        </div>
+      </div>
+
+      <div class="attack-phase" data-phase="weaponization">
+        <h3 class="phase__title"><i class="cw-icon" data-lucide="Wrench"></i>武器化阶段</h3>
+        <p class="phase__desc">制作攻击载荷和恶意软件</p>
+        <div class="weapon-grid">
+          <button type="button" class="weapon" data-weapon="metasploit">Metasploit</button>
+          <button type="button" class="weapon" data-weapon="payload">定制载荷</button>
+          <button type="button" class="weapon" data-weapon="trojan">木马程序</button>
+          <button type="button" class="weapon" data-weapon="backdoor">后门程序</button>
+        </div>
+      </div>
+
+      <div class="attack-phase" data-phase="delivery">
+        <h3 class="phase__title"><i class="cw-icon" data-lucide="Mail"></i>投递阶段</h3>
+        <p class="phase__desc">将攻击载荷发送到目标系统</p>
+        <div class="weapon-grid">
+          <button type="button" class="weapon" data-weapon="phishing">钓鱼邮件</button>
+          <button type="button" class="weapon" data-weapon="usb">USB投递</button>
+          <button type="button" class="weapon" data-weapon="web">水坑攻击</button>
+          <button type="button" class="weapon" data-weapon="supply">供应链攻击</button>
+        </div>
+      </div>
+
+      <div class="attack-phase" data-phase="exploitation">
+        <h3 class="phase__title"><i class="cw-icon" data-lucide="Zap"></i>利用阶段</h3>
+        <p class="phase__desc">执行攻击代码，获得初始访问权限</p>
+        <div class="weapon-grid">
+          <button type="button" class="weapon" data-weapon="cve">CVE漏洞</button>
+          <button type="button" class="weapon" data-weapon="buffer">缓冲区溢出</button>
+          <button type="button" class="weapon" data-weapon="sql">SQL注入</button>
+          <button type="button" class="weapon" data-weapon="xss">XSS攻击</button>
+        </div>
+      </div>
+
+      <div class="attack-phase" data-phase="installation">
+        <h3 class="phase__title"><i class="cw-icon" data-lucide="Settings"></i>安装阶段</h3>
+        <p class="phase__desc">在目标系统中安装持久化工具</p>
+        <div class="weapon-grid">
+          <button type="button" class="weapon" data-weapon="rootkit">Rootkit</button>
+          <button type="button" class="weapon" data-weapon="service">服务安装</button>
+          <button type="button" class="weapon" data-weapon="registry">注册表修改</button>
+          <button type="button" class="weapon" data-weapon="scheduled">计划任务</button>
+        </div>
+      </div>
+
+      <div class="attack-phase" data-phase="command">
+        <h3 class="phase__title"><i class="cw-icon" data-lucide="Gamepad2"></i>命令控制</h3>
+        <p class="phase__desc">建立远程控制通道</p>
+        <div class="weapon-grid">
+          <button type="button" class="weapon" data-weapon="c2">C2服务器</button>
+          <button type="button" class="weapon" data-weapon="dns">DNS隧道</button>
+          <button type="button" class="weapon" data-weapon="http">HTTP隧道</button>
+          <button type="button" class="weapon" data-weapon="p2p">P2P通信</button>
+        </div>
+      </div>
+
+      <div class="attack-phase" data-phase="lateral">
+        <h3 class="phase__title"><i class="cw-icon" data-lucide="GitMerge"></i>横向移动</h3>
+        <p class="phase__desc">在网络内部扩展访问权限</p>
+        <div class="weapon-grid">
+          <button type="button" class="weapon" data-weapon="pass">Pass-the-Hash</button>
+          <button type="button" class="weapon" data-weapon="rdp">RDP暴破</button>
+          <button type="button" class="weapon" data-weapon="smb">SMB利用</button>
+          <button type="button" class="weapon" data-weapon="wmi">WMI执行</button>
+        </div>
+      </div>
+
+      <div class="attack-phase" data-phase="privilege">
+        <h3 class="phase__title"><i class="cw-icon" data-lucide="ArrowUp"></i>权限提升</h3>
+        <p class="phase__desc">获得更高级别的系统权限</p>
+        <div class="weapon-grid">
+          <button type="button" class="weapon" data-weapon="uac">UAC绕过</button>
+          <button type="button" class="weapon" data-weapon="token">令牌窃取</button>
+          <button type="button" class="weapon" data-weapon="kernel">内核漏洞</button>
+          <button type="button" class="weapon" data-weapon="dll">DLL劫持</button>
+        </div>
+      </div>
+
+      <div class="attack-phase" data-phase="exfiltration">
+        <h3 class="phase__title"><i class="cw-icon" data-lucide="ArrowRight"></i>数据窃取</h3>
+        <p class="phase__desc">提取和传输敏感数据</p>
+        <div class="weapon-grid">
+          <button type="button" class="weapon" data-weapon="ftp">FTP传输</button>
+          <button type="button" class="weapon" data-weapon="email">邮件窃取</button>
+          <button type="button" class="weapon" data-weapon="cloud">云存储</button>
+          <button type="button" class="weapon" data-weapon="steganography">隐写术</button>
+        </div>
+      </div>
+
+    <button type="button" class="cw-btn reset-btn" onclick="resetDemo()"><i class="cw-icon" data-lucide="RefreshCw"></i> 重置演示</button>
+  </aside>
+
+  <section class="cw-stage">
+    <div class="cw-topo cw-topo--sim" id="topology">
+
+      <!-- 网络段标识 -->
+      <div class="network-segment dmz-segment">
+        <div class="segment-label">DMZ区域</div>
+      </div>
+      <div class="network-segment internal-segment">
+        <div class="segment-label">办公网络</div>
+        <div class="segment-note"><i class="cw-icon" data-lucide="Flame"></i>防火墙保护</div>
+      </div>
+      <div class="network-segment database-segment">
+        <div class="segment-label">服务器区域</div>
+        <div class="segment-note"><i class="cw-icon" data-lucide="Flame"></i>防火墙保护</div>
+      </div>
+
+      <!-- 网络节点 -->
+        <div class="network-node cw-topo__node node-internet" data-node="internet" title="互联网">
+          <i class="cw-icon" data-lucide="Globe"></i>
+          <span class="cw-topo__label">互联网</span>
+        </div>
+
+        <div class="network-node cw-topo__node node-firewall" data-node="firewall" title="Firewall - 防火墙">
+          <i class="cw-icon" data-lucide="Flame"></i>
+          <span class="cw-topo__label">防火墙</span>
+        </div>
+
+        <div class="network-node cw-topo__node node-router" data-node="router" title="Router - 路由器">
+          <i class="cw-icon" data-lucide="Radio"></i>
+          <span class="cw-topo__label">路由器</span>
+        </div>
+
+        <div class="network-node cw-topo__node node-dmz" data-node="dmz-server" title="DMZ Web Server - DMZ网站服务器">
+          <i class="cw-icon" data-lucide="Server"></i>
+          <span class="cw-topo__label">Web服务器</span>
+        </div>
+
+        <div class="network-node cw-topo__node node-internal" data-node="internal-server" title="Internal File Server - 内部文件服务器">
+          <i class="cw-icon" data-lucide="Folder"></i>
+          <span class="cw-topo__label">文件服务器</span>
+        </div>
+
+        <div class="network-node cw-topo__node node-database" data-node="database-server" title="Database Server - 数据库服务器">
+          <i class="cw-icon" data-lucide="Database"></i>
+          <span class="cw-topo__label">数据库服务器</span>
+        </div>
+
+        <div class="network-node cw-topo__node node-admin" data-node="admin-pc" title="Admin Workstation - 管理员工作站">
+          <i class="cw-icon" data-lucide="Laptop"></i>
+          <span class="cw-topo__label">管理员PC</span>
+        </div>
+
+        <div class="network-node cw-topo__node node-user" data-node="user-pc" title="User Workstation - 用户工作站">
+          <i class="cw-icon" data-lucide="User"></i>
+          <span class="cw-topo__label">用户PC</span>
+        </div>
+
+      <!-- 状态面板 -->
+      <div class="status-panel">
+        <h3 class="status-panel__title"><i class="cw-icon" data-lucide="Search"></i>攻击状态</h3>
+        <div class="status-line" id="current-phase">当前阶段: 未选择</div>
+        <div class="status-line" id="selected-weapon">选择武器: 未选择</div>
+        <div class="status-line" id="target-node">目标节点: 点击选择目标</div>
+        <div class="debug-info" id="debug-info"></div>
+
+        <div class="attack-log">
+          <h4 class="attack-log__title"><i class="cw-icon" data-lucide="FileText"></i>攻击日志</h4>
+          <div id="log-entries"></div>
+        </div>
+      </div>
+
+      <!-- 概念提示框 -->
+      <div class="concept-tooltip" id="tooltip"></div>
+    </div>
+  </section>
+
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/cyber.js"></script>
+</body>
+</html>

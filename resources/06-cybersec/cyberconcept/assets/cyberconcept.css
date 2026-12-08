@@ -1,0 +1,122 @@
+/* 网络攻防概念详解课件私有样式：通用件全部来自 _shared/courseware-kit.css
+   规范：无硬编码色值/字号；不写 flex gap、渐变、彩色阴影（docs/01-tokens.md、docs/05-chrome80.md） */
+
+/* 页头与选项卡的图标 */
+.cw-title .cw-icon {
+  margin-right: var(--sp-2);
+  color: var(--accent);
+}
+
+.cw-tabs__tab .cw-icon {
+  margin-right: var(--sp-1);
+}
+
+.cw-tabs__panel h2 .cw-icon {
+  margin-right: var(--sp-2);
+  color: var(--text-dim);
+}
+
+/* 面板内纵向节奏：kit 只作用于 .cw-body 的直接子级 */
+.cw-tabs__panel > * + * {
+  margin-top: var(--sp-5);
+}
+
+/* 面板标题是面板的第一个子元素，抹掉 .cw-body h2 的上边距 */
+.cw-tabs__panel > h2:first-child {
+  margin-top: 0;
+}
+
+/* 卡片正文：块与块之间留一档；小标题紧贴其后的列表 */
+.cw-card__body > * + * {
+  margin-top: var(--sp-4);
+}
+
+.cw-card__body > .ci-sub + * {
+  margin-top: var(--sp-2);
+}
+
+.cw-card__title .cw-icon,
+.cw-callout__title .cw-icon {
+  margin-right: var(--sp-2);
+  color: var(--text-dim);
+}
+
+/* 卡片内小标题（设备功能 / 易遭受的攻击 / 攻击目的 / 阶段作用…） */
+.ci-sub {
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.ci-sub .cw-icon {
+  flex-shrink: 0;
+  margin-right: var(--sp-1);
+  color: var(--accent);
+}
+
+/* 阶段卡与武器组的一句话说明 */
+.ci-desc {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+/* 攻击链 7 步：徽标 + 箭头，换行靠 flex-wrap，间距靠 margin（不用 flex gap） */
+.ci-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.ci-flow__step {
+  padding: var(--sp-1) var(--sp-3);
+  margin-right: var(--sp-2);
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--accent-fg);
+  background-color: var(--accent-fill);
+  border-radius: var(--radius-sm);
+}
+
+.ci-flow .cw-icon {
+  margin-right: var(--sp-2);
+  margin-bottom: var(--sp-1);
+  color: var(--text-faint);
+}
+
+/* 武器卡的「应用场景」块 */
+.ci-scenario {
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+.ci-scenario strong {
+  color: var(--text);
+}
+
+/* 武器组：标题、说明、四张卡、搭配关系 */
+.ci-group > * + * {
+  margin-top: var(--sp-4);
+}
+
+/* 武器组标题比卡名高一级，保持「阶段 → 武器」的层次 */
+.ci-group > h3 {
+  font-size: var(--fs-xl);
+}
+
+.ci-group > h3 .cw-icon {
+  margin-right: var(--sp-2);
+  color: var(--text-dim);
+}
+
+.ci-group + .ci-group {
+  margin-top: var(--sp-7);
+}

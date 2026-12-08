@@ -1,0 +1,8 @@
+{
+  "name": "计算机发展史",
+  "description": "四代技术演进与三条分类主线",
+  "icon": "History",
+  "order": 1,
+  "main": "index.html",
+  "chapters": "auto"
+}

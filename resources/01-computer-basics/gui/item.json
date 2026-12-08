@@ -1,0 +1,8 @@
+{
+  "name": "窗口",
+  "description": "图形界面与对话框交互探索",
+  "icon": "Presentation",
+  "order": 6,
+  "main": "index.html",
+  "chapters": "auto"
+}

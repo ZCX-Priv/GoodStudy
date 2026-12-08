@@ -1,0 +1,174 @@
+/* APT 攻击链课件私有样式
+   setBadge() 通过 JS 写 style.backgroundColor = 'var(--defender-*)'，
+   四个变量名必须在页面 :root 可解析 —— 这里映射到设计系统语义色。 */
+
+:root {
+  --defender-safe: var(--ok);
+  --defender-warn: var(--warn);
+  --defender-alert: var(--danger);
+  --defender-danger: var(--danger);
+}
+
+/* ---------- 时间线 ---------- */
+.apt-time {
+  flex-shrink: 0;
+  max-height: none;
+  margin-bottom: var(--sp-3);
+}
+
+.apt-time__body {
+  padding: var(--sp-1) var(--sp-3);
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--sim-warn);
+}
+
+/* ---------- 红队终端 ---------- */
+.apt-atk {
+  max-height: none;
+  height: 100%;
+}
+
+.apt-atk__body {
+  font-size: var(--fs-sm);
+}
+
+.apt-atk__body .cw-term__line + .cw-term__line {
+  margin-top: 2px;
+}
+
+.apt-cmd {
+  color: var(--sim-fg);
+}
+
+.apt-out {
+  color: var(--sim-ok);
+}
+
+.apt-ok {
+  color: var(--sim-ok);
+  font-weight: 600;
+}
+
+.apt-alert {
+  color: var(--sim-danger);
+}
+
+/* 单次高亮，不做无限闪烁 */
+.pulse {
+  animation: aptPulse 1.2s ease 1;
+}
+
+@keyframes aptPulse {
+  0% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ---------- 蓝队大屏 ---------- */
+.apt-def {
+  padding-right: var(--sp-1);
+}
+
+.apt-def__title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--text);
+  margin-bottom: var(--sp-3);
+}
+
+.apt-def__title .cw-icon {
+  margin-right: var(--sp-1);
+  color: var(--text-dim);
+}
+
+.apt-def__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+.apt-span2 {
+  grid-column: 1 / -1;
+}
+
+.cw-card__title .cw-icon {
+  margin-right: var(--sp-1);
+  color: var(--text-dim);
+}
+
+.apt-row {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text);
+}
+
+.apt-meta {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+/* 状态徽标：底色由 JS 写内联 --defender-*；文字色跟随主题底色反相，
+   白昼是白字压深块，夜间是深字压浅块，两套主题都过对比度 */
+.status-badge {
+  display: inline-block;
+  padding: 1px var(--sp-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: var(--lh-normal);
+  color: var(--bg-main);
+  background-color: var(--defender-safe);
+  border-radius: var(--radius-sm);
+  transition: background-color 0.5s;
+}
+
+.apt-log {
+  height: 150px;
+  max-height: 150px;
+  margin-top: var(--sp-2);
+}
+
+/* ---------- 控制条 ---------- */
+.apt-controls {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+}
+
+.apt-controls .cw-btn + .cw-btn {
+  margin-left: var(--sp-3);
+}
+
+.cw-btn .cw-icon {
+  margin-right: var(--sp-1);
+}
+
+/* #resetBtn 初值由类提供，JS 仍用 style.display 覆盖 */
+.apt-reset {
+  display: none;
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 820px) {
+  .apt-atk {
+    height: 320px;
+    max-height: 320px;
+  }
+
+  .apt-def__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .apt-span2 {
+    grid-column: auto;
+  }
+}

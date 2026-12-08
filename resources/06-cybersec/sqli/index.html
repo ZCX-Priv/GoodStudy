@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>绿洲国际大酒店 - 前台客房查询系统</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/sqli.css">
+<script src="../../_shared/theme-boot.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar">
+  <span class="cw-app__title"><i class="cw-icon" data-lucide="Building"></i>绿洲国际大酒店 - 前台客房查询系统</span>
+  <span class="cw-badge cw-badge--warn">教学仿真 · 内部系统，请规范操作</span>
+</header>
+
+<div class="cw-app__body cw-app__scroll">
+  <section class="sim-panel">
+
+    <div class="cw-field-row">
+      <input class="cw-field__input" type="text" id="guestName" placeholder="请输入入住客人姓名 (如: 张三)" onkeypress="handleEnter(event)">
+      <button type="button" class="cw-btn cw-btn--primary" onclick="queryDatabase()">检索记录</button>
+    </div>
+
+    <!-- 用于教学演示：实时显示后台拼接的SQL语句 -->
+    <div class="cw-term">
+      <div class="cw-term__bar">
+        <span class="cw-term__title">SQL 调试控制台</span>
+        <span class="cw-term__meta">oasis-db:3306</span>
+      </div>
+      <div class="cw-term__body" id="sqlBody">
+        <div class="cw-term__line cw-term__line--dim">[系统日志] 等待查询指令...</div>
+        <div class="cw-term__line">&gt; 执行的SQL语句:</div>
+      </div>
+    </div>
+
+    <div class="cw-table-wrap">
+      <table class="cw-table">
+        <thead>
+          <tr>
+            <th>房间号</th>
+            <th>客人姓名</th>
+            <th>身份证号 (脱敏)</th>
+            <th>入住时间</th>
+            <th>离店时间</th>
+            <th>当前状态</th>
+          </tr>
+        </thead>
+        <tbody id="dataTable">
+          <tr>
+            <td colspan="6" class="cell-note">请在上方输入姓名进行检索</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/sqli.js"></script>
+</body>
+</html>

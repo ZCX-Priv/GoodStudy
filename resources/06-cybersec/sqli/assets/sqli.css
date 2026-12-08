@@ -1,0 +1,33 @@
+/* SQL 注入课件私有样式：业务面板专用，通用件全部来自 _shared/courseware-kit.css
+   规范：无硬编码色值/字号，一切取令牌；详见 docs/03-components.md */
+
+.sim-panel {
+  padding: var(--sp-4);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.sim-panel > * + * {
+  margin-top: var(--sp-4);
+}
+
+/* 标题图标与文字之间的呼吸位（flex gap 在 Chrome 80 不可用） */
+.cw-app__title .cw-icon {
+  margin-right: var(--sp-2);
+}
+
+/* 终端在单屏仿真里不需要那么高 */
+.cw-term {
+  max-height: 170px;
+}
+
+/* 表格内的说明行（空态、错误态） */
+.cell-note {
+  text-align: center;
+  color: var(--text-dim);
+}
+
+.cell-note--danger {
+  color: var(--danger);
+}

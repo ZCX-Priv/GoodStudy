@@ -1,0 +1,8 @@
+{
+  "name": "内存显示布局二",
+  "description": "分段的另一种呈现方式",
+  "icon": "Blocks",
+  "order": 2,
+  "main": "index.html",
+  "chapters": "auto"
+}
