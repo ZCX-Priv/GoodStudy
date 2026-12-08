@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/precompress.mjs",
+    "build": "tsc --noEmit && node scripts/check-boot-tokens.mjs && vite build",
+    "build:nginx": "npm run build && node scripts/precompress.mjs",
     "precompress": "node scripts/precompress.mjs",
+    "check:tokens": "node scripts/check-boot-tokens.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "scaffold": "bun scripts/scaffold-resources.ts"

@@ -4,8 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>交互式课件</title>
+    <!-- 品牌图标的唯一产物只加载一次：
+         preload 在最前面发起请求，下面的 favicon 与首屏 boot 里的 <img> 都会命中
+         这同一次传输（Vite 会把 href 改写成 /assets/icon-<hash>.svg）。 -->
+    <link rel="preload" as="image" href="./icon.svg" />
     <!-- 与侧栏/首页同一个 icon.svg（Chrome 80 起支持 SVG favicon） -->
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+
     <script>
       /* 首屏前定主题，避免闪白。刻意用 ES5 写法。 */
       (function () {
@@ -17,9 +22,409 @@
         document.documentElement.setAttribute('data-theme', t);
       })();
     </script>
+
+    <!-- ====================================================================
+         首屏加载页（boot）的内联样式。
+
+         为什么必须内联：JS 包还没到，任何 React 组件都来不及显示；而外部 CSS 是
+         render-blocking 的，等它到达就已经不是"首帧"了。只有内联 HTML+CSS 能在
+         第一帧就画出这一层。
+
+         为什么带 6 个 --boot-* 镜像值：内联样式无法引用尚未下载的 tokens.css，
+         而用 var(--x, 字面量) 兜底等于把硬编码写进回退值 —— 那正是「先白后黑」的来源。
+         这 6 个值与 tokens.css 逐项一致，由 scripts/check-boot-tokens.mjs 在构建期强校验。
+         改令牌必须同步这里，否则 build 直接失败。
+         ==================================================================== -->
+    <style>
+      /* 令牌镜像：白昼 */
+      :root {
+        --boot-bg: #ffffff;          /* tokens --bg-main */
+        --boot-text: #232019;        /* tokens --text    */
+        --boot-dim: #6e6a61;         /* tokens --text-dim */
+        --boot-track: #e8e5dc;       /* tokens --hover   */
+        --boot-accent: #2a6fbb;      /* tokens --accent  */
+        --boot-on-accent: #ffffff;   /* tokens --accent-fg */
+      }
+      /* 令牌镜像：夜间（选择器与 tokens.css 的 :root[data-theme="dark"] 同义） */
+      html[data-theme='dark'] {
+        --boot-bg: #181a1e;
+        --boot-text: #dedcd6;
+        --boot-dim: #8b8880;
+        --boot-track: #2c2f36;
+        --boot-accent: #7fb0e8;
+        --boot-on-accent: #ffffff;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+      }
+
+      /* body 底色也用镜像值：首帧之前 #root 是空的，这里就是用户看到的全部 */
+      body {
+        background-color: var(--boot-bg);
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      /* 整层铺满视口。z-index 只在 React 挂载之前有意义（挂载后 #root 在下面） */
+      #boot {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        /* 视觉重心略高于正中，与课件遮罩同一手法 */
+        padding-bottom: 6vh;
+        background-color: var(--boot-bg);
+        font-family: 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', 'Heiti SC', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        transition: opacity 200ms ease;
+      }
+
+      /* 基态就写 0：淡出动画被掐掉（后台标签/低端机）时也不会停在实色 */
+      #boot.boot--off {
+        opacity: 0;
+      }
+
+      /* 层 1：品牌图标，呼吸。不旋转 —— 方形 logo 转起来图形朝向会乱跳 */
+      .boot__mark {
+        display: block;
+        width: 88px;
+        height: 88px;
+        margin-bottom: 24px;
+        transform-origin: center;
+        animation: boot-breathe 2.4s ease infinite alternate;
+      }
+      .boot__logo {
+        display: block;
+        width: 88px;
+        height: 88px;
+        object-fit: contain;
+      }
+      @keyframes boot-breathe {
+        from { transform: scale(1); }
+        to { transform: scale(1.045); }
+      }
+
+      /* 层 2：标题行 —— 图标与进度条之间，让这一层有主语 */
+      .boot__label {
+        margin-bottom: 18px;
+        font-size: 16px;
+        line-height: 1.35;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--boot-text);
+        white-space: nowrap;
+      }
+
+      /* 层 3：真实进度条。280×4 与课件遮罩同一比例。
+         填充用 scaleX 而不是 width：width 改动会重排，且宽度过渡要靠主线程 tick，
+         加载吃紧时会被拖住；scaleX 走合成层。 */
+      .boot__track {
+        position: relative;
+        display: block;
+        width: 280px;
+        height: 4px;
+        border-radius: 2px;
+        background-color: var(--boot-track);
+        overflow: hidden;
+      }
+      .boot__fill {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 2px;
+        background-color: var(--boot-accent);
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+        /* 高光只能跑在已完成那一段里，跑到空白区就等于假装进度 */
+        overflow: hidden;
+        will-change: transform;
+        /* 120ms 的短过渡：数字是步进的（每 tick 一次），条子跟着平滑滑动。
+           首屏结束时主线程已空，这段过渡能跑完；不靠它表达进度，快慢仍由数字决定。 */
+        transition: transform 120ms linear;
+      }
+      /* 活在已完成段内的高光：数字在极慢网络下逼近上限时会变慢，
+         这层流光始终在跑 —— 唯一不撒谎的 liveness 手段（只动，不推进长度） */
+      .boot__fill::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 34px;
+        background-color: var(--boot-on-accent);
+        opacity: 0.32;
+        transform: translateX(-34px);
+        animation: boot-sheen 1.8s linear infinite;
+      }
+      @keyframes boot-sheen {
+        from { transform: translateX(-34px); }
+        to { transform: translateX(280px); }
+      }
+
+      /* 层 4：字幕「加载中 · N%」。数字用等宽字体 + 定宽盒子，9%→10%→100% 不左右跳 */
+      .boot__words {
+        margin-top: 16px;
+        font-size: 13px;
+        line-height: 20px;
+        letter-spacing: 0.02em;
+        color: var(--boot-dim);
+        white-space: nowrap;
+      }
+      .boot__pct {
+        display: inline-block;
+        width: 44px;
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 12.5px;
+        text-align: left;
+      }
+
+      /* 失败态：明确文案 + 可点的重试，不做一个永远转的假动画 */
+      .boot__retry {
+        margin-top: 20px;
+        font-size: 13px;
+        color: var(--boot-dim);
+      }
+      .boot__retry button {
+        margin-left: 4px;
+        padding: 4px 12px;
+        font: inherit;
+        color: var(--boot-text);
+        background: none;
+        border: 1px solid var(--boot-track);
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .boot__retry button:hover {
+        border-color: var(--boot-accent);
+        color: var(--boot-accent);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .boot__mark { animation: none; }
+        .boot__fill::after { display: none; }
+        .boot__fill { transition: none; }
+        #boot { transition-duration: 0.01ms; }
+      }
+    </style>
   </head>
   <body>
+    <div id="boot" role="status" aria-label="正在加载交互式课件">
+      <div class="boot__mark" aria-hidden="true">
+        <img class="boot__logo" src="./icon.svg" alt="" />
+      </div>
+      <div class="boot__label" aria-hidden="true">交互式课件</div>
+      <div class="boot__track" aria-hidden="true">
+        <div class="boot__fill" id="boot-fill"></div>
+      </div>
+      <div class="boot__words" aria-hidden="true">
+        加载中 · <span class="boot__pct" id="boot-pct">0%</span>
+      </div>
+      <div class="boot__retry" id="boot-retry" hidden>
+        加载超时，<button type="button" id="boot-reload">重新加载</button>
+      </div>
+    </div>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+
+    <!-- ====================================================================
+         首屏进度引擎（ES5）。三条硬规则，专门用来掐掉「冲上某个大数字再卡住」：
+
+         1) 里程碑只能由**真实事件**抬高（target）。没有可测对象时一律算「未达成」，
+            绝不因为"没东西可数"就推算出大数字。
+         2) 段内缓动严格封顶在**下一个未达成里程碑 - 1**（cap）。屏幕上任何时刻的
+            数字都小于下一个真实里程碑 → 结构上不可能虚报，也不可能冲到 80 再干等。
+         3) 永不静止：每个 tick 至少 +0.25（约 1.5%/s），所以慢网时数字一直在动；
+            剩余量乘 0.08 负责「先快后慢」。
+
+         100% 只在真实首帧绘制之后由 finish() 给出，然后淡出移除。
+         主模块执行/React 提交/首帧绘制三个里程碑由 src/main.tsx 上报。
+         ==================================================================== -->
+    <script>
+      (function () {
+        'use strict';
+
+        var MILE = { shown: 8, styled: 22, module: 58, commit: 82, paint: 96, done: 100 };
+        var TICK_MS = 160;
+        var MIN_VISIBLE_MS = 260;
+        var FADE_MS = 200;
+        var TIMEOUT_MS = 18000;
+
+        var el = document.getElementById('boot');
+        var fillEl = document.getElementById('boot-fill');
+        var pctEl = document.getElementById('boot-pct');
+        var retryEl = document.getElementById('boot-retry');
+        var reloadEl = document.getElementById('boot-reload');
+        if (!el || !fillEl || !pctEl) return;
+
+        /* cur = 屏幕上的值（小数，显示时向下取整）；target = 已到达的最高真实里程碑 */
+        var cur = 0;
+        var target = 0;
+        var timer = null;
+        var timeoutTimer = null;
+        var finished = false;
+        var shownAt = Date.now();
+
+        function nextMilestone(v) {
+          if (v < MILE.styled) return MILE.styled;
+          if (v < MILE.module) return MILE.module;
+          if (v < MILE.commit) return MILE.commit;
+          if (v < MILE.paint) return MILE.paint;
+          return MILE.done;
+        }
+
+        function render() {
+          /* 向下取整：显示值永远不超过真实完成度 */
+          var v = Math.floor(cur);
+          if (v < 0) v = 0;
+          if (v > 100) v = 100;
+          pctEl.textContent = v + '%';
+          fillEl.style.transform = 'scaleX(' + v / 100 + ')';
+        }
+
+        function tick() {
+          if (finished) return;
+          if (cur < target) {
+            /* 朝已到达的真实目标追赶：避免台阶式跳变，但要跟得上事件密度 */
+            cur = Math.min(target, cur + Math.max((target - cur) * 0.28, 1.2));
+          } else {
+            var cap = nextMilestone(target) - 1;
+            if (cur < cap) cur = Math.min(cap, cur + Math.max((cap - cur) * 0.08, 0.25));
+          }
+          render();
+        }
+
+        function start() {
+          if (timer !== null) return;
+          timer = window.setInterval(tick, TICK_MS);
+          tick();
+        }
+
+        function stop() {
+          if (timer === null) return;
+          window.clearInterval(timer);
+          timer = null;
+        }
+
+        /** 上报一个真实里程碑（只会抬高，不会降低） */
+        function mark(name) {
+          if (finished) return;
+          var v = MILE[name];
+          if (typeof v !== 'number') return;
+          if (v > target) {
+            target = v;
+            tick();
+          }
+        }
+
+        /** 首帧已绘制：收尾。
+         *  不直接瞬跳到 100 —— 数字可能还在 20~50（真实事件在 100ms 内密集到达时，
+         *  显示值来不及追）。用 50ms × 最多 8 步的快追把最后一段跑完，观感是冲线而不是跳变。
+         */
+        function finish() {
+          if (finished) return;
+          finished = true;
+          stop();
+          if (timeoutTimer !== null) {
+            window.clearTimeout(timeoutTimer);
+            timeoutTimer = null;
+          }
+          target = MILE.done;
+
+          var steps = 0;
+          function chase() {
+            if (cur < MILE.done && steps < 8) {
+              cur = Math.min(MILE.done, cur + Math.max((MILE.done - cur) * 0.35, 2.5));
+              render();
+              steps += 1;
+              window.setTimeout(chase, 50);
+              return;
+            }
+            cur = MILE.done;
+            render();
+            fadeOut();
+          }
+
+          function fadeOut() {
+            var wait = MIN_VISIBLE_MS - (Date.now() - shownAt);
+            if (wait < 0) wait = 0;
+            window.setTimeout(function () {
+              el.className = 'boot--off';
+              window.setTimeout(function () {
+                if (el.parentNode) el.parentNode.removeChild(el);
+              }, FADE_MS);
+            }, wait);
+          }
+
+          chase();
+        }
+
+        /** 超时：给明确文案 + 可点的重试，不再无限转 */
+        function timeout() {
+          if (finished) return;
+          stop();
+          if (retryEl) retryEl.hidden = false;
+        }
+
+        if (reloadEl) {
+          reloadEl.onclick = function () {
+            window.location.reload();
+          };
+        }
+
+        /* 对外接口：mark/finish 由 src/main.tsx 调用；__* 只用于验收采样 */
+        window.__boot = {
+          mark: mark,
+          finish: finish,
+          __state: function () {
+            return { cur: cur, target: target, text: pctEl.textContent, finished: finished };
+          },
+          __tick: function (n) {
+            var i = 0;
+            for (i = 0; i < (n || 1); i += 1) tick();
+          },
+          __forceTimeout: timeout
+        };
+
+        /* 第一个里程碑：这一层已经在屏幕上了 */
+        mark('shown');
+        render();
+        start();
+
+        /* 样式表就绪（tokens.css 打进 index-*.css，能读到 --bg-cat 说明已生效）。
+           只探一次；没探到就交给下一次 tick，不阻塞。 */
+        (function probeStyle() {
+          var tries = 0;
+          function check() {
+            if (finished) return;
+            var cs = window.getComputedStyle ? window.getComputedStyle(document.documentElement) : null;
+            var v = cs ? (cs.getPropertyValue('--bg-cat') || '').replace(/^\s+|\s+$/g, '') : '';
+            if (v) {
+              mark('styled');
+              return;
+            }
+            tries += 1;
+            if (tries < 40) window.setTimeout(check, 50);
+          }
+          check();
+        })();
+
+        timeoutTimer = window.setTimeout(timeout, TIMEOUT_MS);
+      })();
+    </script>
   </body>
 </html>

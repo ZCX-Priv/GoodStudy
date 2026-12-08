@@ -21,6 +21,14 @@
 #                                        保持下面 brotli_static 注释，否则
 #                                        nginx 会因 unknown directive 起不来。
 #
+# 【构建口径（2026-12-08 起）】
+#   默认 `npm run build` 已不再生成 .gz/.br —— 发布目标改成 Netlify 之后，这套预压缩
+#   在它那里用不上（Netlify 自带 Brotli），只会让产物多 17.6 MB、构建多花约 45 秒。
+#   用本配置部署 nginx 时，必须改用：
+#       npm run build:nginx        （= npm run build + node scripts/precompress.mjs）
+#   否则下面的 gzip_static / brotli_static 找不到 .gz/.br，会退化成实时 gzip。
+#   dist/_headers 是给 Netlify 看的，nginx 会当一个普通静态文件，无副作用。
+#
 # 【与 scripts/precompress.mjs 的配合（必须成对理解）】
 #   构建后脚本在 dist/ 里为每个可压缩文件生成两个“同路径追加扩展名”的变体：
 #       dist/index.html          -> dist/index.html.gz        / index.html.br

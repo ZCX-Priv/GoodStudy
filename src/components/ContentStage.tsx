@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BRAND_ICON } from '../lib/brandIcon';
 import { LoadingVeil } from './LoadingVeil';
-import { LoadTracker } from '../lib/loadProgress';
 import type { OpenTab, ThemeName } from '../types';
 
 /**
@@ -27,16 +26,11 @@ const READY_TIMEOUT_MS = 1200;
 /**
  * 总兜底：从 iframe **挂载**起算，不看有没有 load。
  *
- * 上一版只在 onLoad 里挂兜底定时器 —— 一旦连接挂起、或被 404 循环拖住导致 load 永不
- * 触发，`loaded` 永远是 false，遮罩就永久停在屏幕上，用户只能关标签。这是真实的
- * 「进度卡死」，与本次「不要卡死」的要求直接冲突，所以兜底必须从挂载那一刻开始。
- * 15s 足够覆盖最大的 CyberChef（本地 58 MB）在慢盘上的首次加载。
+ * 只在 onLoad 里挂兜底有一个致命缺口：一旦连接挂起、或被重定向循环拖住导致 load
+ * 永不触发，`loaded` 永远是 false，遮罩就永久停在屏幕上，用户只能关标签。
+ * 所以兜底必须从挂载那一刻开始。15s 足够覆盖最大的 CyberChef（本地 58 MB）慢盘首载。
  */
 const TOTAL_TIMEOUT_MS = 15000;
-
-/** 进度采样频率：活动标签密一点，后台标签疏一点（后台的基本没有人在看百分比） */
-const ACTIVE_INTERVAL_MS = 120;
-const IDLE_INTERVAL_MS = 300;
 
 interface ContentStageProps {
   tabs: OpenTab[];
@@ -54,30 +48,6 @@ function markTrue(prev: Record<string, boolean>, key: string): Record<string, bo
   return next;
 }
 
-function isTransparent(color: string): boolean {
-  return !color || color === 'transparent' || color === 'rgba(0, 0, 0, 0)';
-}
-
-/**
- * 读课件首屏的真实底色。只读一次、只在同源时有效：
- * 遮罩底色（--bg-cat）与课件底色若不同源，淡出那 200ms 就是「白底遮罩 → 深色内容」
- * 的硬边。拿不到（跨域/透明）就返回空串，遮罩保持令牌色，不做任何猜测。
- */
-function contentBackground(frame: HTMLIFrameElement | null): string {
-  if (!frame) return '';
-  try {
-    const doc = frame.contentDocument;
-    if (!doc) return '';
-
-    let color = doc.body ? getComputedStyle(doc.body).backgroundColor : '';
-    if (isTransparent(color)) color = getComputedStyle(doc.documentElement).backgroundColor;
-    return isTransparent(color) ? '' : color;
-  } catch (e) {
-    /* 跨域课件读不到，属预期 */
-    return '';
-  }
-}
-
 /**
  * 所有「存活」的 iframe 都保持挂载，只靠 visibility 切换可见性，
  * 这样在标签之间来回切换时课件状态不会丢失。
@@ -93,36 +63,18 @@ export function ContentStage(props: ContentStageProps): React.ReactElement {
   const [loaded, setLoaded] = useState<Record<string, boolean>>({});
   /* 课件是否自报渲染完成（kit.js 的 goodstudy-ready） */
   const [ready, setReady] = useState<Record<string, boolean>>({});
-  /* 每个 tab 的真实进度（0–100，单调不减） */
-  const [percent, setPercent] = useState<Record<string, number>>({});
-  /* 淡出前要交付给遮罩的底色（同源读到的课件真实背景色） */
-  const [handoffBg, setHandoffBg] = useState('');
 
   const readyTimers = useRef<Record<string, number>>({});
   const totalTimers = useRef<Record<string, number>>({});
-  const frameRefs = useRef<Record<string, HTMLIFrameElement | null>>({});
-  const trackers = useRef<Record<string, LoadTracker | null>>({});
-  /* 给 finish() 用：它可能在 setTimeout / message 回调里被调用，拿不到最新 props */
-  const activeIdRef = useRef(props.activeId);
-  activeIdRef.current = props.activeId;
-
-  const trackPercent = useCallback(function (tabId: string, pct: number) {
-    setPercent(function (prev) {
-      if (prev[tabId] === pct) return prev;
-      const next: Record<string, number> = {};
-      for (const id in prev) next[id] = prev[id];
-      next[tabId] = pct;
-      return next;
-    });
-  }, []);
 
   /**
    * 收尾：这一个 tab 已经「能看了」。三条路都走这里（ready 消息 / load 后 1.2s 兜底 /
    * 挂载起 15s 总兜底），保证遮罩一定被撤，且三条路互不重复。
    *
-   * forced = 「不要再等了」：撤除条件是 loaded && ready，而总兜底恰恰是 load 永不触发
-   * 的情形 —— 只置 ready 遮罩依旧下不来，等于没修。课件主动上报 ready 时不能置 loaded：
-   * 那一刻同步子资源还没下完，提前露脸会看到半成品。
+   * `forced` = 「不要再等了」：撤除条件是 `loaded && ready`，而总兜底恰恰是
+   * `load` 永不触发的情形 —— 光置 ready 遮罩依旧下不来，那等于没修。
+   * 课件主动上报 ready（DOMContentLoaded 后）时不能置 loaded：那一刻同步子资源
+   * 还没下完，提前露脸会看到半成品，所以那条路保持 forced = false。
    */
   const finish = useCallback(function (tabId: string, forced?: boolean) {
     const total = totalTimers.current[tabId];
@@ -136,9 +88,6 @@ export function ContentStage(props: ContentStageProps): React.ReactElement {
       delete readyTimers.current[tabId];
     }
 
-    const tracker = trackers.current[tabId];
-    if (tracker) tracker.noteReady();
-
     if (forced) {
       setLoaded(function (prev) {
         return markTrue(prev, tabId);
@@ -147,19 +96,6 @@ export function ContentStage(props: ContentStageProps): React.ReactElement {
     setReady(function (prev) {
       return markTrue(prev, tabId);
     });
-    setPercent(function (prev) {
-      if (prev[tabId] === 100) return prev;
-      const next: Record<string, number> = {};
-      for (const id in prev) next[id] = prev[id];
-      next[tabId] = 100;
-      return next;
-    });
-
-    /* 只有正在看的这一页才需要交付底色：其余标签的遮罩根本不可见 */
-    if (tabId === activeIdRef.current) {
-      const bg = contentBackground(frameRefs.current[tabId] || null);
-      if (bg) setHandoffBg(bg);
-    }
   }, []);
 
   /* 课件 → 宿主：渲染完成上报。用 event.source 反查 tabId，与 App.tsx 的章节上报同一套手法 */
@@ -188,18 +124,13 @@ export function ContentStage(props: ContentStageProps): React.ReactElement {
     [finish]
   );
 
-  /* 卸载时清掉所有定时器与采集器 */
+  /* 卸载时清掉所有兜底定时器 */
   useEffect(function () {
-    const total = totalTimers.current;
     const readyMap = readyTimers.current;
-    const liveTrackers = trackers.current;
+    const totalMap = totalTimers.current;
     return function () {
       for (const id in readyMap) window.clearTimeout(readyMap[id]);
-      for (const id in total) window.clearTimeout(total[id]);
-      for (const id in liveTrackers) {
-        const tracker = liveTrackers[id];
-        if (tracker) tracker.dispose();
-      }
+      for (const id in totalMap) window.clearTimeout(totalMap[id]);
     };
   }, []);
 
@@ -224,7 +155,8 @@ export function ContentStage(props: ContentStageProps): React.ReactElement {
     });
   }, [props.activeId, props.tabs]);
 
-  /* 被卸载的 iframe 要把「已加载 / 已就绪 / 进度」一起清掉，重新激活时才会重新显示加载层 */
+  /* 被卸载的 iframe 要把「已加载 / 已就绪」一起清掉，重新激活时才会重新显示加载层；
+     同时为每个存活标签挂上总兜底（挂载即算，不等 onLoad）。 */
   useEffect(() => {
     setLoaded(function (prev) {
       let dropped = false;
@@ -244,72 +176,21 @@ export function ContentStage(props: ContentStageProps): React.ReactElement {
       }
       return dropped ? next : prev;
     });
-    setPercent(function (prev) {
-      let dropped = false;
-      const next: Record<string, number> = {};
-      for (const id in prev) {
-        if (liveIds.indexOf(id) === -1) dropped = true;
-        else next[id] = prev[id];
-      }
-      return dropped ? next : prev;
-    });
-  }, [liveIds]);
 
-  /* 每个存活标签一个采集器：负责把真实信号换成百分比 */
-  useEffect(
-    function () {
-      for (let i = 0; i < liveIds.length; i += 1) {
-        const id = liveIds[i];
-        if (trackers.current[id]) continue;
-
-        const tracker = new LoadTracker({
-          getDoc: function () {
-            const frame = frameRefs.current[id];
-            return frame ? frame.contentDocument : null;
-          },
-          onPercent: function (pct) {
-            trackPercent(id, pct);
-          },
-          intervalMs: id === props.activeId ? ACTIVE_INTERVAL_MS : IDLE_INTERVAL_MS,
-        });
-        trackers.current[id] = tracker;
-        tracker.start();
-
-        /* 总兜底从挂载起算：load 若永不到达，也必须有人收尾 */
-        if (totalTimers.current[id] === undefined) {
-          totalTimers.current[id] = window.setTimeout(function () {
-            delete totalTimers.current[id];
-            finish(id, true);
-          }, TOTAL_TIMEOUT_MS);
-        }
-      }
-
-      for (const id in trackers.current) {
-        if (liveIds.indexOf(id) !== -1) continue;
-        const tracker = trackers.current[id];
-        if (tracker) tracker.dispose();
-        delete trackers.current[id];
-        const total = totalTimers.current[id];
-        if (total !== undefined) {
-          window.clearTimeout(total);
-          delete totalTimers.current[id];
-        }
-      }
-    },
-    [liveIds, props.activeId, trackPercent, finish]
-  );
-
-  /* 切标签：活动标签采密一点，后台标签采疏一点 */
-  useEffect(
-    function () {
-      for (const id in trackers.current) {
-        const tracker = trackers.current[id];
-        if (!tracker) continue;
-        tracker.setIntervalMs(id === props.activeId ? ACTIVE_INTERVAL_MS : IDLE_INTERVAL_MS);
-      }
-    },
-    [props.activeId]
-  );
+    for (let i = 0; i < liveIds.length; i += 1) {
+      const id = liveIds[i];
+      if (totalTimers.current[id] !== undefined) continue;
+      totalTimers.current[id] = window.setTimeout(function () {
+        delete totalTimers.current[id];
+        finish(id, true);
+      }, TOTAL_TIMEOUT_MS);
+    }
+    for (const id in totalTimers.current) {
+      if (liveIds.indexOf(id) !== -1) continue;
+      window.clearTimeout(totalTimers.current[id]);
+      delete totalTimers.current[id];
+    }
+  }, [liveIds, finish]);
 
   const activeTab = props.tabs.filter(function (tab) {
     return tab.id === props.activeId;
@@ -343,9 +224,6 @@ export function ContentStage(props: ContentStageProps): React.ReactElement {
           <iframe
             key={tab.id}
             data-tab-id={tab.id}
-            ref={function (el) {
-              frameRefs.current[tab.id] = el;
-            }}
             className={
               'stage__frame' +
               (isActive ? ' stage__frame--active' : '') +
@@ -359,10 +237,6 @@ export function ContentStage(props: ContentStageProps): React.ReactElement {
               setLoaded(function (prev) {
                 return markTrue(prev, tab.id);
               });
-
-              const tracker = trackers.current[tab.id];
-              if (tracker) tracker.noteLoaded();
-
               /* 兜底：课件没上报就绪时，1.2 秒后强制撤遮罩 */
               if (readyTimers.current[tab.id] === undefined) {
                 readyTimers.current[tab.id] = window.setTimeout(function () {
@@ -384,12 +258,7 @@ export function ContentStage(props: ContentStageProps): React.ReactElement {
         );
       })}
 
-      <LoadingVeil
-        visible={activeLoading}
-        percent={percent[props.activeId] || 0}
-        /* 加载中一律不给交接色：只有真正要撤遮罩的那一刻才把底色交出去 */
-        handoffBg={activeLoading ? '' : handoffBg}
-      />
+      <LoadingVeil visible={activeLoading} />
     </div>
   );
 }

@@ -1,7 +1,10 @@
 # 计划 · 课件加载页加标题 + 真实进度百分比
 
-> 状态：待确认（规划模式产出，除本文件外未改动任何文件）
-> 日期：2026-12-08
+> 状态：**已被 [`plan-boot-loading-and-veil-restore.md`](plan-boot-loading-and-veil-restore.md) 取代**
+> 原因：对象搞错了 —— 本计划做的是**课件 iframe 遮罩**（`LoadingVeil`），而需求要的是**整个 Web 应用的首屏**加载页。已回滚，代码已不在仓库中。
+> 保留原因：§9 的实测教训（`width` 过渡在加载吃紧时推不动、`0 分母顶格` 造成“冲上 80% 再卡住”）仍在适用。
+>
+> 原状态：已执行（后被推翻）｜日期：2026-12-08
 > 前序：[`plan-loading-veil-and-tabbar.md`](plan-loading-veil-and-tabbar.md)（加载层骨架）、[`plan-loading-theme-fix.md`](plan-loading-theme-fix.md)（时序与 88px 图标）
 
 ---

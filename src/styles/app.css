@@ -691,7 +691,7 @@
   contain: layout paint;
 }
 
-/* ============ 课件加载页（四层：icon.svg + 标题 + 真实进度条 + 字幕） ============ */
+/* ============ 课件加载层（三层：icon.svg + 摆动进度条 + 滚动字幕） ============ */
 /* 三层的动画全部是 @keyframes，不依赖 rAF 推进，也不持有 JS 定时器：
    上一版靠 transition + 双 requestAnimationFrame 置可见性，在 rAF 被冻结的环境
    （CDP / 后台标签页 / 部分低端机）里会永远停在 transparent，等于加载中白屏。 */
@@ -712,8 +712,8 @@
   background-color: var(--bg-cat);
   /* 切主题时整块硬跳 = 用户说的「由白突然变黑」。这里让底色自己过渡。
      揭示期（html.is-theme-snap .layout *）会用 !important 掐掉过渡 —— 那是期望行为，
-     圆内外必须保持终态色、过渡交给 clip-path。本条的收益在揭示之外的路径：
-     prefers-reduced-motion 直接 apply，以及淡出时把底色交给课件真实底色的缓变。 */
+     圆内外必须保持终态色、过渡交给 clip-path；本条收益在揭示之外的路径：
+     prefers-reduced-motion 直接 apply，以及任何非揭示式的主题变更。 */
   transition: background-color var(--dur-2) var(--ease);
   pointer-events: none;
   /* 默认就是可见的：入场动画只做位移，不碰透明度。
@@ -753,16 +753,13 @@
 }
 
 /* 层 1：品牌图标，呼吸。不旋转 —— 方形 logo 转起来图形朝向会乱跳。
-   88px 的依据：标题行「交互式课件」= 5 字 × 16px ≈ 80px，图标必须比它宽才立得住。 */
+   88px 的依据：字幕「等待响应中」实测 65px，图标必须比它宽才立得住。 */
 .veil__mark {
   display: block;
   width: 88px;
   height: 88px;
-  margin-bottom: 14px;
+  margin-bottom: 24px;
   transform-origin: center;
-  /* 提升到合成层：加载最吃力的那几百毫秒里主线程被 iframe 解析占满，
-     不提升的话呼吸会跟着卡住 —— 而那时正是用户盯着遮罩看的时候。 */
-  will-change: transform;
   animation: veil-breathe 2.4s var(--ease) infinite alternate;
 }
 
@@ -782,26 +779,7 @@
   }
 }
 
-/* 层 2：标题行 —— 让这一层有主语（品牌图标 → 名称 → 进度 → 状态），
-   不再是一个任何加载器都能套用的通用形状。
-   16px 的依据：与 --fs-lg 同级，比 13px 字幕高一级；5 个字 ≈ 80px，仍窄于 88px 图标。 */
-.veil__label {
-  display: block;
-  margin-bottom: 18px;
-  font-size: var(--fs-lg);
-  line-height: var(--lh-tight);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--text);
-  white-space: nowrap;
-  transition: color var(--dur-2) var(--ease);
-}
-
-/* 层 3：真实进度条。280×4 与上一版一致 —— 用户只要求「微调」，加高属于未要求的设计变更。
-   填充长度 = 真实信号算出的百分比，但**不用 width 表达**：
-   width 过渡靠主线程 tick 推进，而加载最吃力的那几百毫秒里主线程正被 iframe 解析占满，
-   实测过渡会停在起点（数字已 100%、条还是空的），这正是「进度卡死」的观感来源。
-   改用 transform: scaleX()：合成层动画，不依赖主线程、不触发重排。 */
+/* 层 2：微软式左右摆动的不确定进度条（永远不到 100%） */
 .veil__track {
   position: relative;
   display: block;
@@ -813,76 +791,68 @@
   transition: background-color var(--dur-2) var(--ease);
 }
 
-.veil__fill {
+.veil__runner {
   position: absolute;
   top: 0;
   left: 0;
-  width: 100%;
+  width: 30%;
   height: 100%;
   border-radius: 2px;
   background-color: var(--accent);
-  /* 左端为缩放原点：scaleX(0.47) 就是 47% */
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-  /* overflow 必须留：高光只能在「已完成」那一段里跑，跑到空白区就等于假装进度 */
-  overflow: hidden;
-  /* 与 .veil__mark 同理：进度数字长时间不动时，这层高光是唯一的「还活着」证据，
-     必须走合成层，不能跟着主线程一起卡住。 */
-  will-change: transform;
-  /* 不给 transform 加过渡：过渡要靠帧推进，而加载最吃力的那几百毫秒里主线程被
-     iframe 解析占满，实测过渡停在起点（数字已 100%、条还是空的）。
-     直接跳到真实值的代价只是「步进」，但每一步都等于真实进度，永远不会和数字不同步。 */
-  transition: background-color var(--dur-2) var(--ease);
+  animation: veil-slide 1.4s var(--ease) infinite alternate;
 }
 
-/* 活着的高光：数字长时间不动时（例如一张大图还在慢慢下载）也能看出「还在跑」。
-   这是唯一不违反「不编造进度」的 liveness 手段：高光只移动，不推进条的宽度。
-   transform 驱动走合成层，4px 高的元素动起来不会重绘整页。 */
-.veil__fill::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 34px;
-  background-color: var(--accent-fg);
-  opacity: 0.32;
-  transform: translateX(-34px);
-  animation: veil-sheen 1.8s linear infinite;
-}
-
-@keyframes veil-sheen {
+/* 从左侧完全出去到右侧完全出去：233% = 100% / 30% - 100% */
+@keyframes veil-slide {
   from {
-    transform: translateX(-34px);
+    transform: translateX(-100%);
   }
   to {
-    transform: translateX(280px);
+    transform: translateX(233%);
   }
 }
 
-/* 层 4：字幕行「加载中 · 47%」。
-   百分比用等宽字体 + 定宽盒子：9% → 10% → 100% 时这一行的总宽度不变，文字不会左右跳。 */
+/* 层 3：单行垂直滚动字幕（三词，2.4s 一轮，每词约 0.8s 停留） */
 .veil__words {
   display: block;
   width: 280px;
   height: 20px;
   margin-top: 16px;
-  font-size: 13px;
-  line-height: 20px;
-  letter-spacing: 0.02em;
-  color: var(--text-dim);
-  text-align: center;
-  white-space: nowrap;
   overflow: hidden;
-  transition: color var(--dur-2) var(--ease);
+  text-align: center;
 }
 
-.veil__pct {
-  display: inline-block;
-  width: 44px;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  text-align: left;
+.veil__words-inner {
+  display: block;
+  animation: veil-roll 2.4s var(--ease) infinite;
+}
+
+.veil__words-inner > span {
+  display: block;
+  height: 20px;
+  line-height: 20px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+@keyframes veil-roll {
+  0%,
+  26% {
+    transform: translateY(0);
+  }
+  33%,
+  59% {
+    transform: translateY(-20px);
+  }
+  66%,
+  92% {
+    transform: translateY(-40px);
+  }
+  100% {
+    transform: translateY(0);
+  }
 }
 
 /* ============ 降低动效偏好 ============ */
@@ -898,11 +868,11 @@
     animation-iteration-count: 1 !important;
   }
 
-  /* 动画被压到一帧后，高光会停在起点常亮着，直接关掉。
-     进度条本身靠 width 表达，不受影响：width 的过渡同样被压到 0.01ms，
-     即「系统要求少动效」时，进度直接跳到真实值。 */
-  .veil__fill::after {
-    display: none;
+  /* 动画被压到一帧后，摆动条会停在 translateX(233%)（右侧外面，等于进度条空了），
+     这里把它固定回中段可见位置。 */
+  .veil__runner {
+    animation: none !important;
+    transform: translateX(50%);
   }
 }
 

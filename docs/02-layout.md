@@ -66,41 +66,84 @@
 
 **条目点击不留焦点框**：`.card__main` / `.card__arrow` / `.tool-btn` / `.expand-btn` / `.tab__close` 的 `:focus` 一律 `outline: none`。Chrome 80 没有 `:focus-visible`，做不到“只给键盘画焦点环”，所以键盘用户也没有可见焦点——这是刻意取舍，不是漏写。「当前章节」的 `.card--current` 高亮（浅底 + 蓝边 + 左侧粗条）保留：它表示阅读位置，不是点击焦点；搜索框的 `:focus` 边框提示也保留。
 
-### 1.3 宿主加载页（课件加载中）
+### 1.3 两个加载页：首屏 boot 与课件遮罩
 
-`src/components/LoadingVeil.tsx` + `src/components/ContentStage.tsx` + `src/lib/loadProgress.ts`，样式在 `app.css` 的 `.veil*`。它是**宿主壳层组件，不是课件页组件**，所以类名不带 `cw-` 前缀。
+它们是**两件不同的东西**，不要混：
 
-四层，纵向居中，间距一律用子项 `margin`（Chrome 80 没有 flex `gap`）：
+| | 首屏加载页（boot） | 课件遮罩（veil） |
+|---|---|---|
+| 管什么 | 整个 Web 应用启动：下载 JS 包 → React 挂载 → 首帧 | 单个课件 iframe 在标签里加载 |
+| 在哪 | `index.html` 内联 HTML/CSS/ES5 脚本（+ `src/main.tsx` 上报里程碑） | `src/components/LoadingVeil.tsx` + `app.css` 的 `.veil*` |
+| 进度 | 真实里程碑 + 受约束缓动，字幕「加载中 · N%」 | 微软式**不确定态**左右摆动，三词滚动字幕（等待响应中 / 加载资源中 / 页面渲染中） |
+| 类名 | `.boot*` | `.veil*` |
+
+两者都是**宿主壳层组件**，类名不带 `cw-` 前缀；尺寸比例一致（88px 图标 / 280×4 条 / 13px 字幕），间距一律用子项 `margin`（Chrome 80 没有 flex `gap`）。
+
+#### 1.3.1 首屏加载页（boot）
+
+为什么必须内联：JS 包未到时任何 React 组件都来不及显示，而外部 CSS 是 render-blocking —— 等它到达就不是“首帧”了。
 
 | 层 | 类名 | 尺寸 | 动效 |
 |---|---|---|---|
-| 图标 | `.veil__mark` / `.veil__logo` | 88×88，`margin-bottom: 14px` | 呼吸 `scale(1 → 1.045)`，2.4s alternate |
-| 标题 | `.veil__label` | `--fs-lg` 16px / 600 / `--text`，`margin-bottom: 18px` | 无 |
-| 进度条 | `.veil__track` / `.veil__fill` | 280×4，填充 `--accent`，轨道 `--hover` | `scaleX`（**无过渡**，条与数字永远同步）+ 已完成段内的高光 `veil-sheen` |
-| 字幕 | `.veil__words` / `.veil__pct` | 13px `--text-dim`，`margin-top: 16px` | 无 |
+| 图标 | `.boot__mark` / `.boot__logo` | 88×88，`margin-bottom: 24px` | 呼吸 `scale(1 → 1.045)`，2.4s alternate |
+| 标题 | `.boot__label` | 16px / 600 / `--boot-text`，`margin-bottom: 18px` | 无 |
+| 进度条 | `.boot__track` / `.boot__fill` | 280×4，填充 `--boot-accent`，轨道 `--boot-track` | `scaleX`（无过渡）+ 已完成段内高光 `boot-sheen` |
+| 字幕 | `.boot__words` / `.boot__pct` | 13px `--boot-dim`，`margin-top: 16px` | 无 |
 
-文案固定：标题「交互式课件」，字幕「加载中 · N%」（N 为 0–100 的真实整数，`.veil__pct` 用 `--font-mono` + 定宽 44px，9%→10%→100% 时整行宽度不变）。
+文案固定：标题「交互式课件」，字幕「加载中 · N%」。底色用 `--bg-main` 的镜像（不是 `--bg-cat`）：首屏没有“页面底色”要区分，同色底让 200ms 淡出零接缝。
 
-**百分比口径（不许改成定时器动画）**：浏览器没有任何 API 能给出“整页还要下载多少字节”，用 `fetch` 预取会与 iframe 争抢同一份资源并把加载串行化。所以进度 = **真实里程碑 + 真实子资源完成比** 加权，每个数字都可查证：
+**里程碑（只有真实事件能抬高 `target`）**
 
-| 信号 | 来源 | 值 |
+| 事件 | 来源 | 值 |
 |---|---|---|
-| requested | iframe 已挂载 | 6 |
-| committed | `contentDocument.URL` 不再是 `about:blank` | 14 |
-| interactive | `contentDocument.readyState === 'interactive'` | 30 |
-| resRatio | `img` / `link[rel~=stylesheet]` / `video,audio` 的完成比（**分母在 interactive 后采集**，DOM 已稳定，比例不会因分母增长而回退） | 30 → 80 |
-| loaded | iframe `onLoad` | 86 |
-| ready | 课件 `goodstudy-ready` 消息 | 100 |
+| boot 已显示 | 内联脚本执行 | 8 |
+| 样式就绪 | 能读到 `--bg-cat`（说明 `tokens.css` 已生效） | 22 |
+| 主模块执行 | `src/main.tsx` 顶部上报 | 58 |
+| React 已提交 | `FirstPaintMarker` 的 `useEffect` | 82 |
+| 首帧已绘制 | 双 `rAF`（+ `setTimeout` 兜底） | 96 |
+| 淡出开始 | 同一回调 | 100 |
 
-约束：
+**三条硬规则（专治「冲上某个大数字再卡住」）**
 
-- **单调不减**：`LoadTracker` 内部 `shown = max(shown, 计算值)`，且只在整数变化时回调 React（最多 10 次/秒）。
-- **ready 之前永不到 100%**：100 只有三条路能写——课件自报 ready、`onLoad` 后 1.2s 兜底、**挂载起 15s 总兜底**。总兜底必须在挂载时启动：上一版写在 `onLoad` 里，`load` 永不触发时遮罩会永久停留（真实卡死）。
-- **不阻塞**：采样是旁路观察（活动标签 120ms / 后台 300ms），挂载前不做任何预取；读不到 `contentDocument`（跨域）时自动退化为纯里程碑进度，不报错。
-- **数字不编造**：进度久不动时不蠕动数字，只让已完成段内的高光流动（`veil-sheen`）表达“还活着”。
-- **进度只能用 `transform: scaleX()` 表达，不用 `width`**：width 过渡靠主线程 tick 推进，而加载最吃力的那几百毫秒里主线程正被 iframe 解析占满 —— 实测条会停在 0 宽而数字已是 100%，这就是“进度卡死”的观感来源。`scaleX` 走合成层，不依赖主线程、不触发重排。
-- **主题三防**：① `.veil` / `.veil__track` / `.veil__words` 都有颜色过渡（揭示期被 `html.is-theme-snap` 掐掉属期望行为）；② 只用令牌，禁止任何内联固定色；③ `ready` 后淡出前同源读一次课件真实底色，把遮罩底色缓变过去再淡出，消除“白底遮罩 → 深色内容”的硬边。
-- **禁止**：给百分比写 `setInterval` 递增、给遮罩写死色值、用 `width` 表达进度、给进度条加 `gap` / `aspect-ratio`、用 `rAF` 推进可见性（后台标签会冻结）。
+1. **没有“分母为 0 就顶格”**：里程碑只由事件抬高；没有可测对象时一律算“未达成”，绝不推算大数字。
+2. **缓动封顶在下一个未达成里程碑 − 1**：屏幕上任何时刻的数字都小于下一个真实里程碑，结构上不可能虚报。
+3. **永不静止**：每 160ms `cur += max(剩余 × 0.08, 0.25)` —— `0.08` 负责“先快后慢”，`0.25` 的下限（约 1.5%/s）保证慢网时数字一直在动；真实里程碑到达时用 `max(剩余 × 0.18, 1.2)` 追赶，避免台阶跳变。
+
+**交接时间轴**：模块执行 `58` → React 提交 `82` → 双帧后 `96` → 立刻 `100` 并补足最短可见 260ms → 200ms 淡出 → 从 DOM 移除。`100%` 只出现在**首帧真的绘制之后**，既不会提前也到得了。
+
+**失败态**：18s 未到首帧 → 显示“加载超时 + 重新加载”，不做永远转的假动画。
+
+**令牌镜像**：内联样式不能引用尚未下载的 `tokens.css`，所以镜像 6 个（`--boot-bg/text/dim/track/accent/on-accent` ↔ `--bg-main/text/text-dim/hover/accent/accent-fg`），由 `scripts/check-boot-tokens.mjs` 在 `npm run build` 里逐项强校验；不一致直接构建失败。**禁止**用 `var(--x, 字面量)` 兜底 —— 回退值会让首帧落到浅色，那正是“先白后黑”。
+
+**禁止**：用 rAF 推进可见性（后台标签会冻结）、用 `width` 表达进度、给数字写 `setInterval` 自增、写死任何非镜像色值。
+
+#### 1.3.2 课件遮罩（veil）
+
+`src/components/LoadingVeil.tsx` + `ContentStage.tsx`，样式在 `app.css` 的 `.veil*`。三层：`.veil__mark`（88px 呼吸）→ `.veil__track` / `.veil__runner`（280×4，左右摆动的不确定态，永远不到 100%）→ `.veil__words-inner`（三词垂直滚动，2.4s 一轮）。
+
+撤除条件是 `loaded && ready`（文档到位 + 课件 `goodstudy-ready`）；三条收尾路：课件自报、`onLoad` 后 1.2s 兜底、**挂载起 15s 总兜底**。总兜底必须在挂载时启动：写在 `onLoad` 里的话，`load` 永不触发时遮罩会永久停留。
+
+`.veil` 带 `background-color` 过渡，切主题不硬跳色（揭示期被 `html.is-theme-snap` 掐掉属期望行为）。
+
+#### 1.3.3 资源只加载一次（缓存分层与图标来源）
+
+**图标只有一份，且只传输一次。** `icon.svg` 在产物里只有一个带 hash 的文件（`/assets/icon-<hash>.svg`），favicon、首屏 boot 的 `<img>`、侧栏/首页的品牌图标全部指向同一 URL；`index.html` 的 `<head>` 最前面用 `<link rel="preload" as="image" href="./icon.svg">` 发起请求，后两者命中这同一次传输。
+
+**favicon 的请求无法消除**：删掉 `<link rel="icon">` 后浏览器会转去请求 `/favicon.ico`（多一个 404，更差）。所以“只加载一次”的含义是：**首访一次真实传输，之后靠缓存零请求**，而不是“Network 面板只有一条记录”。
+
+缓存策略写在 `public/_headers`（Vite 复制到 `dist/_headers`，Netlify 从发布根读取）：
+
+| 路径 | Cache-Control | 理由 |
+|---|---|---|
+| `/assets/*` | `public, max-age=31536000, immutable` | 文件名带内容 hash，改了就是新 URL |
+| `/`、`/index.html` | `no-cache` | 否则发布会看不到新版 |
+| `/resources/_shared/*` | `public, max-age=3600, must-revalidate` | 60 个课件共用同一份 kit，上课期间不该反复验证 |
+| `/resources/*/assets/*` | `public, max-age=604800, must-revalidate` | 图片/字体/3D 模型；文件名无 hash，不设永久缓存 |
+| `/resources/*` | `public, max-age=0, must-revalidate` | 课件正文会修订，必须立刻生效 |
+
+**规则顺序**按“具体在前、兜底在后”排，且兜底是最保守的 `must-revalidate`：Netlify 对命中顺序的文档不够明确，而两种解释下最坏只损失性能（退化成逐次验证），不会出现“课件 HTML 被缓存 7 天、改了学生看不到”。
+
+**构建口径**：默认 `npm run build` **不生成** `.gz/.br`（那是 nginx `gzip_static` 的东西，Netlify 自带 Brotli，白占 17.6 MB 产物与约 45 秒构建）；nginx 部署用 `npm run build:nginx`。CI 里有守卫步骤：产物出现与原始文件同名的 `.gz/.br` 副本直接失败（第三方自带的压缩包如 CyberChef 的 Tesseract 语言包不在此列）。
 
 ## 2. 课件页骨架
 
