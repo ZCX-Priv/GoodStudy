@@ -1,8 +1,38 @@
+# ── 依赖 ────────────────────────────────
 node_modules/
-dist/
-.cache/
-*.local
-.DS_Store
-.moss/
-.vite-*.log
+.pnp
+.pnp.js
 
+# ── 构建产物 ────────────────────────────
+# dist/ 由 `npm run build` 生成，并由 GitHub Actions 发布到 build 分支，
+# 源码分支不跟踪；build/ 目录是 Vite 插件源码（resources-plugin.ts），必须提交。
+dist/
+*.tsbuildinfo
+*.tar.gz
+
+# ── 浏览器 profile / 缓存 / agent 产物 ──
+.cache/
+.moss/
+
+# ── 日志 ────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── 环境变量（示例文件 .env.example 除外）──
+.env
+.env.*
+!.env.example
+*.local
+
+# ── 编辑器 / 系统 ────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── 测试覆盖率 ──────────────────────────
+coverage/
