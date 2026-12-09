@@ -14,17 +14,32 @@
 
   var DICT_URL = 'i18n/zh.json';
   var LANG_KEY = 'goodstudy-cyberchef-lang';
-  var EXCLUDE_SEL = '.cm-editor, textarea, #search, script, style, noscript, li.operation, .material-icons, .gs-lang-toggle, [contenteditable="true"]';
-  /* 属性翻译要覆盖搜索框的 placeholder，因此单独一套排除规则 */
-  var EXCLUDE_ATTR_SEL = '.cm-editor, textarea, script, style, noscript, li.operation, .gs-lang-toggle, [contenteditable="true"]';
-  var ATTRS = ['title', 'placeholder', 'aria-label'];
+  /* 文本翻译排除表：只排除“不能动文本”的区域。
+     li.operation 不再整体排除——配方卡片里的参数名与提示必须能译；
+     卡片/侧栏的“操作名”改由 isOpNameNode() 精确定位后跳过。 */
+  var EXCLUDE_SEL = '.cm-editor, textarea, #search, script, style, noscript, .material-icons, .gs-lang-toggle, [contenteditable="true"]';
+  /* 属性翻译要单独一套排除规则：li.operation 的**属性**必须能译（悬停简介在 data-content 上），
+     要保护的只是它的**文本内容**（双击添加操作读 textContent），所以这里不排除 li.operation。 */
+  var EXCLUDE_ATTR_SEL = '.cm-editor, textarea, script, style, noscript, .gs-lang-toggle, [contenteditable="true"]';
+  /* data-content：bootstrap popover 正文，承载操作说明（含 <br>/<code>/<hr>/外链），按整串查表
+     data-original-title：tooltip 插件缓存的 title 备份，不在表内就会在 hover 时闪回英文 */
+  var ATTRS = ['title', 'placeholder', 'aria-label', 'data-content', 'data-original-title'];
+  var ATTR_SEL = '[title],[placeholder],[aria-label],[data-content],[data-original-title]';
   var CJK = /[\u4e00-\u9fa5]/;
 
-  var lang = 'zh';
+  /* 默认语言：优先用户手动选择的（localStorage 里记着），否则跟随浏览器语言（zh 开头 → 中文）。 */
+  var lang = null;
   try {
     var saved = window.localStorage.getItem(LANG_KEY);
     if (saved === 'en' || saved === 'zh') lang = saved;
   } catch (e) {}
+  if (!lang) {
+    var navLang = '';
+    try {
+      navLang = String(navigator.language || navigator.userLanguage || '').toLowerCase();
+    } catch (e1) {}
+    lang = navLang.indexOf('zh') === 0 ? 'zh' : 'en';
+  }
 
   var dict = null;
   var lookup = Object.create(null);
@@ -42,7 +57,11 @@
   /* ---------------- 词典 ---------------- */
 
   function mergeDict(data) {
-    var bucket = [data.ui, data.cats, data.ops];
+    /* 合并顺序 = 优先级（后来的覆盖先前的）：
+       args（参数名）最弱，因为 Key/Size/Type 这类词在别处可能语义不同；
+       ui（界面文案）与 ops（操作名）最强，保证面板标题、操作名不被参数名盖掉。
+       desc 是长句，不会与短词冲突。 */
+    var bucket = [data.args, data.cats, data.desc, data.ui, data.ops];
     for (var i = 0; i < bucket.length; i += 1) {
       var table = bucket[i];
       if (!table) continue;
@@ -110,7 +129,25 @@
     }
   }
 
+  /* 操作名节点：CyberChef 依靠它识别操作（双击添加、拖拽、删除都读它），
+     所以文本永远保持英文，译文只走 data-gs-zh + ::before。
+       · 侧栏：#operations li.operation 自身的直接文本
+       · 配方卡片：<div class="op-title"> */
+  function isOpNameNode(node) {
+    var p = node.parentNode;
+    if (!p || p.nodeType !== 1) return false;
+    if (p.closest && p.closest('.op-title')) return true;
+    if (p.tagName === 'LI' && typeof p.className === 'string' && p.className.indexOf('operation') !== -1) return true;
+    return false;
+  }
+
   function translateNode(node) {
+    if (isOpNameNode(node)) return;
+    /* 执行按钮的文字由 applyBakeLabel 独占（伪元素显示译文、textContent 保持英文），
+       通用文本翻译必须让位，否则会把 span 的 nodeValue 直接改成中文，
+       等于拆了「原文不动」的地基，bakeClick 的官方分支又会被打穿。 */
+    var pn = node.parentNode;
+    if (pn && pn.nodeType === 1 && pn.closest && pn.closest('#bake')) return;
     var raw = textOrig.get(node);
     if (raw === undefined) {
       raw = node.nodeValue;
@@ -131,7 +168,7 @@
   }
 
   function translateAttributes(root) {
-    var list = root.querySelectorAll('[title],[placeholder],[aria-label]');
+    var list = root.querySelectorAll(ATTR_SEL);
     for (var i = 0; i < list.length; i += 1) {
       var el = list[i];
       if (excludedForAttr(el)) continue;
@@ -147,14 +184,30 @@
         if (store[name] === undefined) store[name] = value;
         var src = store[name];
         if (!src || !/\S/.test(src)) continue;
-        var out = translate(src);
+        var out = name === 'data-content' ? translatePopover(src) : translate(src);
         if (out !== null && value !== out) el.setAttribute(name, out);
       }
     }
   }
 
+  /* 悬浮简介：CyberChef 把 description 与 infoURL 拼成一个串：
+       <description><hr><a href='URL' target='_blank'>标题<i class='material-icons inline-link'>open_in_new</i></a> on Wikipedia
+     所以先试整串命中，不中再把 <hr> 之后的部分拆出来：主体查 desc 表，尾部只把 “on Wikipedia” 汉化，
+     链接标题（维基条目名）与 URL 保留原文，避免指向错误的条目。 */
+  function translatePopover(src) {
+    var whole = translate(src);
+    if (whole !== null) return whole;
+    var idx = src.indexOf('<hr>');
+    if (idx < 0) return null;
+    var body = src.slice(0, idx);
+    var tail = src.slice(idx);
+    var zhBody = translate(body);
+    if (zhBody === null) return null;
+    return zhBody + tail.replace(/\s*on Wikipedia\s*$/, '（维基百科）');
+  }
+
   function restoreAttributes(root) {
-    var list = root.querySelectorAll('[title],[placeholder],[aria-label]');
+    var list = root.querySelectorAll(ATTR_SEL);
     for (var i = 0; i < list.length; i += 1) {
       var el = list[i];
       var store = attrOrig.get(el);
@@ -170,7 +223,7 @@
      所以这里绝不能改 textContent，否则添加操作会失败。
      做法：把译文写进 data-gs-zh，用 ::before 伪元素显示，字号走 CSS 变量，原文保持不动。 */
   function translateOps() {
-    var list = document.querySelectorAll('#operations li.operation');
+    var list = document.querySelectorAll('#operations li.operation, #rec-list .op-title');
     for (var i = 0; i < list.length; i += 1) {
       var el = list[i];
       var out = translate(el.textContent);
@@ -184,7 +237,7 @@
   }
 
   function restoreOps() {
-    var list = document.querySelectorAll('li.operation.gs-op-zh, li.operation[data-gs-zh]');
+    var list = document.querySelectorAll('.gs-op-zh, [data-gs-zh]');
     for (var i = 0; i < list.length; i += 1) {
       var el = list[i];
       el.removeAttribute('data-gs-zh');
@@ -227,6 +280,106 @@
     });
   }
 
+  /* ---------------- 执行按钮：同步译文（根治英文闪回） ----------------
+   *
+   * CyberChef 用 `span.innerText = "Cancel"` / `"Loading..."` 直接改写按钮文字，
+   * 而通用观察器是 60ms 合帧 —— 实测中间会露出约 74ms 英文。
+   *
+   * 解法：按钮文字改走 data-gs-zh + ::before（textContent 保持英文），
+   *      再给这枚 span 挂专属 MutationObserver：回调在微任务里同步更新译文，
+   *      早于下一次绘制，因此没有任何一帧能看到英文。
+   *      附带好处：textContent 仍是英文，官方 bakeClick 的 indexOf("Bake") 重新生效。
+   */
+  function applyBakeLabel(el) {
+    if (!dict) return;
+    var raw = el.textContent;
+    if (!raw || !/\S/.test(raw)) return;
+    var core = raw.replace(/^\s+|\s+$/g, '');
+    var zh = lookup[core];
+    if (zh === undefined) {
+      /* 未收录的状态：不隐藏原文，避免按钮变成空白 */
+      if (el.getAttribute('data-gs-zh')) {
+        el.removeAttribute('data-gs-zh');
+        el.className = el.className.replace(/\s*gs-op-zh/g, '');
+      }
+      return;
+    }
+    if (el.getAttribute('data-gs-zh') !== zh) el.setAttribute('data-gs-zh', zh);
+    if (el.className.indexOf('gs-op-zh') === -1) {
+      try {
+        el.style.setProperty('--gs-op-size', window.getComputedStyle(el).fontSize);
+      } catch (e) {}
+      el.className = el.className + ' gs-op-zh';
+    }
+  }
+
+  function bindBakeSync() {
+    var span = document.querySelector('#bake > span');
+    if (!span) return;
+    applyBakeLabel(span);
+    if (span.__gsSync) return;
+    span.__gsSync = true;
+    if (!window.MutationObserver) return;
+    var mo = new MutationObserver(function () {
+      applyBakeLabel(span);
+    });
+    mo.observe(span, { childList: true, characterData: true, subtree: true });
+  }
+
+  /* ---------------- 拖拽/双击后收起悬浮浮层 ----------------
+   *
+   * 操作条目的简介是 bootstrap popover（data-trigger="hover"、data-placement="right"）。
+   * 拖拽时浏览器用 drag 组合事件替掉鼠标事件，mouseleave 不会派发，
+   * 于是 popover 常驻在页面上（实测 dragend 后 800ms 仍 opacity:1 且可点击），
+   * 它压在配方区/输入区左侧，把点击全吃掉 —— 用户看到的就是「输入区点不动，要连点几次」。
+   *
+   * 处置：dragstart / dragend / drop / dblclick 四个时机主动 hide，
+   *      再兜底移除动画结束后仍残留的节点。
+   */
+  var floatingTimer = null;
+
+  function dropFloatingNodes() {
+    var tails = document.querySelectorAll('.popover, .tooltip');
+    for (var k = tails.length - 1; k >= 0; k -= 1) {
+      var n = tails[k];
+      if (n.parentNode) n.parentNode.removeChild(n);
+    }
+  }
+
+  function hideFloatingUi() {
+    var jq = window.jQuery;
+    if (jq && jq.fn) {
+      if (jq.fn.popover) {
+        try {
+          jq('#operations li.operation').each(function () {
+            try { jq(this).popover('hide'); } catch (e0) {}
+          });
+        } catch (e1) {}
+      }
+      if (jq.fn.tooltip) {
+        try {
+          jq('[data-toggle="tooltip"]').each(function () {
+            try { jq(this).tooltip('hide'); } catch (e2) {}
+          });
+        } catch (e3) {}
+      }
+    }
+    if (floatingTimer) window.clearTimeout(floatingTimer);
+    floatingTimer = window.setTimeout(function () {
+      dropFloatingNodes();
+      floatingTimer = null;
+    }, 220);
+  }
+
+  function bindFloatingCleanup() {
+    if (window.__gsFloatingBound) return;
+    window.__gsFloatingBound = true;
+    document.addEventListener('dragstart', hideFloatingUi, true);
+    document.addEventListener('dragend', hideFloatingUi, true);
+    document.addEventListener('drop', hideFloatingUi, true);
+    document.addEventListener('dblclick', hideFloatingUi, true);
+  }
+
   /* ---------------- 应用 / 还原 ---------------- */
 
   function applyAll() {
@@ -238,8 +391,14 @@
       translateAttributes(document.body);
       bindSearch();
       bindBakeFallback();
+      bindBakeSync();
+      bindFloatingCleanup();
     } finally {
       applying = false;
+    }
+    /* 自己的翻译也会产生 mutation，清掉队列避免自激 */
+    if (observer) {
+      try { observer.takeRecords(); } catch (e) {}
     }
     updateToggle();
   }
@@ -274,7 +433,7 @@
     observer = new MutationObserver(function () {
       schedule();
     });
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
   function stopObserver() {

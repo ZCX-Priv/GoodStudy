@@ -66,6 +66,74 @@ node scripts/downgrade-cyberchef-chrome80.mjs --audit     # 全量审计，语�
 **升级 CyberChef 时必须重跑**，否则新产物里的新语法会再次打穿 Chrome 80；跑完用 `--audit` 确认「语法命中 0 处」，并确认运行时自检全绿。体积增量约 +0.6 MB（58 MB 基线）。
 
 ### 1.2 中英双语层的边界（2026-12 补）
+#### 1.2.1 全量词表与属性类翻译范围（2026-12 补）
+
+2026-12 把双语层从「界面外壳」推进到「全量」：`zh.json` 从 24 KB 涨到 306 KB（gzip 100 KB），共六张表。
+
+| 表 | 条数 | 覆盖内容 | 显示位置 |
+|---|---|---|---|
+| `ops` | 506 | 操作名 | 侧栏 / 配方卡片（`::before` 显示，原文不动） |
+| `desc` | 482 | 操作说明（含 `<br>`/`<code>`/`<hr>`/外链） | 悬停 popover + 配方卡片说明 |
+| `args` | 660 | 参数名与选项预设名 | 配方卡片里的 `label` 与下拉项 |
+| `ui` | 186 | 顶栏、模态框、帮助标题、设置提示语 | 各处 |
+| `cats` | 18 | 分类名 | 侧栏 |
+| `patterns` | 6 | 动态模板（`Operations 506` 等） | 状态栏、构建信息 |
+
+三条踩过的坑，后续改动必须照做：
+
+1. **悬停简介在 `data-content`，不是 `title`**。CyberChef 把说明与 infoURL 拼成一个串：
+   `<description><hr><a href='URL' target='_blank'>标题<i class='material-icons inline-icon'>open_in_new</i></a> on Wikipedia`。
+   所以 `ATTRS` 必须含 `data-content` 与 `data-original-title`；匹配时先整串命中，不中再剥掉 `<hr>` 之后的部分（主体查 `desc` 表，尾部只把 `on Wikipedia` 换成「（维基百科）」，链接标题保留原文以避免指错条目）。
+2. **`EXCLUDE_SEL` 不能整体排除 `li.operation`**。配方卡片里的参数名与说明都在这个 `li` 内部，整体排除会把它们一并漏掉（这正是「悬停简介与参数全英文」的根因）。改为：文本排除不再含 `li.operation`，操作名改由 `isOpNameNode()` 精确跳过（`li.operation` 自身的直接文本 + `.op-title`），译文仍走 `data-gs-zh` + `::before`。
+3. **中文译文不能用 `String.raw`**。完全体 PTC 的转译器按 ASCII 输出，模板里的中文会被写成 `\u5C06` 字面量，而 `String.raw` 又原样保留这些反斜杠，最终词典里存的是 `\u5C06\u5B57…` 而不是「将字符…」。含反斜杠的条目（如 `Escape string`）用普通字符串写 `\\n` 即可。
+
+合并优先级（`mergeDict` 的 bucket 顺序）：`args → cats → desc → ui → ops`。参数名最弱，因为 `Key`/`Size`/`Type` 这类词在别处语义不同；`ui` 与 `ops` 最强，保证面板标题与操作名不被参数名盖掉。
+
+**默认语言**：优先用户手动选择（`localStorage` 的 `goodstudy-cyberchef-lang`），否则按 `navigator.language` 判定（`zh` 开头 → 中文）。`index.html` 里的内联脚本与 `i18n.js` 必须同步这套判定，否则首帧会闪一下错误语言。
+
+**覆盖率验收**：`browser evaluate` 单次注入统计——551 条 popover 英文残留 0；侧栏 + 配方卡片 + 三个模态框残留 19 条，全部是白名单（`UUID`、14 条 Base64 字母表符号表、`GeoCities` 主题名）。
+
+**仍未覆盖**：`index.html` 的 28 条 `data-help` 长文（F1 上下文帮助）与 About/Support 模态框正文（约 6000 字）；`scripts/scan-cyberchef-i18n.mjs` 的 headless Chrome 方案在本机会卡（系统只有 `%LOCALAPPDATA%` 下的 Chrome），勘察改用 `browser evaluate`。
+
+#### 1.2.2 执行按钮闪回与拖拽卡死（2026-12 补）
+
+两个「看起来像 i18n 副作用」的症状，根因完全不同，都不是性能问题（实测全量翻译只有 5 ms 量级：1544 个文本节点遍历 1.3 ms、552 个操作名读 textContent 2.1 ms）。
+
+**① 执行按钮每次切换都露 ~74 ms 英文**
+
+CyberChef 的 `toggleBakeButtonFunction` 直接改按钮内的 span：`r.innerText = "Cancel"` / `"Loading..."` / `"Bake!"`。通用观察器是 60 ms 合帧，实测文本时序为 `CANCEL` → `BAKE!` → `执行！`，中间正好 74 ms 英文。
+
+修法（两道保险叠加）：
+
+1. 按钮文字改走 `data-gs-zh` + `::before`（`applyBakeLabel`），**`textContent` 永远保持英文**，靠 `font-size: 0` 把原文藏起来 —— 即使译文来不及更新，用户也只会看到上一帧的中文，不会看到英文。
+2. 给这枚 span 挂**专属 MutationObserver**（`bindBakeSync`），回调在微任务里同步更新 `data-gs-zh`，早于下一次绘制。
+
+附带收益：`textContent` 保持英文后，官方 `bakeClick` 的 `indexOf("Bake")` / `indexOf("Cancel")` 重新生效，`bindBakeFallback` 从「必需」降级为「保险」（保留不删）。
+
+**必须先做的一件事**：通用文本翻译要给按钮让位。否则 `eachTextNode` 会把 span 的 `nodeValue` 直接改成中文，等于拆了「原文不动」的地基，官方分支又会失效（实测确实发生过：序列里出现 `raw:"执行！" zh:null`）。`translateNode` 里已加 `if (node.parentNode.closest('#bake')) return`。
+
+**② 拖拽/双击添加操作后输入区点不动**
+
+不是主线程被翻译拖垮，是**悬浮简介浮层残留**。操作条目是 bootstrap popover（`data-trigger="hover"`、`data-placement="right"`、276×239、`z-index:1060`）：
+
+| 场景 | 实测 |
+|---|---|
+| 悬停 | popover 出现，`opacity:1`、`pointer-events:auto` |
+| 移开鼠标 0 / 120 ms | 仍在，中心点命中 `popover-body` |
+| 移开鼠标 350 ms | 已移除（淡出结束） |
+| **拖拽结束 800 ms** | **仍存在且可见**，中心命中 `popover-body` |
+
+拖拽时浏览器用 drag 组合事件替掉鼠标事件，`mouseleave` 不派发，hover 触发器收不到隐藏信号 → 浮层常驻并永久吃掉点击（它压在配方区与输入区左侧）。双击场景则是 350 ms 淡出窗口，用户要点几次才赶上。
+
+修法：
+
+1. 在 `document` 捕获阶段监听 `dragstart` / `dragend` / `drop` / `dblclick`，调 `jQuery(el).popover('hide')` / `.tooltip('hide')`；220 ms 后再兜底移除仍残留的 `.popover` / `.tooltip` 节点。
+2. CSS 双保险：`.popover:not(.show), .tooltip:not(.show) { pointer-events: none; }`。
+
+实测结果：拖拽前有 1 个 popover，dragend 后 600 ms 为 0；原浮层位置 `elementFromPoint` 已落到 `UL.list-area`；输入区点击命中 `cm-content` 且 `activeElement` 落在编辑器上。
+
+
+
 
 `i18n/` 的原则是**只改显示层**：操作名走 `data-gs-zh` + `::before`，原文不动；文本节点翻译前把原文存进 `WeakMap`，切回英文逐字还原。
 
