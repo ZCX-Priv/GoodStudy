@@ -14,6 +14,8 @@ interface SidebarProps {
   /** 参数是主题按钮元素：圆形扩散的圆心取它，取不到就退化为直接切 */
   onToggleTheme: (origin?: HTMLElement | null) => void;
   collapsed: boolean;
+  /** 窄屏抽屉是否打开（宽屏恒为 false，CSS 里 .sidebar--open 只在窄屏生效） */
+  drawerOpen: boolean;
   onCollapse: () => void;
   activeId: string | null;
   /** 当前滚动到的章节节点 id（cat/item/anchor） */
@@ -32,7 +34,13 @@ export function Sidebar(props: SidebarProps): React.ReactElement {
   const searching = props.keyword.trim() !== '';
 
   return (
-    <aside className={'sidebar' + (props.collapsed ? ' sidebar--collapsed' : '')}>
+    <aside
+      className={
+        'sidebar' +
+        (props.collapsed ? ' sidebar--collapsed' : '') +
+        (props.drawerOpen ? ' sidebar--open' : '')
+      }
+    >
       <div className="sidebar__scroll">
         <header className="sidebar__head">
           <div className="head-row">

@@ -602,7 +602,8 @@ sub {
   flex-direction:column;
 }
 .insight-label span {
-  color:var(--warn);
+  /* 这块卡片是深底（background: var(--text)），深琥珀压上去只有 3.8:1，用浅琥珀 */
+  color:var(--warn-soft);
   font-size:var(--fs-xs);
   font-weight:700;
   letter-spacing:0.12em;
@@ -618,11 +619,13 @@ sub {
 }
 .key-insight > p {
   margin:0;
-  color:var(--text-dim);
+  /* 深底卡片里不能再用 --text-dim（它在白昼是深灰），跟面板前景走 */
+  color:var(--bg-main);
   font-size:var(--fs-xs);
 }
 .key-insight > p strong {
-  color:var(--text);
+  /* 继承段落的颜色：写死 --text 就是黑字压黑底（1:1） */
+  color:inherit;
 }
 .section-lab {
   position:relative;
@@ -685,7 +688,8 @@ sub {
 .preset-group button:hover, .preset-group button.active {
   border-color:var(--warn);
   background:var(--warn);
-  color:var(--text);
+  /* 实色底必须显式声明前景令牌：这块面板本身是深色，--text 在白昼是近黑，等于看不见 */
+  color:var(--accent-fg);
 }
 .preset-group .random-button {
   margin-left:var(--sp-1);
@@ -909,7 +913,8 @@ input[type="range"]::-moz-range-thumb {
   color:var(--accent-fg);
 }
 .method-tabs button.active b {
-  color:var(--warn);
+  /* 激活态是蓝底：箭头再用深琥珀 = 1.06:1，跟着按钮前景走 */
+  color:var(--accent-fg);
 }
 .method-layout {
   display:grid;

@@ -125,6 +125,16 @@ flex `gap` 无法用正则可靠判断（要判断父元素是否 flex），改�
 
 第三方 ESM 落地的完整案例见 `06-migration.md` §8（3D 实验室）。
 
+### 6.2 移动端相关的三个 Chrome 80 边界（2026-12 补）
+
+| 想用 | Chrome 80 结果 | 替代 |
+|---|---|---|
+| `100dvh` / `100svh` / `100lvh` | 未知单位，整条声明被丢弃 → 手机地址栏收放时舞台漏底或被顶出屏外 | `--app-h`：`src/main.tsx` 用 `innerHeight` 写到 `<html>`，`.layout { height: var(--app-h, 100%) }` |
+| `env(safe-area-inset-*)` | ✅ 可用（Chrome 69+），但必须配合 `<meta name="viewport" content="…, viewport-fit=cover">` 才有非 0 值 | 已在 `index.html` 与 `base.css` 落地 |
+| `overscroll-behavior` | ✅ Chrome 63+ 可用 | 可放心用于抽屉/滚动容器 |
+
+**可用的现代 API（已核实，不必绕）**：`ResizeObserver`（Chrome 64+）、Pointer Events（Chrome 55+）、`Element.scrollTo`（61+，但 `behavior:'smooth'` 可能被环境忽略，见 `02-layout.md` §11）、`MediaQueryList.addListener`（所有版本可用；`addEventListener` 要到 84 才稳，代码里两个分支都写了）。
+
 ## 7. 老实说清楚
 
 本机没有真实的 Chrome 80 环境。当前保证来自三件事：

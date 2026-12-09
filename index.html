@@ -2,14 +2,29 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover：让页面画到刘海/圆角之后，再由 base.css 的
+         env(safe-area-inset-*) 把内容推回安全区。Chrome 80 支持 env()。 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>交互式课件</title>
-    <!-- 品牌图标的唯一产物只加载一次：
-         preload 在最前面发起请求，下面的 favicon 与首屏 boot 里的 <img> 都会命中
-         这同一次传输（Vite 会把 href 改写成 /assets/icon-<hash>.svg）。 -->
-    <link rel="preload" as="image" href="./icon.svg" />
-    <!-- 与侧栏/首页同一个 icon.svg（Chrome 80 起支持 SVG favicon） -->
-    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <!-- 品牌图标全站只有一个定义点：public/icons/brand.svg（值在 src/lib/brandIcon.ts）。
+         下面三处 %BRAND_ICON% 由 build/brand-icon-plugin.ts 在构建期替换成同一个 URL
+         （dev 与 build 同一条路径）—— 同一份文件、同一次传输；换图标只覆盖那一个 svg。 -->
+    <link rel="preload" as="image" href="%BRAND_ICON%" />
+    <!-- Chrome 80 起支持 SVG favicon -->
+    <link rel="icon" type="image/svg+xml" href="%BRAND_ICON%" />
+
+    <!-- PWA：只有「可安装」，没有 Service Worker。
+         装到桌面/手机后以独立窗口打开，仍然每次走网络 —— 与「不留缓存旧内容」一致；
+         断网时就是浏览器默认错误页，这是有意的取舍（docs/02-layout.md § 移动端）。 -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <!-- 主题色随白昼/夜间切换：内联脚本与 useTheme 都会改它的 content，
+         决定手机状态栏 / 独立窗口标题栏的颜色。 -->
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="交互式课件" />
 
     <script>
       /* 首屏前定主题，避免闪白。刻意用 ES5 写法。 */
@@ -20,6 +35,9 @@
           t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         document.documentElement.setAttribute('data-theme', t);
+        /* 主题色跟着一起定：否则夜间用户会先看到一条白色状态栏 */
+        var mt = document.querySelector('meta[name="theme-color"]');
+        if (mt) mt.setAttribute('content', t === 'dark' ? '#181a1e' : '#ffffff');
       })();
     </script>
 
@@ -224,7 +242,7 @@
   <body>
     <div id="boot" role="status" aria-label="正在加载交互式课件">
       <div class="boot__mark" aria-hidden="true">
-        <img class="boot__logo" src="./icon.svg" alt="" />
+        <img class="boot__logo" src="%BRAND_ICON%" alt="" />
       </div>
       <div class="boot__label" aria-hidden="true">交互式课件</div>
       <div class="boot__track" aria-hidden="true">

@@ -37,6 +37,16 @@ function applyThemeToDocument(next: ThemeName): void {
   } catch (e) {
     /* 忽略写入失败 */
   }
+  applyThemeColor(next);
+}
+
+/**
+ * 同步 <meta name="theme-color">：手机装成独立窗口（PWA）后，这条决定顶部状态栏 /
+ * 标题栏那条色带的颜色。取值与 tokens.css 的 --bg-main 逐项一致，避免多一个色值来源。
+ */
+function applyThemeColor(next: ThemeName): void {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', next === 'dark' ? '#181a1e' : '#ffffff');
 }
 
 /**

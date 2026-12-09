@@ -1,6 +1,8 @@
 # 计划 · 资源只加载一次（Netlify 缓存 + 去掉无用预压缩）
 
-> 状态：待确认（规划模式产出，除本文件外未改动任何文件）
+> 状态：**已被 2026-12 的变更部分推翻** —— `public/_headers` 与 CI 里的 `dist/_headers` 校验已按用户要求**整体删除**（理由：分层缓存会让旧内容滞留）；图标也从项目根 `icon.svg` 移到 `public/icons/brand.svg`，改由构建期占位符注入。现行口径见 [`plan-tabbar-color-pwa-mobile.md`](plan-tabbar-color-pwa-mobile.md) 与 [`02-layout.md`](02-layout.md) §1.2 / §13。本文件只作为历史决策记录保留，不要再照 §4 A 把缓存头加回去。
+>
+> 原状态：待确认（规划模式产出，除本文件外未改动任何文件）
 > 日期：2026-12-08
 > 关联：[`plan-boot-loading-and-veil-restore.md`](plan-boot-loading-and-veil-restore.md)（首屏 boot 层）
 

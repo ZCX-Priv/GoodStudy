@@ -10,6 +10,19 @@ body,
   height: 100%;
 }
 
+html {
+  /* 手机横屏/大字号设置下，别让浏览器自动放大正文（布局会跟着跳） */
+  -webkit-text-size-adjust: 100%;
+}
+
+/* 安全区：viewport-fit=cover 之后由这里把内容推回刘海/圆角/手势条以内。
+   env() 在不支持的浏览器里降级为 0，不会报错。 */
+#root {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
 body {
   font-family: var(--font);
   font-size: 14px;
@@ -26,6 +39,8 @@ button {
   background: none;
   border: none;
   cursor: pointer;
+  /* 触控：去掉 300ms 双击等待，点一下就响应（卡片/标签是高频点击目标） */
+  touch-action: manipulation;
 }
 
 input {

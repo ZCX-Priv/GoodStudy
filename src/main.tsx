@@ -66,6 +66,25 @@ function FirstPaintMarker(props: { children: React.ReactNode }): React.ReactElem
   return React.createElement(React.Fragment, null, props.children);
 }
 
+/**
+ * 视口高度补偿（--app-h）。
+ *
+ * Chrome 80 没有 dvh/svh：手机地址栏收起/展开、软键盘弹出时，CSS 的 100% 跟的是
+ * 布局视口而不是可视视口，舞台会漏底或者被顶出屏外。这里把真实可视高度写成
+ * --app-h，由 app.css 的 .layout 消费；没 JS / 取不到值时回退 100%。
+ *
+ * 用 innerHeight 而不是 visualViewport：后者在捏合缩放下会跟着变小，
+ * 会让整块布局在放大页面时一起缩，反而不符合预期。
+ */
+function syncAppHeight(): void {
+  const height = Math.round(window.innerHeight);
+  if (height > 0) document.documentElement.style.setProperty('--app-h', height + 'px');
+}
+
+syncAppHeight();
+window.addEventListener('resize', syncAppHeight);
+window.addEventListener('orientationchange', syncAppHeight);
+
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   React.createElement(FirstPaintMarker, null, React.createElement(App, null))
 );

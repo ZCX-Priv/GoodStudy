@@ -1,9 +1,12 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resourcesPlugin } from './build/resources-plugin';
+import { brandIconPlugin } from './build/brand-icon-plugin';
 
 export default defineConfig({
-  plugins: [react(), resourcesPlugin()],
+  /* brandIconPlugin 把 index.html 里的 %BRAND_ICON% 换成 src/lib/brandIcon.ts 里那一个常量：
+     图标全站只有一个定义点、一个 URL，dev 与 build 走同一条替换路径。 */
+  plugins: [brandIconPlugin(), react(), resourcesPlugin()],
   /* Chrome 80 是硬约束：JS 与 CSS 都按 chrome80 降级 */
   build: {
     target: ['chrome80'],

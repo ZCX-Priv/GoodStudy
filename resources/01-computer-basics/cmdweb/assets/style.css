@@ -53,7 +53,7 @@ body {
 }
 .mode-btn.active {
   background:var(--accent-fill);
-  color:var(--text);
+  color:var(--accent-fg);
   font-weight:600;
 }
 .mode-btn:not(.active):hover {
@@ -208,7 +208,7 @@ aside, #terminalPanel {
   margin:var(--sp-4) 0 0 auto;
   border:none;
   background:var(--accent-fill);
-  color:var(--text);
+  color:var(--accent-fg);
   font-size:var(--fs-md);
   font-weight:700;
   padding:var(--sp-2) var(--sp-6);
@@ -242,7 +242,7 @@ aside, #terminalPanel {
   border:none;
   border-radius:var(--radius-md);
   background:var(--accent-fill);
-  color:var(--text);
+  color:var(--accent-fg);
   font-size:var(--fs-md);
   font-weight:700;
   letter-spacing:1px;
@@ -539,7 +539,7 @@ aside, #terminalPanel {
   margin:var(--sp-4) 0 0 auto;
   border:none;
   background:var(--accent-fill);
-  color:var(--text);
+  color:var(--accent-fg);
   font-size:var(--fs-md);
   font-weight:700;
   padding:var(--sp-2) var(--sp-6);
@@ -697,7 +697,7 @@ main.trees-hidden .col-handle[data-handle="2"] {
   margin:var(--sp-4) 0 0 auto;
   border:none;
   background:var(--accent-fill);
-  color:var(--text);
+  color:var(--accent-fg);
   font-size:var(--fs-md);
   font-weight:700;
   padding:var(--sp-2) var(--sp-6);
@@ -793,7 +793,7 @@ main.trees-hidden .col-handle[data-handle="2"] {
   margin:var(--sp-4) 0 0 auto;
   border:none;
   background:var(--accent-fill);
-  color:var(--text);
+  color:var(--accent-fg);
   font-size:var(--fs-md);
   font-weight:700;
   padding:var(--sp-2) var(--sp-6);
@@ -1170,7 +1170,7 @@ main.trees-hidden .col-handle[data-handle="2"] {
   margin-top:var(--sp-6);
   border:none;
   background:var(--accent-fill);
-  color:var(--text);
+  color:var(--accent-fg);
   font-size:var(--fs-md);
   font-weight:700;
   padding:var(--sp-3) var(--sp-6);

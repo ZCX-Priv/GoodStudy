@@ -32,9 +32,14 @@
 
 | 项 | 约定 |
 |---|---|
-| 唯一来源 | 项目根 `icon.svg`（换图标 = 覆盖这个文件，无其他副本） |
-| 唯一取图出口 | `src/lib/brandIcon.ts` 的 `BRAND_ICON`。组件里不写 `/icon.svg` 字面量，也不用 emoji / 内联 `<svg>` |
-| favicon | `index.html` 的 `<link rel="icon" type="image/svg+xml" href="./icon.svg">`，与上面同源（Chrome 80 起支持 SVG favicon） |
+| 唯一文件 | `public/icons/brand.svg`（换图标 = 覆盖这一个文件，无其他副本） |
+| 唯一取值出口 | `src/lib/brandIcon.ts` 的 `BRAND_ICON = '/icons/brand.svg'`。组件里不写 `/icons/brand.svg` 字面量，也不用 emoji / 内联 `<svg>` |
+| favicon / preload / 首屏图标 | `index.html` 里三处都写占位符 `%BRAND_ICON%`，构建期由 `build/brand-icon-plugin.ts` 替换成同一个值（dev 与 build 同一条路径） |
+| PWA 图标 | 由同一份 svg 光栅化后放在 `public/icons/`（192 / 512 / 512-maskable / apple-touch-icon） |
+
+> 2026-12 变更：图标从项目根 `icon.svg`（会被 Vite 输出成 `/assets/icon-<hash>.svg`）移到 `public/icons/brand.svg`，
+> 换成**稳定 URL**。理由：PWA manifest 没法写 hash 名，且缓存头已整体移除（`public/_headers` 删除），
+> 稳定名 + 无缓存 = 覆盖即生效。副作用：源码里只剩 `brandIcon.ts` 一个定义点，`index.html` 不再有字面量。
 
 尺寸与缩放**只允许**由下面两个类定义，且都必须同时挂 `.brand-icon`：
 
@@ -297,3 +302,45 @@ body.cw { overflow-x: hidden; }        /* 禁止横向滚动条 */
 - [ ] 图片有 `alt` 与显式高度，无 `aspect-ratio`
 - [ ] 页脚翻页首末章各少一个方向
 - [ ] 白昼、夜间各看一眼，文字都读得清
+
+## 11. 标签栏跟随（2026-12 补）
+
+横向标签栏的激活项必须永远完整可见，规则跟浏览器标签条一致：**最小露边**。
+
+| 项 | 约定 |
+|---|---|
+| 位置算法 | 矩形差 + `scrollLeft` 反推内容坐标（**不用 `offsetLeft`**：`.tabbar` 没有 `position`，`offsetParent` 会一路找到 `body`，把侧栏宽度算进去） |
+| 视图边界 | 取「已承诺目标」`pendingLeft`，**不是** `scrollLeft`（后者在动画途中只是中间值，会算出「已经露出」而放弃滚动） |
+| 边距 | 12px（`SCROLL_PAD`） |
+| 动画 | 自绘 rAF 缓动 160ms（ease-out 三次方）+ 240ms 落地兜底。**不用 `scrollTo({behavior:'smooth'})`**：实测在关动画的浏览器/自动化环境里它是空操作，`scrollLeft` 一点不动 —— 那就是用户说的「标签傻站着」 |
+| 触发源 | `activeId`/标签数变化（一帧后量）+ `ResizeObserver`（侧栏折叠、窗口缩放、横竖屏、滚动条出现）+ `visibilitychange`（后台不触发 RO，回前台补量） |
+| 交互 | 滚轮（纵向 deltaY 转横向）、按住拖动（Pointer Events，4px 阈值，拖完 120ms 窗口内吞一次 click） |
+
+无障碍：`prefers-reduced-motion: reduce` 时直接定位，不做动画。
+
+## 12. 移动端与窄屏（2026-12 补）
+
+断点只有两个，写在 `src/styles/app.css` 末尾：
+
+| 断点 | 行为 |
+|---|---|
+| `max-width: 900px` | 侧栏改**抽屉**（`position: fixed` + `translateX(-100%)`，`.sidebar--open` 滑入，`.sidebar--scrim` 遮罩）；标签栏左侧按钮换成菜单图标；点条目/遮罩/Esc 关闭 |
+| `max-width: 600px` | 标签收窄（`max-width:150px`）、标签栏内边距 6px、首页字号降一档 |
+| `max-width: 720px`（`courseware-kit.css`） | 课件正文兜底：`.cw-grid--2/--3`、`.cw-compare` 单列；`.cw-tabs__bar` / `.cw-table-wrap` / `.cw-pre` 横向滚动；`.cw-field-row` 上下堆叠；`.cw-btn` 36px 高 |
+
+必须知道的三个点：
+
+1. **`collapsed` 在窄屏等于「抽屉关着」**，但`.sidebar--collapsed` 不能归零宽度（宽度 0 的盒子滑进来仍然没东西），所以窄屏重建了宽度。
+2. **高度用 `--app-h`**（由 `src/main.tsx` 写 `innerHeight`），不用 `100%` 也不等 `dvh`：Chrome 80 没有 `dvh`（见 `05-chrome80.md` §1）。
+3. **安全区**：`viewport-fit=cover` + `#root` 的 `env(safe-area-inset-*)` 内边距，刘海屏/手势条不吃内容。
+
+## 13. PWA（只可安装，无 Service Worker）
+
+| 件 | 位置 |
+|---|---|
+| 清单 | `public/manifest.webmanifest`（`display: standalone`，192/512/512-maskable 三个图标） |
+| 图标 | `public/icons/` 四张（含 `apple-touch-icon.png`），均由 `brand.svg` 光栅化而来 |
+| 主题色 | `<meta name="theme-color">`，`index.html` 内联脚本与 `useTheme` 同步改它（白昼 `#ffffff` / 夜间 `#181a1e`，与 `--bg-main` 同值） |
+
+**故意不写 Service Worker**：后台缓存是「改了内容学生还在看旧版」的根因，与「删掉 Netlify 缓存头」是同一个立场。
+代价：断网时是浏览器默认错误页。要改这个取舍，先重新讨论缓存策略。

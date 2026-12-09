@@ -590,10 +590,14 @@
   display: block;
   height: 100%;
   background-color: var(--accent-fill);
+  /* 条里带文字（极快 / 较慢）：实色底必须显式前景令牌，否则是黑字压蓝底 */
+  color: var(--accent-fg);
 }
 
 .speed-row.slow .speed-bar {
   background-color: var(--text-faint);
+  /* 慢速条是浅灰底：白字会变成 2.8:1，这里回到深字 */
+  color: var(--text);
 }
 
 /* ---------- 堆叠条 ---------- */

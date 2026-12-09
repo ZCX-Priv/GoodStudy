@@ -4,6 +4,7 @@ import { TabBar } from './components/TabBar';
 import { ContentStage } from './components/ContentStage';
 import { useTheme } from './hooks/useTheme';
 import { useCollapse } from './hooks/useCollapse';
+import { useNarrowViewport } from './hooks/useNarrowViewport';
 import { useExpandedNodes } from './hooks/useExpandedNodes';
 import { useTabs, HOME_TAB } from './hooks/useTabs';
 import { installHostIcons } from './lib/hostIcons';
@@ -25,7 +26,9 @@ const SEARCH_DEBOUNCE_MS = 120;
 
 export default function App(): React.ReactElement {
   const { theme, toggle: toggleTheme, setTheme } = useTheme();
-  const { collapsed, collapse, expand } = useCollapse();
+  /* 窄屏：侧栏是抽屉。collapsed 的语义随之变成「抽屉关着」 */
+  const narrow = useNarrowViewport();
+  const { collapsed, collapse, expand } = useCollapse(narrow);
   const { tabs, activeId, activate, open, close } = useTabs();
   const { manual, toggle: toggleNode, expandChain, focusLeaf } = useExpandedNodes();
   const [keyword, setKeyword] = useState('');
@@ -194,6 +197,8 @@ export default function App(): React.ReactElement {
           pendingAnchor.current = { tabId: tabId, anchor: anchor };
           sendGoto(tabId, anchor);
         }
+        /* 窄屏：选完条目就把抽屉收起来，否则舞台被盖住看不见效果 */
+        if (narrow) collapse();
         return;
       }
 
@@ -206,8 +211,9 @@ export default function App(): React.ReactElement {
         closable: true,
         isHome: false,
       });
+      if (narrow) collapse();
     },
-    [open, activate, tabs, expandChain, focusLeaf, sendGoto, chapterMap]
+    [open, activate, tabs, expandChain, focusLeaf, sendGoto, chapterMap, narrow, collapse]
   );
 
   /* 把 handleOpen 的最新引用交给 message 监听 */
@@ -234,9 +240,25 @@ export default function App(): React.ReactElement {
     [sendGoto]
   );
 
+  /* 抽屉打开时按 Esc 关闭（桌面调试窄屏、平板接键盘都会用到） */
+  useEffect(
+    function () {
+      if (!narrow || collapsed) return;
+      function onKey(event: KeyboardEvent) {
+        if (event.key === 'Escape') collapse();
+      }
+      window.addEventListener('keydown', onKey);
+      return function () {
+        window.removeEventListener('keydown', onKey);
+      };
+    },
+    [narrow, collapsed, collapse]
+  );
+
   return (
     <div className="layout">
       <Sidebar
+        drawerOpen={narrow && !collapsed}
         categories={visibleCategories}
         keyword={keyword}
         onKeywordChange={setKeyword}
@@ -256,11 +278,19 @@ export default function App(): React.ReactElement {
         matchPages={matchPages}
       />
 
+      {/* 抽屉遮罩：只有窄屏 + 抽屉打开时才可点。宽屏下 display:none，不占位 */}
+      <div
+        className={'sidebar-scrim' + (narrow && !collapsed ? ' sidebar-scrim--on' : '')}
+        onClick={collapse}
+        aria-hidden="true"
+      />
+
       <main className="main">
         <TabBar
           tabs={tabs}
           activeId={activeId}
           collapsed={collapsed}
+          narrow={narrow}
           onActivate={activate}
           onClose={handleCloseTab}
           onExpand={expand}

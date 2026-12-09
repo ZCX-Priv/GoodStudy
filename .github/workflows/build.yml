@@ -51,14 +51,8 @@ jobs:
           fi
           echo "OK: dist 里没有预压缩副本（第三方自带的 .gz 如 Tesseract 语言包不在此列）"
 
-      # public/_headers 会被 Vite 复制到 dist 根，随这次发布一起生效
-      - name: Verify Netlify headers shipped
-        run: |
-          if [ ! -f dist/_headers ]; then
-            echo "::error::dist/_headers 缺失：Netlify 的缓存策略不会生效。检查 public/_headers 是否还在。"
-            exit 1
-          fi
-          echo "OK: dist/_headers 已随产物发布"
+      # 缓存头已按要求移除（public/_headers 删除）：一切走 Netlify 平台默认，
+      # 发布即生效，不会出现「改了课件学生还在看旧版」。这里不再校验 dist/_headers。
 
       # 只保留一次提交的孤立分支，避免构建产物历史无限膨胀
       - name: Publish dist to build branch

@@ -28,7 +28,8 @@ button:focus, a:focus, input:focus, textarea:focus, select:focus {
 }
 ::selection {
   background:var(--warn);
-  color:var(--text);
+  /* 实色底必须显式声明前景令牌：--text 在白昼是接近黑，压在深琥珀上读不出来 */
+  color:var(--accent-fg);
 }
 h1, h2, h3, p {
   margin-top:0;
@@ -283,7 +284,8 @@ code, .mono {
   top:-27px;
   padding:var(--sp-1) var(--sp-3);
   background:var(--warn);
-  color:var(--text);
+  /* 气泡里有文字（01000001）：--text 压深琥珀只有 2.5:1 */
+  color:var(--accent-fg);
   font:700 var(--fs-xs) var(--font-mono);
   transform:rotate(4deg);
 }
@@ -346,6 +348,8 @@ code, .mono {
   display:grid;
   place-items:center;
   background:var(--accent-fill);
+  /* 实色底必须显式声明前景令牌：这里是大号单字 A，默认会继承 --text（白昼近黑） */
+  color:var(--accent-fg);
   font:700 calc(var(--fs-2xl) * 3)/1 var(--font-mono);
 }
 .number-grid {

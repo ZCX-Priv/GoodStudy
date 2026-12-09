@@ -1878,3 +1878,82 @@ body.cw.cw-app {
     min-height: 0;
   }
 }
+
+/* ---------- 窄屏兜底：手机 / 竖屏平板 ----------
+   宿主壳层在 900px 把侧栏改成抽屉，这里管的是「课件正文自己会不会崩」：
+   多列 → 单列、宽内容 → 横向滚动、点击目标放大。
+   只做最小重排，不改桌面表现；Chrome 80 可用语法（grid 的 gap 可用，flex 的 gap 不行）。 */
+@media (max-width: 720px) {
+  .cw-page {
+    padding: 0 var(--sp-4) var(--sp-6);
+  }
+
+  .cw-chapter {
+    padding-top: var(--sp-6);
+    margin-top: var(--sp-6);
+  }
+
+  .cw-chapter__title {
+    font-size: var(--fs-xl);
+  }
+
+  .cw-chapter h3 {
+    font-size: var(--fs-lg);
+  }
+
+  /* 两列 / 三列全部堆成单列：390px 宽再分栏就只剩一个词的行宽 */
+  .cw-grid--2,
+  .cw-grid--3,
+  .cw-compare {
+    grid-template-columns: 1fr;
+  }
+
+  /* 标签条与表格：不拆结构，改成横向滑动 */
+  .cw-tabs__bar {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cw-tabs__tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .cw-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 没包 .cw-table-wrap 的裸表（课件自己的 table.ctab 这类）：直接顶破视口。
+     窄屏下把表格自己变成滚动容器 —— display:block 在 Chrome 80 下仍然保留表格盒，
+     与「table + overflow-x」是久经使用的组合，桌面不受影响（只在 720px 以下生效）。 */
+  .cw-chapter table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 输入行：标签与输入框上下堆，输入框才能占满一行 */
+  .cw-field-row,
+  .cw-field-row--prefix {
+    grid-template-columns: 1fr;
+  }
+
+  /* 代码 / 终端块：长行横向滚，不撑破页面 */
+  .cw-pre,
+  .cw-code {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 手指不是鼠标：按钮与选项卡点按区放大 */
+  .cw-btn {
+    height: 36px;
+    line-height: 34px;
+  }
+
+  .cw-quiz__opt {
+    padding: var(--sp-3);
+  }
+}

@@ -42,6 +42,8 @@
 
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.06);
   --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.1);
+  /* 遮罩底色：与 resources/_shared/courseware-kit.css 同值，跨主题常量（深色遮罩两边都要） */
+  --overlay: rgba(20, 18, 16, 0.55);
   /* 动效令牌：与 resources/_shared/courseware-kit.css 逐项一致，见 docs/01-tokens.md §9 */
   --dur-1: 120ms;
   --dur-2: 180ms;
