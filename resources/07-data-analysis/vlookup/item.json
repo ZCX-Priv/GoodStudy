@@ -1,0 +1,8 @@
+{
+  "name": "VLOOKUP 函数用法",
+  "description": "查找匹配的典型用法",
+  "icon": "Search",
+  "order": 5,
+  "main": "index.html",
+  "chapters": "auto"
+}

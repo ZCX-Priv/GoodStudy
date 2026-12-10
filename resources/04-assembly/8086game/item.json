@@ -1,0 +1,7 @@
+{
+  "name": "8086 寓教于乐",
+  "description": "用游戏理解指令执行",
+  "icon": "Gamepad2",
+  "order": 6,
+  "main": "index.html"
+}

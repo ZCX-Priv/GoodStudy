@@ -1,0 +1,7 @@
+{
+  "name": "工控安全",
+  "description": "工业控制系统与协议风险",
+  "icon": "Factory",
+  "order": 15,
+  "main": "index.html"
+}

@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>案例练习</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/dataanalysis.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page cw-page--wide">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">案例练习</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">单页工作台</li>
+    </ol>
+    <h1 class="cw-title">案例练习系统</h1>
+    <p class="cw-lead">选一个案例，用数据源、筛选和四种分析工具，把线索自己拼出来。</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="01-workbench" data-title="案例调查工作台" data-desc="案例集合 → 数据源 → 分析工具 → 工作流，一块屏里完成完整的分析流程。">
+      <span class="cw-chapter__index">单页工作台</span>
+      <h2 class="cw-chapter__title">案例调查工作台</h2>
+      <p class="cw-chapter__desc">案例集合 → 数据源 → 分析工具 → 工作流，一块屏里完成完整的分析流程。</p>
+
+      <div class="cw-chapter__body">
+        <header class="header">
+            
+            
+        <!-- 案例集合浏览器 -->
+        <div class="case-collections-section" id="caseCollectionsSection">
+        <div class="collections-header">
+        <h2>案例集合</h2>
+        <p>选择一个案例集合，然后选择具体案例进行分析</p>
+        </div>
+                
+        <div class="collections-tabs" id="collectionsTabs">
+        <!-- 集合标签将通过JavaScript动态生成 -->
+        </div>
+                
+        <div class="cases-in-collection" id="casesInCollection">
+        <!-- 集合中的案例将通过JavaScript动态生成 -->
+        </div>
+        </div>
+            
+        <!-- 当前激活案例信息 -->
+        <div class="active-case-info" id="activeCaseInfo">
+        <div class="case-header-bar">
+        <h2 id="activeCaseTitle">案例背景：跨国网络诈骗集团调查</h2>
+        <button class="change-case-btn" onclick="toggleCaseCollections()">切换案例</button>
+        </div>
+        <p id="activeCaseDescription">某跨国网络诈骗集团通过虚假投资平台进行诈骗活动。你需要通过分析多个数据源，找出关键人员、资金流向和作案模式。</p>
+        </div>
+        </header>
+
+        <div class="analysis-objectives" id="analysisObjectives">
+        <h3>分析目标</h3>
+        <ul id="objectivesList">
+        <li>识别核心犯罪嫌疑人及其关系网络</li>
+        <li>追踪资金流向，找出洗钱路径</li>
+        <li>分析作案时间规律和地理分布</li>
+        <li>发现可疑交易模式</li>
+        </ul>
+        </div>
+
+        <div class="workspace">
+        <div class="sidebar">
+        <h3>数据源</h3>
+        <div class="data-sources" id="dataSources">
+        <!-- 数据源按钮将通过JavaScript动态生成 -->
+        </div>
+                
+        <div class="analysis-tools">
+        <h3>分析工具</h3>
+        <button id="correlationBtn">关联分析工具</button>
+        <button id="timelineBtn">时间线分析工具</button>
+        <button id="networkBtn">网络关系工具</button>
+        <button id="pivotBtn">数据透视表</button>
+        <button id="workflowBtn">工作流设计器</button>
+        <button id="clearFiltersBtn">清除筛选</button>
+        </div>
+        </div>
+
+        <!-- 右侧主要内容区域 -->
+        <div class="main-area">
+        <!-- 数据查看区域 -->
+        <div class="data-section" id="dataSection">
+        <div class="table-controls">
+        <div class="search-box">
+        <input type="text" id="searchInput" placeholder="搜索数据...">
+        <button id="searchBtn">搜索</button>
+        </div>
+        <div class="filter-controls">
+        <select id="columnFilter">
+        <option value="">选择列筛选</option>
+        </select>
+        <input type="text" id="filterValue" placeholder="筛选值">
+        <button id="applyFilterBtn">应用筛选</button>
+        </div>
+        </div>
+
+        <div class="table-container">
+        <table id="dataTable">
+        <thead id="tableHeader"></thead>
+        <tbody id="tableBody"></tbody>
+        </table>
+        </div>
+
+        <div class="analysis-panel" id="analysisPanel">
+        <h3>分析工具面板</h3>
+        <div id="analysisResults"></div>
+        </div>
+        </div>
+
+        <!-- 工作流设计器区域 -->
+        <div class="workflow-section" id="workflowSection" style="display: none;">
+        <div class="workflow-designer" id="workflowDesigner">
+        <div class="workflow-header">
+        <h3>分析工作流设计器</h3>
+        <button id="closeWorkflowBtn">关闭设计器</button>
+        </div>
+                    
+        <div class="workflow-container">
+        <div class="workflow-toolbar">
+        <h4>节点工具箱</h4>
+        <div class="node-palette">
+        <div class="palette-item" data-node-type="data-source" title="点击添加到工作流">
+        <div class="node-icon"><i class="cw-icon" data-lucide="Activity" data-lucide-size="18"></i></div>
+        <span>数据源</span>
+        </div>
+        <div class="palette-item" data-node-type="filter" title="点击添加筛选节点">
+        <div class="node-icon"><i class="cw-icon" data-lucide="Search" data-lucide-size="18"></i></div>
+        <span>数据筛选</span>
+        </div>
+        <div class="palette-item" data-node-type="field-select" title="点击添加字段选择节点">
+        <div class="node-icon"><i class="cw-icon" data-lucide="List" data-lucide-size="18"></i></div>
+        <span>字段选择</span>
+        </div>
+        <div class="palette-item" data-node-type="field-rename" title="点击添加字段重命名节点">
+        <div class="node-icon"><i class="cw-icon" data-lucide="Tag" data-lucide-size="18"></i></div>
+        <span>修改字段名</span>
+        </div>
+        <div class="palette-item" data-node-type="sort" title="点击添加排序节点">
+        <div class="node-icon"><i class="cw-icon" data-lucide="Hash" data-lucide-size="18"></i></div>
+        <span>排序</span>
+        </div>
+        <div class="palette-item" data-node-type="correlation" title="点击添加关联分析节点">
+        <div class="node-icon"><i class="cw-icon" data-lucide="Link" data-lucide-size="18"></i></div>
+        <span>关联分析</span>
+        </div>
+        <div class="palette-item" data-node-type="timeline" title="点击添加时间线分析节点">
+        <div class="node-icon"><i class="cw-icon" data-lucide="Activity" data-lucide-size="18"></i></div>
+        <span>时间线分析</span>
+        </div>
+        <div class="palette-item" data-node-type="network" title="点击添加网络分析节点">
+        <div class="node-icon"><i class="cw-icon" data-lucide="Network" data-lucide-size="18"></i></div>
+        <span>网络分析</span>
+        </div>
+        <div class="palette-item" data-node-type="pivot" title="点击添加数据透视节点">
+        <div class="node-icon"><i class="cw-icon" data-lucide="List" data-lucide-size="18"></i></div>
+        <span>数据透视</span>
+        </div>
+        <div class="palette-item" data-node-type="group-summary" title="点击添加分类汇总节点">
+        <div class="node-icon"><i class="cw-icon" data-lucide="Activity" data-lucide-size="18"></i></div>
+        <span>分类汇总</span>
+        </div>
+        <div class="palette-item" data-node-type="output" title="点击添加输出节点">
+        <div class="node-icon"><i class="cw-icon" data-lucide="Package" data-lucide-size="18"></i></div>
+        <span>输出结果</span>
+        </div>
+        </div>
+                            
+        <div class="workflow-controls">
+        <button id="executeWorkflow">执行工作流</button>
+        <button id="clearWorkflow">清空画布</button>
+        <button id="saveWorkflow">保存工作流</button>
+        </div>
+        </div>
+                        
+        <div class="workflow-canvas" id="workflowCanvas">
+        <div class="canvas-hint">
+        <strong>使用说明：</strong><br>
+        • 点击左侧节点添加到工作流<br>
+        • 拖拽节点调整位置<br>
+        • 双击节点进行配置<br>
+        • 右键节点显示菜单<br>
+        • Delete键删除选中节点<br>
+        • 点击端口连接节点<br>
+        <br>
+        <strong><i class="cw-icon" data-lucide="Target" data-lucide-size="14"></i> L型布局优势：</strong><br>
+        • 左侧工具栏便于快速访问<br>
+        • 工作流画布获得充分展示空间
+        </div>
+        </div>
+        </div>
+                    
+        <div class="workflow-results" id="workflowResults">
+        <h4>工作流执行结果</h4>
+        <div id="workflowOutput"></div>
+        </div>
+        </div>
+        </div>
+        </div>
+        </div>
+
+        <!-- 分析工具模态框 -->
+        <div id="correlationModal" class="modal">
+        <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>关联分析工具</h2>
+        <div class="tool-section">
+        <h3>选择关联字段</h3>
+        <div class="field-selection">
+        <label>主表:</label>
+        <select id="primaryTable">
+        <option value="suspects">嫌疑人信息</option>
+        <option value="transactions">交易记录</option>
+        <option value="communications">通讯记录</option>
+        <option value="accounts">账户信息</option>
+        </select>
+        <label>关联字段:</label>
+        <select id="primaryField"></select>
+        </div>
+        <div class="field-selection">
+        <label>关联表:</label>
+        <select id="secondaryTable">
+        <option value="suspects">嫌疑人信息</option>
+        <option value="transactions">交易记录</option>
+        <option value="communications">通讯记录</option>
+        <option value="accounts">账户信息</option>
+        </select>
+        <label>关联字段:</label>
+        <select id="secondaryField"></select>
+        </div>
+        <button id="executeCorrelation">执行关联分析</button>
+        </div>
+        <div id="correlationResults" class="results-area"></div>
+        </div>
+        </div>
+
+        <div id="timelineModal" class="modal">
+        <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>时间线分析工具</h2>
+        <div class="tool-section">
+        <h3>时间线配置</h3>
+        <div class="timeline-config">
+        <label>数据源:</label>
+        <select id="timelineTable">
+        <option value="transactions">交易记录</option>
+        <option value="communications">通讯记录</option>
+        <option value="suspects">嫌疑人信息</option>
+        <option value="accounts">账户信息</option>
+        </select>
+        <label>时间字段:</label>
+        <select id="timeField"></select>
+        <label>分组字段:</label>
+        <select id="groupField"></select>
+        <label>时间范围:</label>
+        <input type="date" id="startDate" value="2024-01-01">
+        <input type="date" id="endDate" value="2024-01-31">
+        </div>
+        <button id="executeTimeline">生成时间线</button>
+        </div>
+        <div id="timelineResults" class="results-area">
+        <div id="timelineChart"></div>
+        </div>
+        </div>
+        </div>
+
+        <div id="networkModal" class="modal">
+        <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>网络关系分析工具</h2>
+        <div class="tool-section">
+        <h3>网络配置</h3>
+        <div class="network-config">
+        <label>节点数据源:</label>
+        <select id="nodeTable">
+        <option value="suspects">嫌疑人信息</option>
+        <option value="accounts">账户信息</option>
+        </select>
+        <label>节点标识字段:</label>
+        <select id="nodeIdField"></select>
+        <label>节点标签字段:</label>
+        <select id="nodeLabelField"></select>
+        <label>关系数据源:</label>
+        <select id="edgeTable">
+        <option value="transactions">交易记录</option>
+        <option value="communications">通讯记录</option>
+        </select>
+        <label>关系起点字段:</label>
+        <select id="edgeFromField"></select>
+        <label>关系终点字段:</label>
+        <select id="edgeToField"></select>
+        </div>
+        <button id="executeNetwork">生成网络图</button>
+        </div>
+        <div id="networkResults" class="results-area">
+        <div id="networkChart"></div>
+        </div>
+        </div>
+        </div>
+
+        <div id="pivotModal" class="modal">
+        <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>数据透视表工具</h2>
+        <div class="tool-section">
+        <h3>透视表配置</h3>
+        <div class="pivot-config">
+        <label>数据源:</label>
+        <select id="pivotTable">
+        <option value="suspects">嫌疑人信息</option>
+        <option value="transactions">交易记录</option>
+        <option value="communications">通讯记录</option>
+        <option value="accounts">账户信息</option>
+        </select>
+        <label>行字段:</label>
+        <select id="pivotRowField"></select>
+        <label>列字段:</label>
+        <select id="pivotColField"></select>
+        <label>值字段:</label>
+        <select id="pivotValueField"></select>
+        <label>聚合方式:</label>
+        <select id="pivotAggregation">
+        <option value="count">计数</option>
+        <option value="sum">求和</option>
+        <option value="avg">平均值</option>
+        <option value="max">最大值</option>
+        <option value="min">最小值</option>
+        </select>
+        </div>
+        <button id="executePivot">生成透视表</button>
+        </div>
+        <div id="pivotResults" class="results-area"></div>
+        </div>
+        </div>
+
+
+
+        <!-- 节点配置模态框 -->
+        <div id="nodeConfigModal" class="modal">
+        <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2 id="nodeConfigTitle">节点配置</h2>
+        <div id="nodeConfigContent"></div>
+        <div class="node-config-buttons">
+        <button id="saveNodeConfig" onclick="saveNodeConfiguration()">保存配置</button>
+        <button id="cancelNodeConfig" onclick="cancelNodeConfiguration()">取消</button>
+        </div>
+        </div>
+        </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/cases-data.js"></script>
+<script src="assets/dataanalysis.js"></script>
+</body>
+</html>

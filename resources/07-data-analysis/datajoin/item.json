@@ -1,0 +1,8 @@
+{
+  "name": "关联合并介绍",
+  "description": "多表关联的逻辑",
+  "icon": "GitMerge",
+  "order": 2,
+  "main": "index.html",
+  "chapters": "auto"
+}

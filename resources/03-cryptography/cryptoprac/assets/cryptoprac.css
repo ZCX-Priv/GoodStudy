@@ -1,0 +1,306 @@
+/* 加解密实训指导：步骤索引 + 指导区。令牌全部来自 courseware-kit.css。 */
+
+/* ---------- 双栏壳 ---------- */
+.cp-shell {
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr);
+  grid-gap: var(--sp-4);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+/* ---------- 步骤索引 ---------- */
+.cp-index {
+  position: sticky;
+  top: var(--sp-4);
+  max-height: calc(100vh - var(--sp-6));
+  overflow-y: auto;
+  padding: var(--sp-2);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.cp-group + .cp-group {
+  margin-top: var(--sp-3);
+}
+
+.cp-group__label {
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-faint);
+}
+
+.cp-step {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  grid-gap: var(--sp-2);
+  gap: var(--sp-2);
+  width: 100%;
+  padding: var(--sp-1) var(--sp-2);
+  border-left: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+
+.cp-step:hover {
+  background-color: var(--hover);
+  color: var(--text);
+}
+
+.cp-step__no {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-faint);
+}
+
+.cp-step--done .cp-step__no {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.cp-step--on {
+  background-color: var(--accent-soft);
+  border-left-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.cp-step--on .cp-step__no {
+  color: var(--accent);
+}
+
+/* ---------- 指导区 ---------- */
+.cp-guide {
+  min-height: 340px;
+  padding: var(--sp-5);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.cp-guide__chapter {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.cp-guide__title {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cp-guide__body {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  color: var(--text);
+}
+
+.cp-guide__body p + p {
+  margin-top: var(--sp-2);
+}
+
+.cp-guide__body ul,
+.cp-guide__body ol {
+  margin-top: var(--sp-2);
+  padding-left: var(--sp-5);
+}
+
+.cp-guide__body ul {
+  list-style: disc;
+}
+
+.cp-guide__body ol {
+  list-style: decimal;
+}
+
+.cp-guide__body li {
+  margin-top: var(--sp-1);
+}
+
+.cp-guide__body code,
+.cw-fold__panel code {
+  padding: 0 var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow-wrap: break-word;
+}
+
+.cp-guide__body strong {
+  font-weight: 600;
+}
+
+/* ---------- 指导区底栏 ---------- */
+.cp-guide__foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-gap: var(--sp-3);
+  gap: var(--sp-3);
+  align-items: center;
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+}
+
+.cp-status {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.cp-status--ok {
+  color: var(--ok);
+}
+
+.cp-note {
+  margin-top: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--warn);
+  background-color: var(--warn-soft);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius-sm);
+}
+
+.cp-manual {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cp-manual input {
+  width: 16px;
+  height: 16px;
+  margin-right: var(--sp-2);
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* ---------- 复制按钮（steps.js 生成的 .copy-btn） ---------- */
+.copy-btn {
+  height: 22px;
+  margin-left: var(--sp-1);
+  padding: 0 var(--sp-2);
+  font-family: var(--font);
+  font-size: var(--fs-xs);
+  line-height: 20px;
+  color: var(--text-dim);
+  background-color: var(--bg-btn);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background-color: var(--hover);
+}
+
+/* ---------- SM2 密钥对生成小工具（3.5.2） ---------- */
+.sk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: var(--sp-3) 0 var(--sp-2);
+}
+
+.sk-bar .cw-btn {
+  flex: 0 0 auto;
+}
+
+.sk-status {
+  margin-left: var(--sp-2);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.sk-keyrow {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+  word-break: break-all;
+}
+
+.sk-keyrow .copy-btn {
+  margin-left: var(--sp-2);
+}
+
+.sk-placeholder {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-faint);
+}
+
+.sk-hint {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--warn);
+}
+
+/* ---------- 说明块与归属 ---------- */
+.cp-about__strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cp-attrib {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-faint);
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 900px) {
+  .cp-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .cp-index {
+    position: static;
+    max-height: 320px;
+  }
+
+  .cp-guide {
+    padding: var(--sp-4);
+  }
+
+  .cp-guide__foot {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .cp-guide__foot .cw-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-step {
+    transition: none;
+  }
+}

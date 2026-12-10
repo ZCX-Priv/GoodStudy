@@ -1,0 +1,134 @@
+/* 目录遍历仿真课件私有样式：通用件全部来自 _shared/courseware-kit.css
+   规范：无硬编码色值/字号，一切取令牌；详见 docs/03-components.md */
+
+.cw-app__title .cw-icon {
+  margin-right: var(--sp-2);
+}
+
+/* 单列纵流限宽（不使用 .cw-page：这页是单屏仿真） */
+.pt-wrap {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.pt-wrap > * + * {
+  margin-top: var(--sp-4);
+}
+
+.pt-lead {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.pt-heading {
+  margin-bottom: var(--sp-3);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--text);
+}
+
+/* 原 .doc-list / .doc-card */
+.doc-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-gap: var(--sp-3);
+  gap: var(--sp-3);
+}
+
+.doc-card {
+  display: block;
+  width: 100%;
+  padding: var(--sp-3);
+  text-align: center;
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.doc-card:hover {
+  border-color: var(--border-strong);
+  background-color: var(--hover);
+}
+
+.doc-card__icon {
+  display: block;
+  margin: 0 auto var(--sp-2);
+  color: var(--text-dim);
+}
+
+.doc-card__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.doc-card__name {
+  display: block;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: var(--lh-normal);
+  color: var(--text);
+}
+
+/* 原 .api-debugger：橙底警示区，由 cw-callout--warn 承担 */
+.cw-callout__title .cw-icon {
+  margin-right: var(--sp-1);
+}
+
+.api-debugger .cw-field-row {
+  margin-top: var(--sp-2);
+}
+
+/* 原 .path-visualizer */
+.path-visualizer {
+  margin-top: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+  word-break: break-all;
+}
+
+/* 原内联样式里写死的红色高亮，改为语义令牌 */
+.path-echo {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.resolved {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+/* 原 .file-viewer：深色响应区 */
+.viewer-term {
+  max-height: 420px;
+}
+
+/* 路径可能很长：标题单行省略，HTTP 状态不被挤压 */
+.viewer-term .cw-term__title {
+  min-width: 0;
+  margin-right: var(--sp-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer-term .cw-term__meta {
+  flex-shrink: 0;
+}
+
+.viewer-body {
+  min-height: 150px;
+  line-height: var(--lh-normal);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.viewer-warn {
+  font-weight: 600;
+  color: var(--sim-danger);
+}

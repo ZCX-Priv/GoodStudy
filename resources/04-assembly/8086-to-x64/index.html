@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>x64 基础 · 汇编语言</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/8086-to-x64.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">汇编语言</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 6 章</li>
+    </ol>
+    <h1 class="cw-title">从 8086 到 x64：64 位又变了什么</h1>
+    <p class="cw-lead">你已经走过 8086 → x86-32（实模式到保护模式、虚拟内存、分页）。这一页再往前走一步到 x64（AMD64）。好消息：<b>核心内存机制一脉相承</b>，x64 主要是——寄存器更宽更多、地址空间更大、函数调用更快。</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="generations" data-title="三代总览" data-desc="8086 · x86-32 · x64 一次看清">
+      <span class="cw-chapter__index">第 1 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">三代总览</h2>
+      <p class="cw-chapter__desc">8086 · x86-32 · x64 一次看清</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__body">
+            <p>先看一张三代对照表。注意最后一行——<b>内存机制</b>从 x86-32 到 x64 几乎没变，这正是"进阶不费力"的原因：</p>
+            <div class="cw-table-wrap">
+              <table class="cw-table">
+                <thead>
+                  <tr><th>对比项</th><th>8086</th><th>x86-32</th><th>x64 / AMD64</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">位数 / 年代</th><td><span class="m">16 位 · 1978</span></td><td><span class="m">32 位 · 1985</span></td><td><span class="m">64 位 · 2003</span></td></tr>
+                  <tr><th scope="row">通用寄存器</th><td><span class="m">AX BX … (8×16位)</span></td><td><span class="m">EAX EBX … (8×32位)</span></td><td><span class="m">RAX … + R8–R15 (16×64位)</span></td></tr>
+                  <tr><th scope="row">地址空间</th><td><span class="m">1 MB</span></td><td><span class="m">4 GB</span></td><td><span class="m">实际 2⁴⁸ = 256 TB</span></td></tr>
+                  <tr><th scope="row">工作模式</th><td>实模式</td><td>保护模式</td><td><span class="term">长模式</span></td></tr>
+                  <tr><th scope="row">寻址 / 传参</th><td>段:偏移</td><td>平坦 + 分页，栈传参</td><td>平坦 + 分页，<b>寄存器传参</b></td></tr>
+                  <tr><th scope="row">内存机制</th><td>直接用物理内存</td><td>虚拟内存 + 分页</td><td><b>虚拟内存 + 分页（不变）</b></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="cw-callout cw-callout--info">
+              <strong class="cw-callout__title">一句话主线</strong>
+              <p>位数一路翻倍（16→32→64），带来<b>更宽更多的寄存器、更大的地址空间、更快的调用</b>；但<b>虚拟内存、分页、进程隔离、内存映射</b>这套机制，从 x86-32 到 x64 <b>原样保留</b>。所以这一页你只需要学"增量"。</p>
+            </div>
+            <dl class="cw-terms">
+              <dt class="cw-terms__term">长模式</dt>
+              <dd class="cw-terms__desc">x64 的工作模式，下分 64 位子模式和兼容子模式（用来跑 32 位程序）。</dd>
+            </dl>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="registers" data-title="寄存器之变" data-desc="更宽，也更多">
+      <span class="cw-chapter__index">第 2 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">寄存器之变</h2>
+      <p class="cw-chapter__desc">更宽，也更多</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">更宽：RAX ⊃ EAX ⊃ AX ⊃ AH / AL</h3>
+          </div>
+          <div class="cw-card__body">
+            <p>64 位的 <code class="cw-code">RAX</code> 是在你熟悉的名字上"套娃"：它的低 32 位就是 <code class="cw-code">EAX</code>，低 16 位是 <code class="cw-code">AX</code>，AX 再拆成 <code class="cw-code">AH</code>/<code class="cw-code">AL</code>。老名字全都还能用，只是外面多了一圈：</p>
+            <div class="regx">
+              <div class="rg rg--rax">RAX <span>64 位</span>
+                <div class="rg rg--eax">EAX <span>低 32 位</span>
+                  <div class="rg rg--ax">AX <span>低 16 位</span>
+                    <div class="rg8"><span class="rg rg--ah">AH</span><span class="rg rg--al">AL</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="cap">RBX / RCX / RDX / RSI / RDI / RBP / RSP 也是同样的嵌套关系。</div>
+            </div>
+            <div class="cw-callout cw-callout--danger">
+              <strong class="cw-callout__title">一个重要细节</strong>
+              <p>在 x64 里，<b>写 32 位寄存器会自动把对应 64 位寄存器的高 32 位清零</b>。例如 <code class="cw-code">mov eax, 5</code> 之后，<code class="cw-code">RAX</code> 的高 32 位一定是 0。但写 <code class="cw-code">AX</code> 或 <code class="cw-code">AL</code> <b>不会</b>清零高位。逆向读代码时这点很关键。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">更多：8 个 → 16 个通用寄存器</h3>
+          </div>
+          <div class="cw-card__body">
+            <p>x64 在原来 8 个的基础上，新增了 <code class="cw-code">R8</code>–<code class="cw-code">R15</code> 共 8 个。寄存器多了，更多变量能直接放在寄存器里，<b>少访问内存、跑得更快</b>，也让"寄存器传参"成为可能（第 4 章）：</p>
+            <div class="reggrid">
+              <span class="rc">RAX</span><span class="rc">RBX</span><span class="rc">RCX</span><span class="rc">RDX</span>
+              <span class="rc">RSI</span><span class="rc">RDI</span><span class="rc">RBP</span><span class="rc">RSP</span>
+              <span class="rc rc--new">R8</span><span class="rc rc--new">R9</span><span class="rc rc--new">R10</span><span class="rc rc--new">R11</span>
+              <span class="rc rc--new">R12</span><span class="rc rc--new">R13</span><span class="rc rc--new">R14</span><span class="rc rc--new">R15</span>
+            </div>
+            <div class="legend">
+              <span><i class="sw"></i>原有 8 个（名字升级为 R 开头）</span>
+              <span><i class="sw sw--new"></i>新增 8 个（R8–R15）</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="address-space" data-title="地址空间之变" data-desc="4GB → 天文数字">
+      <span class="cw-chapter__index">第 3 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">地址空间之变</h2>
+      <p class="cw-chapter__desc">4GB → 天文数字</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__body">
+            <p>x64 的寄存器是 64 位，理论上能表示 <code class="cw-code">2⁶⁴</code> 个地址。但现实中没那么多内存，所以当前实现只用 <b>48 位</b>——这已经大到难以想象：</p>
+            <div class="bigstats">
+              <div class="bs"><div class="bs-n">1 MB</div><div class="bs-l">8086 · 20 位</div></div>
+              <div class="bs-x">× 4096</div>
+              <div class="bs"><div class="bs-n">4 GB</div><div class="bs-l">x86-32 · 32 位</div></div>
+              <div class="bs-x">× 65536</div>
+              <div class="bs bs--hot"><div class="bs-n">256 TB</div><div class="bs-l">x64 · 48 位</div></div>
+            </div>
+            <p class="cw-muted">每个进程依然是独立的一套虚拟地址空间，只是从 4GB 变成 256TB 级别。</p>
+
+            <div class="cw-callout cw-callout--info">
+              <strong class="cw-callout__title">分页没变，只是"表更大、级数更多"</strong>
+              <p>x64 仍然用<b>分页 + 页表</b>把虚拟地址翻译成物理地址，概念和 x86-32 一模一样。区别是：地址变长了，一级页表装不下，于是页表从 x86-32 的 <b>2 级</b>变成 x64 的 <b>4 级</b>（PML4 → PDPT → PD → PT）。对你来说，<b>"页号 → 页帧"的原理不变</b>。</p>
+            </div>
+            <div class="cw-callout cw-callout--danger">
+              <strong class="cw-callout__title">进阶：规范地址（了解即可）</strong>
+              <p>既然只用 48 位，x64 要求地址的高 16 位必须是第 47 位的"符号扩展"，这种地址叫<b><span class="term">规范地址</span></b>（Canonical）。用户态地址因此集中在低半区，内核态在高半区。</p>
+            </div>
+            <div class="cw-callout cw-callout--warn">
+              <strong class="cw-callout__title">逆向彩蛋：RIP 相对寻址</strong>
+              <p>x64 新增了<b><span class="term">RIP 相对寻址</span></b>——可以用"相对当前指令的偏移"来访问数据，而不必写死绝对地址。这让位置无关代码（如 DLL）更好写，你在反汇编里会经常看到 <code class="cw-code">[rip+0x…]</code>。</p>
+            </div>
+
+            <dl class="cw-terms">
+              <dt class="cw-terms__term">规范地址</dt>
+              <dd class="cw-terms__desc">x64 中合法的地址形式：48 位有效地址的高 16 位必须与第 47 位相同（符号扩展），否则触发异常。</dd>
+              <dt class="cw-terms__term">RIP 相对寻址</dt>
+              <dd class="cw-terms__desc">以当前指令指针 RIP 为基准来定位数据，而不是用绝对地址。让代码与加载位置无关，位置无关代码更容易写。</dd>
+            </dl>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="calling" data-title="调用约定之变" data-desc="栈传参 → 寄存器传参">
+      <span class="cw-chapter__index">第 4 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">调用约定之变</h2>
+      <p class="cw-chapter__desc">栈传参 → 寄存器传参</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__body">
+            <p>函数之间怎么传参数，叫<b><span class="term">调用约定</span></b>。寄存器变多之后，x64 干脆把"传参"从栈搬到了寄存器——这是逆向时最直观的变化：</p>
+            <div class="cw-compare">
+              <section class="cw-compare__col">
+                <h3 class="cw-compare__title">x86-32 <span class="en">CDECL / STDCALL</span></h3>
+                <ul class="cw-list-disc">
+                  <li>参数<b>从右往左 push 到栈</b>上</li>
+                  <li>调用后要清理栈</li>
+                  <li>每次调用都要读写内存，较慢</li>
+                </ul>
+              </section>
+              <section class="cw-compare__col cw-compare__col--alt">
+                <h3 class="cw-compare__title">x64 <span class="en">FASTCALL 风格</span></h3>
+                <ul class="cw-list-disc">
+                  <li>前 4 个参数放 <code class="cw-code">RCX RDX R8 R9</code></li>
+                  <li>多余的才用栈</li>
+                  <li>寄存器比内存快，<b>调用更快</b></li>
+                </ul>
+              </section>
+            </div>
+            <div class="cw-callout cw-callout--warn">
+              <strong class="cw-callout__title">不同系统略有差异</strong>
+              <p>上面是 <b>Windows x64</b> 的约定（前 4 参 <code class="cw-code">RCX RDX R8 R9</code>）。<b>Linux / macOS</b>（System V）用 <code class="cw-code">RDI RSI RDX RCX R8 R9</code>（前 6 参）。逆向时先确认平台。</p>
+            </div>
+            <dl class="cw-terms">
+              <dt class="cw-terms__term">调用约定</dt>
+              <dd class="cw-terms__desc">调用方与被调函数之间关于“参数怎么传、返回值放哪、栈谁来清理”的约定。x86-32 多用栈传参，x64 改用寄存器传前几个参数。</dd>
+            </dl>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__body">
+            <div class="fig">FIG. 4.1 — 一次 Windows x64 函数调用（点“下一步”）</div>
+            <p>以调用 <code class="cw-code">add(10, 20, 30, 40, 50)</code> 为例，看参数是怎么交的：</p>
+            <div class="demo-steps" id="demoSteps">
+              <button type="button" class="demo-step is-on" data-s="1"><span class="dot">1</span>准备参数<span class="arr">›</span></button>
+              <button type="button" class="demo-step" data-s="2"><span class="dot">2</span>前 4 参进寄存器<span class="arr">›</span></button>
+              <button type="button" class="demo-step" data-s="3"><span class="dot">3</span>多余参压栈<span class="arr">›</span></button>
+              <button type="button" class="demo-step" data-s="4"><span class="dot">4</span>执行 call</button>
+            </div>
+            <div class="demo-panel" id="demoPanel"></div>
+            <div class="demo-actions">
+              <button type="button" class="cw-btn cw-btn--primary" id="demoNext">下一步 →</button>
+              <button type="button" class="cw-btn cw-btn--ghost" id="demoReset">重置</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="compat" data-title="兼容与不变" data-desc="老程序还能跑，老知识还能用">
+      <span class="cw-chapter__index">第 5 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">兼容与不变</h2>
+      <p class="cw-chapter__desc">老程序还能跑，老知识还能用</p>
+      <div class="cw-chapter__body">
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">你的 32 位老程序，照样能跑</h3>
+          </div>
+          <div class="cw-card__body">
+            <p>x64 的"长模式"里专门留了一个<b><span class="term">兼容模式</span></b>；64 位 Windows 则用 <b><span class="term">WoW64</span></b> 子系统来运行 32 位程序。所以你的旧 32 位 EXE/DLL 在新系统上几乎总能直接用。</p>
+            <div class="cw-callout cw-callout--info">
+              <strong class="cw-callout__title">划重点：知识向前兼容</strong>
+              <p>从 x86-32 到 x64，变的是<b>位数、寄存器数量、传参方式</b>；不变的是<b>虚拟内存、分页、按需调页、进程隔离、内存映射、EXE/DLL</b>。也就是说，前两课讲的机制在 64 位世界<b>依然成立</b>，只是地址从 32 位变成 64 位。</p>
+            </div>
+            <div class="pf-flow">
+              <div class="pf-step"><span class="pf-num">1</span>8086<small>实模式 · 段:偏移 · 直接物理内存</small></div>
+              <div class="pf-arr">→</div>
+              <div class="pf-step"><span class="pf-num">2</span>x86-32<small>保护模式 · 平坦+分页 · 虚拟内存</small></div>
+              <div class="pf-arr">→</div>
+              <div class="pf-step"><span class="pf-num">3</span>x64<small>长模式 · 机制不变 · 更宽更快</small></div>
+            </div>
+            <p><a class="cw-btn" href="../8086-to-x86/index.html">← 复习《8086 → x86-32》</a></p>
+
+            <dl class="cw-terms">
+              <dt class="cw-terms__term">兼容模式</dt>
+              <dd class="cw-terms__desc">x64 长模式下的子模式，让 32 位程序不经修改就能在 64 位 CPU/系统上运行。</dd>
+              <dt class="cw-terms__term">WoW64</dt>
+              <dd class="cw-terms__desc">Windows 32-bit on Windows 64-bit：64 位 Windows 里运行 32 位程序的子系统。</dd>
+            </dl>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="quiz" data-title="自测一下" data-desc="6 道题 · 点选项即看答案与解析">
+      <span class="cw-chapter__index">第 6 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title">自测一下</h2>
+      <p class="cw-chapter__desc">6 道题 · 点选项即看答案与解析</p>
+      <div class="cw-chapter__body">
+
+        <p class="cw-muted">这 6 道题检验你是否完成了从 x86-32 到 x64 的进阶。</p>
+
+        <div class="cw-quiz" data-kit-quiz>
+          <div class="cw-quiz__head">
+            <span class="cw-quiz__score">得分：<b data-quiz-score>0</b> / 6</span>
+            <button type="button" class="cw-btn cw-btn--ghost cw-btn--sm" data-quiz-reset>重新作答</button>
+          </div>
+
+          <section class="cw-quiz__q" data-answer="b">
+            <p class="cw-quiz__stem"><span class="qn">Q1</span>x64 中，RAX 的低 32 位是哪个寄存器？</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">AX</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">EAX</button>
+              <button type="button" class="cw-quiz__opt" data-opt="c">R8</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：EAX。</b>嵌套关系是 RAX(64) ⊃ EAX(低32) ⊃ AX(低16) ⊃ AH/AL(各8位)。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="a">
+            <p class="cw-quiz__stem"><span class="qn">Q2</span>x64 把通用寄存器从 8 个增加到了 16 个（新增 R8–R15）。</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">对</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">错</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：对。</b>更多寄存器让变量少占内存、程序更快，也让"寄存器传参"成为可能。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="c">
+            <p class="cw-quiz__stem"><span class="qn">Q3</span>当前 x64 实现实际用于虚拟地址的位数通常是？</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">64 位</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">32 位</button>
+              <button type="button" class="cw-quiz__opt" data-opt="c">48 位</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：48 位（2⁴⁸ = 256TB）。</b>寄存器虽是 64 位，但当前硬件/系统只用低 48 位做地址，高位必须是符号扩展（规范地址）。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="b">
+            <p class="cw-quiz__stem"><span class="qn">Q4</span>在 x64 中执行 <code class="cw-code">mov eax, 5</code> 后，RAX 的高 32 位会？</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">保持不变</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">自动清零</button>
+              <button type="button" class="cw-quiz__opt" data-opt="c">变成随机值</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：自动清零。</b>写 32 位寄存器会把对应 64 位寄存器的高 32 位清零（但写 AX / AL 不会）。这是 x64 的重要规则。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="b">
+            <p class="cw-quiz__stem"><span class="qn">Q5</span>x64 不再使用分页和虚拟内存，回到了直接操作物理内存。</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">对</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">错</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：错。</b>x64 仍用分页 + 虚拟内存，只是页表从 2 级变 4 级。"页号 → 页帧"的原理和 x86-32 完全一致。</p>
+          </section>
+
+          <section class="cw-quiz__q" data-answer="b">
+            <p class="cw-quiz__stem"><span class="qn">Q6</span>Windows x64 调用约定中，前 4 个整数参数依次放在？</p>
+            <div class="cw-quiz__opts">
+              <button type="button" class="cw-quiz__opt" data-opt="a">RAX RBX RCX RDX</button>
+              <button type="button" class="cw-quiz__opt" data-opt="b">RCX RDX R8 R9</button>
+              <button type="button" class="cw-quiz__opt" data-opt="c">全部压栈</button>
+            </div>
+            <p class="cw-quiz__feedback" hidden><b>答案：RCX RDX R8 R9。</b>这是 x64"寄存器传参"的体现（注意是 R8、R9，不是 RAX、RBX）；多余参数才用栈。Linux 则用 RDI RSI RDX RCX R8 R9。</p>
+          </section>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/8086-to-x64.js"></script>
+</body>
+</html>

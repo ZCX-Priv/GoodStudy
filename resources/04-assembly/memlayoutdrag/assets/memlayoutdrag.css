@@ -1,0 +1,145 @@
+/* ==========================================================================
+   memlayoutdrag.css —— 内存显示布局一：从线性视图拖到调试器视图
+   源页 .cache/originals/memlayoutdrag.html 的样式全部写死浅色；
+   这里按课程库令牌重写，几何尺寸集中在本文件定义一次。
+   硬约束：Chrome 80 可运行，无硬编码色值，不用 flex 的 gap。
+   ========================================================================== */
+
+/* 宽版：一维内存带需要比正文更宽 */
+.cw-page--wide {
+  max-width: 1180px;
+}
+
+/* 章节正文节奏（kit 只定义到 .cw-body > * + * 一层） */
+.cw-chapter__body > * + * {
+  margin-top: var(--sp-5);
+}
+
+/* ---------- 操作指南 ---------- */
+.drag-guide {
+  padding: var(--sp-4);
+}
+
+.drag-guide .cw-steps {
+  margin-top: var(--sp-3);
+}
+
+/* ---------- 两个视图的卡片体 ---------- */
+.drag-view-body {
+  padding: var(--sp-3) var(--sp-4);
+}
+
+/* ---------- 一维线性视图 ---------- */
+/* 16 行横向排成一条内存带，容器横向滚动 */
+.drag-linear-wrap {
+  overflow-x: auto;
+  padding-bottom: var(--sp-1);
+}
+
+#linear-container {
+  display: flex;
+  flex-direction: row;
+  width: max-content;
+  padding: var(--sp-1) 0;
+}
+
+/* 一行 = 16 个字节单元；相邻行共用一条描边 */
+.linear-row {
+  display: flex;
+  flex-direction: row;
+  flex: none;
+  margin-right: -1px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-card);
+  cursor: grab;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+
+.linear-row:hover {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.linear-row.dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+/* 单元：地址在上、值在下 */
+.memory-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 46px;
+  border-left: 1px solid var(--border);
+  font-family: var(--font-mono);
+}
+
+.linear-row .memory-cell:first-child {
+  border-left: none;
+}
+
+.cell-address {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-tight);
+  color: var(--text-dim);
+}
+
+.cell-value {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-tight);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ---------- 二维调试器视图 ---------- */
+.drag-target-scroll {
+  overflow-x: auto;
+}
+
+#grid-container {
+  display: grid;
+  grid-gap: var(--sp-1);
+  min-width: 1020px;
+}
+
+.drop-zone {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--sp-2) 0 0;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background-color: var(--bg-card);
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+
+.drop-zone.drag-over {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.drop-zone.dropped {
+  border-style: solid;
+  border-color: var(--ok);
+  background-color: var(--ok-soft);
+}
+
+.row-address-label {
+  flex: 0 0 88px;
+  width: 88px;
+  margin-right: var(--sp-2);
+  border-right: 1px solid var(--border);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+/* ---------- 重置 ---------- */
+.drag-actions {
+  text-align: center;
+}

@@ -1,0 +1,8 @@
+{
+  "name": "芯片产业链",
+  "description": "设计、制造、封测到终端应用",
+  "icon": "Layers",
+  "order": 2,
+  "main": "index.html",
+  "chapters": "auto"
+}

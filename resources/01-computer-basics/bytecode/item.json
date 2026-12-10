@@ -1,0 +1,7 @@
+{
+  "name": "HexView 文件查看器",
+  "description": "本地查看任意文件的十六进制",
+  "icon": "FileSearch",
+  "order": 11,
+  "main": "index.html"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "攻防演练",
+  "description": "红蓝对抗综合场景",
+  "icon": "Swords",
+  "order": 12,
+  "main": "index.html"
+}

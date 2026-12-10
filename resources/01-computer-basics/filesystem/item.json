@@ -1,0 +1,8 @@
+{
+  "name": "Windows 文件系统",
+  "description": "盘符、目录与绝对相对路径",
+  "icon": "FolderTree",
+  "order": 7,
+  "main": "index.html",
+  "chapters": "auto"
+}

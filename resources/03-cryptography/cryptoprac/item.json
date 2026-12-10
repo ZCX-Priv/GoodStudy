@@ -1,0 +1,8 @@
+{
+  "name": "加解密实训指导",
+  "description": "CyberChef 逐步操作指引",
+  "icon": "BookOpen",
+  "order": 2,
+  "main": "index.html",
+  "chapters": "auto"
+}

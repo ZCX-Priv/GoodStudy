@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HexView 文件查看器 · 本地查看任意文件的十六进制</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/bytecode.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw cw-app">
+<div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">0x</div>
+        <div>
+          <h1>HexView</h1>
+          <p>文件查看器</p>
+        </div>
+      </div>
+      <div class="privacy">文件仅在本地读取，不会上传</div>
+    </header>
+
+    <main>
+      <section class="toolbar" aria-label="文件工具栏">
+        <div class="file-summary">
+          <div class="file-icon" aria-hidden="true">
+            <svg width="20" height="24" viewBox="0 0 20 24" fill="none">
+              <path d="M3 1.5h8l6 6V22.5H3V1.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M11 1.5v6h6M6.5 13h7M6.5 17h7" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="file-text">
+            <strong id="fileName">尚未打开文件</strong>
+            <span id="fileMeta">支持任意文件类型</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="closeBtn" type="button" hidden>关闭</button>
+          <button class="btn primary" id="openBtn" type="button">选择文件</button>
+        </div>
+        <input id="fileInput" type="file" hidden>
+      </section>
+
+      <section class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="拖入文件或按回车选择文件">
+        <div class="drop-illustration" aria-hidden="true">
+          <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
+            <path d="M19 25V7m0 0-6 6m6-6 6 6M8 22v7a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2>将文件拖到这里</h2>
+        <p>或 <span class="browse-link">点击浏览本地文件</span></p>
+        <div class="drop-features">
+          <span>无需上传</span>
+          <span>支持任意格式</span>
+          <span>大文件分段读取</span>
+        </div>
+      </section>
+
+      <section class="viewer" id="viewer" aria-label="十六进制文件内容" hidden>
+        <div class="viewer-toolbar">
+          <div class="jump-controls">
+            <label for="offsetInput">跳转偏移 (HEX)</label>
+            <input class="offset-input" id="offsetInput" type="text" value="0x0" placeholder="0x00000000" spellcheck="false" autocomplete="off">
+            <button class="btn small" id="goBtn" type="button">跳转</button>
+          </div>
+          <nav class="navigation" aria-label="文件导航">
+            <button class="btn small" id="firstBtn" type="button" title="跳转到文件开头">首页</button>
+            <button class="btn small" id="prevBtn" type="button" title="向上翻一屏">上一屏</button>
+            <button class="btn small" id="nextBtn" type="button" title="向下翻一屏">下一屏</button>
+            <button class="btn small" id="lastBtn" type="button" title="跳转到文件末尾">末尾</button>
+          </nav>
+        </div>
+
+        <div class="hex-header" aria-hidden="true">
+          <div>偏移地址</div>
+          <div class="column-indexes">
+            <span>00</span><span>01</span><span>02</span><span>03</span>
+            <span>04</span><span>05</span><span>06</span><span>07</span>
+            <span>08</span><span>09</span><span>0A</span><span>0B</span>
+            <span>0C</span><span>0D</span><span>0E</span><span>0F</span>
+          </div>
+          <div>ASCII</div>
+        </div>
+
+        <div class="scroll-area" id="scrollArea" tabindex="0" aria-label="文件字节，使用方向键或滚轮浏览">
+          <div class="scroll-space" id="scrollSpace">
+            <div class="rows" id="rows"></div>
+          </div>
+        </div>
+
+        <footer class="statusbar">
+          <span id="rangeInfo">—</span>
+          <span id="selectionInfo">点击字节查看详情</span>
+        </footer>
+      </section>
+
+      <p class="footer-note">每行 16 字节 · 不可打印的 ASCII 字符显示为 “.”</p>
+    </main>
+  </div>
+
+  <div class="drop-overlay" id="dropOverlay" hidden>
+    <div>
+      <svg width="48" height="48" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+        <path d="M19 25V7m0 0-6 6m6-6 6 6M8 22v7a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <strong>释放以打开文件</strong>
+      <span>文件只会保留在当前浏览器页面中</span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="alert" hidden></div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/bytecode.js"></script>
+</body>
+</html>

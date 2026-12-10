@@ -1,0 +1,124 @@
+/* SCADA 锅炉控制：深色只出现在仿真面板里（01-tokens.md §12.3），页面底色交给 kit。
+   熔毁闪烁保留原逻辑：.critical 加在 #scadaUI 上，只闪内容区，不闪顶栏。
+   prefers-reduced-motion 由 kit 全局兜底，这里不重复写媒体查询。 */
+
+.scada-panel {
+  padding: var(--sp-3);
+  background-color: var(--sim-panel);
+  border: 1px solid var(--sim-line);
+  border-radius: var(--radius);
+  color: var(--sim-fg);
+}
+
+.scada-panel__title {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-tight);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: var(--sim-fg);
+  padding-bottom: var(--sp-2);
+  margin-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--sim-line);
+}
+
+.scada-panel .cw-kpi {
+  margin-bottom: var(--sp-2);
+}
+
+.scada-meter {
+  margin-bottom: var(--sp-4);
+}
+
+/* ---------- 状态行 ---------- */
+.sys-status {
+  margin-top: var(--sp-3);
+  padding: var(--sp-2);
+  text-align: center;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  font-weight: 600;
+  border: 1px solid var(--sim-line);
+  border-radius: var(--radius-sm);
+  color: var(--sim-ok);
+}
+
+.sys-status__ico {
+  display: none;
+  margin-right: var(--sp-1);
+  vertical-align: -3px;
+}
+
+.sys-status--ok {
+  color: var(--sim-ok);
+}
+
+.sys-status--ok .ico-ok {
+  display: inline-flex;
+}
+
+.sys-status--warn {
+  color: var(--sim-warn);
+  border-color: var(--sim-warn);
+}
+
+.sys-status--warn .ico-warn {
+  display: inline-flex;
+}
+
+.sys-status--fatal {
+  color: var(--sim-danger);
+  border-color: var(--sim-danger);
+}
+
+.sys-status--fatal .ico-fatal {
+  display: inline-flex;
+}
+
+/* ---------- 操作台 ---------- */
+.scada-btn {
+  display: block;
+  width: 100%;
+  margin-top: var(--sp-3);
+  color: var(--sim-ok);
+  background-color: var(--sim-bg);
+  border-color: var(--sim-ok);
+}
+
+.scada-btn:hover {
+  color: var(--sim-bg);
+  background-color: var(--sim-ok);
+  border-color: var(--sim-ok);
+}
+
+.scada-term {
+  margin-top: var(--sp-4);
+  height: 240px;
+  max-height: none;
+}
+
+/* ---------- 熔毁闪烁（原样保留） ---------- */
+@keyframes scada-blink {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+#scadaUI.critical {
+  animation: scada-blink 1s infinite;
+}
+
+#scadaUI.critical .scada-panel {
+  border-color: var(--sim-danger);
+}
+
+#scadaUI.critical .scada-panel__title {
+  color: var(--sim-danger);
+  border-bottom-color: var(--sim-danger);
+}
+
+@media (max-width: 820px) {
+  .scada-term {
+    height: 200px;
+  }
+}

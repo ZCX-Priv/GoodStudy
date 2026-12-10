@@ -1,0 +1,283 @@
+/* ==========================================================================
+   computer_components_sorting/assets/sorting.css —— 组成部件重建练习
+   原页面几乎无设计（系统默认按钮 + 默认边框），这里按 kit 令牌重做表皮。
+   拖拽建树的逻辑在 sorting.js（原样保留），本文件只管视觉。
+   兼容约束：不用 flex 的 gap、inset、aspect-ratio
+   ========================================================================== */
+
+/* 拖拽建树需要横向空间：默认 1080px 容器装不下 4 层节点，这一页放宽 */
+.cw-page {
+  max-width: 1360px;
+}
+
+.container {
+  display: block;
+}
+
+.intro {
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-4);
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+.intro h3 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--sp-1);
+}
+
+.intro p {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-dim);
+}
+
+.intro p + p {
+  margin-top: var(--sp-1);
+}
+
+/* ---------- 控制按钮 ---------- */
+.control-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+
+.control-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 var(--sp-4);
+  margin: 0 var(--sp-2) var(--sp-2) 0;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background-color: var(--bg-btn);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.control-btn:hover {
+  border-color: var(--border-strong);
+  background-color: var(--hover);
+}
+
+.control-btn .cw-icon {
+  margin-right: 6px;
+}
+
+.control-btn.check {
+  color: var(--accent-fg);
+  background-color: var(--accent-fill);
+  border-color: var(--accent-fill);
+}
+
+.control-btn.check:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ---------- 主区：待归类 + 操作区 ---------- */
+.main-content {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  grid-gap: var(--sp-4);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.sorting-area {
+  padding: var(--sp-3);
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.sorting-area h2,
+.operation-area h2 {
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-dim);
+  padding-bottom: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.sorting-area h2 .cw-icon,
+.operation-area h2 .cw-icon {
+  margin-right: 6px;
+  color: var(--accent);
+}
+
+.operation-area {
+  /* 绝对定位的 .connection-svg 以本区为坐标原点；overflow 防止连线溢出到卡片外 */
+  position: relative;
+  overflow: hidden;
+  min-height: 420px;
+  padding: var(--sp-3);
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* ---------- 待归类模块 ---------- */
+.draggable-items {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.drag-module {
+  padding: var(--sp-1) var(--sp-3);
+  margin: 0 var(--sp-2) var(--sp-2) 0;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  user-select: none;
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.drag-module:hover {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.drag-module:active {
+  cursor: grabbing;
+}
+
+/* ---------- 操作区树 ---------- */
+/* 源站 `.tree-container` 有 flex gap:100px 作为列间距；Chrome 80 不支持
+   flex 容器的 gap，改为相邻列的左外边距（--sp-8 = 64px，留出连线曲线空间）。 */
+.tree-container {
+  display: flex;
+  align-items: flex-start;
+  min-height: 340px;
+  padding: var(--sp-2);
+  overflow-x: auto;
+}
+
+.tree-level {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.tree-level + .tree-level {
+  margin-left: var(--sp-8);
+}
+
+/* 源站 `.tree-level` 有 flex gap:20px 作为行间距；同样改为相邻节点的上外边距
+   （--sp-5 = 24px），避免 flex gap 的兼容问题。 */
+.tree-level > .tree-node + .tree-node {
+  margin-top: var(--sp-5);
+}
+
+.tree-node {
+  position: relative;
+  z-index: 10;
+  min-width: 180px;
+  margin: 0;
+  padding: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  text-align: center;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.tree-node:hover {
+  border-color: var(--border-strong);
+  background-color: var(--hover);
+}
+
+.tree-node.drag-over {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.tree-node.dragging {
+  opacity: 0.5;
+}
+
+/* 已放对位置的节点 */
+.tree-node.correct {
+  color: var(--ok);
+  border-color: var(--ok);
+  background-color: var(--ok-soft);
+}
+
+/* 放错位置的节点 */
+.tree-node.incorrect {
+  color: var(--danger);
+  border-color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+.connection-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.connection-line {
+  /* 颜色由本文件控制：sorting.js 不再写死 stroke（原站是 #3498db） */
+  stroke: var(--accent);
+  stroke-width: 2;
+  fill: none;
+}
+
+/* ---------- 结果提示 ---------- */
+.result-message {
+  display: none;
+  margin-top: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--bg-cat);
+  color: var(--text-dim);
+}
+
+.result-message.correct {
+  display: block;
+  color: var(--ok);
+  background-color: var(--ok-soft);
+  border-color: var(--ok-soft);
+}
+
+.result-message.incorrect {
+  display: block;
+  color: var(--danger);
+  background-color: var(--danger-soft);
+  border-color: var(--danger-soft);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .main-content {
+    grid-template-columns: 1fr;
+  }
+
+  .operation-area {
+    min-height: 320px;
+  }
+}

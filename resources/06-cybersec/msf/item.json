@@ -1,0 +1,8 @@
+{
+  "name": "渗透原理",
+  "description": "侦察、利用与提权流程",
+  "icon": "Crosshair",
+  "order": 10,
+  "main": "index.html",
+  "chapters": "auto"
+}

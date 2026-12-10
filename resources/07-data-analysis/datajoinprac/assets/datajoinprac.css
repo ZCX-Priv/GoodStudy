@@ -1,0 +1,110 @@
+/* ==========================================================================
+   datajoinprac.css —— 关联合并演示（数据分析分类）专属样式
+   原页是「左表拖到右表」的拼接工具，样式全部写死浅色；
+   这里按 kit 令牌重写，并把脚本里原本写死的四种颜色收成状态类：
+     .is-source-flash  拖拽源单元格闪烁
+     .is-flying        飞入动画的克隆单元格
+     .is-matched       匹配成功的行
+     .highlight / .id-highlight / .drag-over  原脚本就有的交互类
+   硬约束：Chrome 80 可运行，不写死色值，不用 flex 的 gap。
+   ========================================================================== */
+
+/* ---------- 宽版：三张表并排需要比正文更宽 ---------- */
+.cw-page--wide {
+  max-width: 1180px;
+}
+
+/* ---------- 章节正文节奏 ---------- */
+.cw-chapter__body > * + * {
+  margin-top: var(--sp-5);
+}
+
+.cw-card__body > * + * {
+  margin-top: var(--sp-3);
+}
+
+/* 表格卡片：表格自身占满，去掉额外内边距 */
+.djp-card-body {
+  padding: 0;
+}
+
+/* ---------- 左右两表并排 ---------- */
+.djp-tables {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: var(--sp-4);
+  gap: var(--sp-4);
+}
+
+/* ---------- 左表：可拖拽 ---------- */
+#left-table .draggable {
+  cursor: grab;
+  transition: background-color var(--dur-1) var(--ease);
+}
+
+#left-table .draggable:hover {
+  background-color: var(--hover);
+}
+
+#left-table .draggable:hover td:first-child {
+  color: var(--accent);
+}
+
+/* 已拖走 / 已处理的行：脚本会把 opacity 设成 0.5，这里只补光标 */
+#left-table tr[draggable="false"] {
+  cursor: default;
+}
+
+/* ---------- 右表：可放置 ---------- */
+#right-table .droppable {
+  transition: background-color var(--dur-1) var(--ease), outline-color var(--dur-1) var(--ease);
+  outline: 1px dashed transparent;
+}
+
+#right-table .droppable.drag-over {
+  background-color: var(--accent-soft);
+  outline-color: var(--accent);
+}
+
+/* ---------- 交互状态（脚本切换的类） ---------- */
+td {
+  transition: background-color var(--dur-2) var(--ease);
+}
+
+.is-source-flash {
+  background-color: var(--warn-soft);
+  box-shadow: 0 0 16px var(--warn-soft);
+}
+
+.is-matched {
+  background-color: var(--ok-soft);
+}
+
+.highlight {
+  background-color: var(--accent-soft);
+}
+
+.id-highlight {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 飞入动画的克隆单元格：脚本给了定位与尺寸，这里只负责皮 */
+.is-flying {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+}
+
+/* ---------- 结果表 ---------- */
+#result-table tbody tr td {
+  color: var(--text);
+}
+
+/* ---------- 窄屏堆叠 ---------- */
+@media (max-width: 900px) {
+  .djp-tables {
+    grid-template-columns: 1fr;
+  }
+}

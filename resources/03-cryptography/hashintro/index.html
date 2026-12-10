@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>哈希算法 · 数据世界的指纹</title>
+<meta name="description" content="通过可操作的演示认识哈希：MD5、SHA-1、SHA-256、SM3 四种算法，五类应用场景与彩虹表原理。">
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/hashintro.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw">
+
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">密码学基础</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 7 章</li>
+    </ol>
+    <h1 class="cw-title">哈希算法：数据世界的指纹</h1>
+    <p class="cw-lead">任意大小的数据，经过哈希函数都会变成一串固定长度的“指纹”。本页用可以动手操作的演示，带你认识 MD5、SHA-1、SHA-256、SM3 四种算法，并弄懂它们在真实世界里的五个应用场景。</p>
+  </header>
+
+  <main class="cw-body" id="main-content">
+
+    <section class="cw-chapter" id="s1" data-title="哈希是什么" data-desc="一个输入、一个输出、不可逆、长度固定" aria-labelledby="s1-title">
+      <span class="cw-chapter__index">第 1 章 / 共 7 章</span>
+      <h2 class="cw-chapter__title" id="s1-title">哈希是什么：给数据按一个指纹</h2>
+      <p class="cw-chapter__desc">一个输入、一个输出、不可逆、长度固定</p>
+
+
+    
+
+    <div class="panel">
+      <h3>读前 30 秒 · 先认识几个词</h3>
+      <div class="gloss">
+        <div class="gterm"><div class="gt">摘要 <span class="ge">Digest</span></div><p>哈希函数的输出，也常叫"散列值""哈希值"。可以理解为这份数据的<b>指纹</b>。</p></div>
+        <div class="gterm"><div class="gt">碰撞 <span class="ge">Collision</span></div><p>两个<b>不同</b>的输入算出了同一个摘要。指纹空间有限，碰撞理论上必然存在，好的算法让"找到碰撞"难到不可行。</p></div>
+        <div class="gterm"><div class="gt">雪崩效应 <span class="ge">Avalanche</span></div><p>输入哪怕只改动 1 个比特，输出也会有约一半的比特发生变化——面目全非，看不出原文的任何影子。</p></div>
+        <div class="gterm"><div class="gt">盐 <span class="ge">Salt</span></div><p>存密码时拼在密码前面的一段随机字符串，让相同密码产生不同指纹，专防<b>彩虹表</b>批量破解。</p></div>
+      </div>
+    </div>
+
+    <div class="panel striped">
+      <p><b>哈希（Hash）函数</b>是一台"指纹机"：你喂给它<b>任意长度</b>的数据——一个词、一部电影、一个 10 GB 的压缩包——它都吐出一串<b>固定长度</b>的十六进制字符串。同样的输入永远得到同样的输出；反过来，想从指纹还原出数据，<span class="hl">在计算上不可行</span>。</p>
+      <p>好的密码学哈希必须同时满足五个性质：①<span class="term tip-t" tabindex="0" data-tip="确定性|同一个输入，无论何时何地、算多少次，得到的摘要都一模一样。这是它能当"身份证"的前提。">确定性</span>；②<b>定长输出</b>（MD5 永远 32 个字符，SHA-256 永远 64 个字符）；③<span class="term tip-t" tabindex="0" data-tip="单向性|从摘要反推原文，只能靠穷举尝试所有可能的输入，计算量大到不可行。所以哈希可以放心公开。">单向性</span>；④<span class="term tip-t" tabindex="0" data-tip="雪崩效应|输入改动哪怕 1 个比特，输出的约 50% 比特都会翻转，两个摘要看起来毫无关联。">雪崩效应</span>；⑤<span class="term tip-t" tabindex="0" data-tip="抗碰撞性|很难找到两个不同的输入拥有相同的摘要。MD5 和 SHA-1 恰恰是在这一条上被攻破的。">抗碰撞性</span>。</p>
+
+      <div class="compare">
+        <div class="tile exe">
+          <div class="th">哈希像什么 <span class="en">IS</span></div>
+          <div class="tb"><ul>
+            <li>人的指纹：内容不同，纹路不同</li>
+            <li>榨汁机：橙子进去橙汁出来，但榨不出整只橙子（不可逆）</li>
+            <li>体检报告的"特征值"：一眼判断两次体检是不是同一个人</li>
+            <li>书的 ISBN：唯一标识，但不能从 ISBN 变回书</li>
+          </ul></div>
+        </div>
+        <div class="tile dll">
+          <div class="th">哈希不是什么 <span class="en">IS NOT</span></div>
+          <div class="tb"><ul>
+            <li><b>不是加密</b>：加密可解密还原，哈希永远不能还原</li>
+            <li>不是压缩：压缩要能解压回原文，哈希不能</li>
+            <li>不是校验码 就够了那么简单：CRC32 能纠错定位，但毫无抗碰撞性</li>
+            <li>不是随机数：同样的输入必须得到同样的输出</li>
+          </ul></div>
+        </div>
+      </div>
+
+      <div class="box tip"><div class="bt">提示 / 技巧</div><p>记住一句话：<b>"进得去、出不来、变不了"</b>——数据能进（算指纹）、指纹还原不出数据（单向）、指纹空间被撑到极大（难碰撞）。</p></div>
+      <div class="box note"><div class="bt">注意 / 误区</div><p>最常见的误解是"我把密码 MD5 一下就是加密了"。错：<b>哈希不是加密</b>。而且不加盐的 <code class="inline">MD5(密码)</code> 现在可以被彩虹表几秒反查，详见第 5 章场景四。</p></div>
+      <div class="box info"><div class="bt">关键点</div><p>哈希的全部价值建立在两条腿上：<b>单向</b>（公开指纹不泄密）+ <b>抗碰撞</b>（指纹相同即数据相同）。任何一条腿断了，基于它的应用就全塌了——MD5 和 SHA-1 正是断在第二条腿上。</p></div>
+    </div>
+    </section>
+
+    <section class="cw-chapter" id="s2" data-title="四大算法" data-desc="两位已退役，两位现役——选错算法，防线形同虚设" aria-labelledby="s2-title">
+      <span class="cw-chapter__index">第 2 章 / 共 7 章</span>
+      <h2 class="cw-chapter__title" id="s2-title">四大算法档案：MD5 · SHA-1 · SHA-256 · SM3</h2>
+      <p class="cw-chapter__desc">两位已退役，两位现役——选错算法，防线形同虚设</p>
+
+
+    
+
+    <div class="panel striped">
+      <p>四个算法做的是同一件事（填充 → 分块 → 压缩迭代），差别在于<b>输出长度、轮函数设计、常数表</b>，以及最重要的——<b>今天还安全吗</b>。把鼠标悬停在时间线的每一年上，可以看到发生了什么。</p>
+      <table class="ctab">
+        <thead><tr>
+          <th class="dim">对比项</th>
+          <th class="th-md5">MD5</th>
+          <th class="th-sha1">SHA-1</th>
+          <th class="th-sha256">SHA-256</th>
+          <th class="th-sm3">SM3</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="dim">输出长度</td><td><span class="m">128 位 = 32 个十六进制字符</span></td><td><span class="m">160 位 = 40 字符</span></td><td><span class="m">256 位 = 64 字符</span></td><td><span class="m">256 位 = 64 字符</span></td></tr>
+          <tr><td class="dim">出生年份</td><td>1991 · Ron Rivest</td><td>1995 · 美国国家安全局（NSA）</td><td>2001 · FIPS 180-4（SHA-2 家族）</td><td>2010 · 中国国家密码管理局</td></tr>
+          <tr><td class="dim">压缩轮数</td><td><span class="m">64 轮</span></td><td><span class="m">80 轮</span></td><td><span class="m">64 轮</span></td><td><span class="m">64 轮</span></td></tr>
+          <tr><td class="dim">安全状态</td><td><b class="s-danger">已破</b>：2004 年王小云团队构造出碰撞，伪造证书成为现实</td><td><b class="s-danger">已破</b>：2017 年 Google "SHAttered" 公布首个实际碰撞</td><td><b class="s-ok">现役主力</b>：目前无有效攻击</td><td><b class="s-ok">现役</b>：国标 GB/T 32905，商用密码体系成员</td></tr>
+          <tr><td class="dim">国密？</td><td>否</td><td>否</td><td>否</td><td><b>是</b>，与 SM2/SM4 配套，电子签章、等保合规常用</td></tr>
+          <tr><td class="dim">今天还能用在哪</td><td>旧系统兼容、非安全性的普通指纹标注</td><td>Git 的内容寻址仍基于它（历史包袱）</td><td>TLS 证书、比特币挖矿、官方文件校验值</td><td>国产密码体系、区块链与电子合同场景</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div class="fig">FIG. 2.1 — 三十年 · 哈希算法大事记（悬停查看详情）</div>
+      <p class="mem-hint">把鼠标移到任意一行（或 Tab 聚焦），可查看详情。</p>
+      <div class="mem">
+        <div class="mem-axis"><span class="up">过去 ←</span><span>→ 现在</span></div>
+        <div class="region kernel tip-t" tabindex="0" data-tip="1991 · MD5 发布|Ron Rivest 在 MD4 基础上改进而来。输出 128 位，计算极快，迅速成为全世界最普及的哈希算法。"><div class="r-name">MD5 发布 <small>输出 128 位 · 曾是全球最常用</small></div><span class="r-tag">MD5</span><span class="r-addr">1991</span></div>
+        <div class="region kernel tip-t" tabindex="0" data-tip="1995 · SHA-1 发布|美国 NSA 设计，输出 160 位，比 MD5 多 32 位，被用于 TLS 证书签名、Git 版本管理。"><div class="r-name">SHA-1 发布 <small>NSA 设计 · 长期统治证书签名</small></div><span class="r-tag">SHA1</span><span class="r-addr">1995</span></div>
+        <div class="region exe tip-t" tabindex="0" data-tip="2001 · SHA-2 家族发布|SHA-256 / SHA-512 等。此后二十多年未发现有效攻击，成为今天的事实标准。"><div class="r-name">SHA-256 发布 <small>SHA-2 家族 · 现役主力</small></div><span class="r-tag">SHA2</span><span class="r-addr">2001</span></div>
+        <div class="region dll-k tip-t" tabindex="0" data-tip="2004 · MD5 被攻破|山东大学王小云团队提出构造碰撞的方法，此后伪造 MD5 证书、伪冒文件变得可行。安全场景必须弃用。"><div class="r-name">MD5 碰撞被实际构造 <small>王小云团队 · 从此退出安全场景</small></div><span class="r-tag">BROKEN</span><span class="r-addr">2004</span></div>
+        <div class="region heap tip-t" tabindex="0" data-tip="2010 · SM3 发布|中国国家密码管理局公布商用密码杂凑算法，2016 年成为国家标准 GB/T 32905-2016，输出 256 位。"><div class="r-name">SM3 发布 <small>国密杂凑算法 · GB/T 32905</small></div><span class="r-tag">SM3</span><span class="r-addr">2010</span></div>
+        <div class="region dll-g tip-t" tabindex="0" data-tip="2017 · SHA-1 实际碰撞|Google 与 CWI Amsterdam 公布 SHAttered：两份内容不同、SHA-1 相同的 PDF。SHA-1 从此退出证书签名。"><div class="r-name">SHA-1 实际碰撞公布 <small>SHAttered · 两份不同 PDF 同指纹</small></div><span class="r-tag">BROKEN</span><span class="r-addr">2017</span></div>
+      </div>
+    </div>
+
+    <div class="panel striped">
+      <div class="compare">
+        <div class="tile dll">
+          <div class="th">退役组 · 别再用 <span class="en">BROKEN</span></div>
+          <div class="tb"><ul>
+            <li><b>MD5</b>：手工构造碰撞只需数秒～数小时，成本极低</li>
+            <li><b>SHA-1</b>：2017 年后可预算碰撞，证书体系已全面弃用</li>
+            <li>共同死因：<b>抗碰撞性</b>被攻破——攻击者可伪造"指纹相同、内容不同"的文件</li>
+            <li>还能干的活：和安全性无关的普通"内容标注"</li>
+          </ul></div>
+        </div>
+        <div class="tile exe">
+          <div class="th">现役组 · 放心用 <span class="en">ACTIVE</span></div>
+          <div class="tb"><ul>
+            <li><b>SHA-256</b>：国际通用，256 位指纹空间，比特币、TLS 都压在它身上</li>
+            <li><b>SM3</b>：国密标准，安全强度与 SHA-256 相当，合规场景的国产答案</li>
+            <li>两者输出都是 64 个十六进制字符</li>
+            <li>选型口诀：<b>国际业务用 SHA-256，国产合规用 SM3</b></li>
+          </ul></div>
+        </div>
+      </div>
+      <div class="box info"><div class="bt">关键点</div><p>"被攻破"不代表"算不出指纹了"——MD5 现在照样秒算。它破的是<b>抗碰撞性</b>：坏人能造出两份指纹相同的文件，把 A 换成 B 而校验不报警。所以涉及"防伪造、防篡改"的地方，一律换 SHA-256 或 SM3。</p></div>
+    </div>
+    </section>
+
+    <section class="cw-chapter" id="s3" data-title="计算流程" data-desc="填充 → 分块 → 迭代压缩 → 输出，四个算法共用同一副骨架" aria-labelledby="s3-title">
+      <span class="cw-chapter__index">第 3 章 / 共 7 章</span>
+      <h2 class="cw-chapter__title" id="s3-title">一步步算哈希：指纹是怎么被磨出来的</h2>
+      <p class="cw-chapter__desc">填充 → 分块 → 迭代压缩 → 输出，四个算法共用同一副骨架</p>
+
+
+    
+
+    <div class="panel striped">
+      <div class="fig">FIG. 3.1 — 以 SHA-256 计算 "hello" 为例 · 点步骤条查看每一步</div>
+      <p>下面演示哈希函数内部到底发生了什么。点击步骤或用"下一步"按钮逐段推进。</p>
+      <div class="steps" id="demoSteps">
+        <button class="step active" data-s="1"><span class="dot">1</span>填充<span class="arr">›</span></button>
+        <button class="step" data-s="2"><span class="dot">2</span>分块<span class="arr">›</span></button>
+        <button class="step" data-s="3"><span class="dot">3</span>迭代压缩<span class="arr">›</span></button>
+        <button class="step" data-s="4"><span class="dot">4</span>输出摘要</button>
+      </div>
+      <div class="load-panel" id="demoPanel"></div>
+      <div class="btn-row">
+        <button class="btn" id="demoNext">下一步 →</button>
+        <button class="btn ghost" id="demoReset">重置</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>四个算法的差异只在这一副骨架的"零件"上</h3>
+      <div class="pf-flow">
+        <div class="pf-step"><span class="pf-num">1</span>MD5<small>64 轮 · 4 个寄存器 · 128 位输出</small></div>
+        <div class="pf-arr">→</div>
+        <div class="pf-step"><span class="pf-num">2</span>SHA-1<small>80 轮 · 5 个寄存器 · 160 位输出</small></div>
+        <div class="pf-arr">→</div>
+        <div class="pf-step"><span class="pf-num">3</span>SHA-256<small>64 轮 · 8 个寄存器 · 256 位输出</small></div>
+        <div class="pf-arr">→</div>
+        <div class="pf-step"><span class="pf-num">4</span>SM3<small>64 轮 · 8 个寄存器 · 国产常数表</small></div>
+      </div>
+      <div class="box info"><div class="bt">关键点</div><p>无论输入是 1 个字节还是 2 GB，填充规则保证数据长度永远是 512 位的整数倍，压缩函数因此可以一遍遍机械地跑下去——这就是哈希能处理<b>任意长度</b>输入的秘密。</p></div>
+    </div>
+    </section>
+
+    <section class="cw-chapter" id="s4" data-title="哈希实验室" data-desc="四种算法实时计算 · 亲眼看到“雪崩效应”" aria-labelledby="s4-title">
+      <span class="cw-chapter__index">第 4 章 / 共 7 章</span>
+      <h2 class="cw-chapter__title" id="s4-title">哈希实验室：亲自动手改一个字符试试</h2>
+      <p class="cw-chapter__desc">四种算法实时计算 · 亲眼看到“雪崩效应”</p>
+
+
+    
+
+    <div class="panel striped">
+      <div class="fig">FIG. 4.1 — 实时哈希计算台（每次修改输入，指纹立刻重算）</div>
+      <p>在下框中输入或修改任意文字（支持中文）。与上一次相比发生变化的指纹字符会<span class="dif">标红</span>——试着只改一个字母，看看有多少位跟着变。</p>
+      <textarea class="lab-in" id="labIn" spellcheck="false">hello, world</textarea>
+      <div class="btn-row mt-3">
+        <button class="btn ghost" data-lab-text="hello, world">hello, world</button>
+        <button class="btn ghost" data-lab-text="">空字符串</button>
+        <button class="btn ghost" data-lab-text="密码学是数字世界的基石。">中文短句</button>
+        <button class="btn ghost" data-lab-text="哈希算法把任意长度的输入映射成固定长度的输出。它像人类的指纹：内容不同，纹路就不同；从纹路无法还原出整个人。修改原文哪怕一个标点，指纹也会面目全非。">长文本（约 100 字）</button>
+        <span class="muted" id="labMeta"></span>
+      </div>
+      <div class="mt-4">
+        <div class="hrow" id="labMd5"><span class="hn">MD5</span><span class="hv"></span><span class="hb">128 位</span></div>
+        <div class="hrow" id="labSha1"><span class="hn">SHA-1</span><span class="hv"></span><span class="hb">160 位</span></div>
+        <div class="hrow" id="labSha256"><span class="hn">SHA-256</span><span class="hv"></span><span class="hb">256 位</span></div>
+        <div class="hrow" id="labSm3"><span class="hn">SM3</span><span class="hv"></span><span class="hb">256 位</span></div>
+      </div>
+      <div class="box tip"><div class="bt">动手实验</div><p>① 把逗号改成感叹号 → 四行指纹全体"雪崩"；② 清空成空字符串 → 指纹照样存在（任何输入都有指纹，包括 0 字节）；③ 把长文本和短句比一比 → 输出长度<b>纹丝不动</b>。</p></div>
+    </div>
+    </section>
+
+    <section class="cw-chapter" id="s5" data-title="应用场景" data-desc="每个场景只以一种算法为例——算法不同，套路相通" aria-labelledby="s5-title">
+      <span class="cw-chapter__index">第 5 章 / 共 7 章</span>
+      <h2 class="cw-chapter__title" id="s5-title">五大应用场景：每个都能亲手操作</h2>
+      <p class="cw-chapter__desc">每个场景只以一种算法为例——算法不同，套路相通</p>
+
+
+    
+
+    <div class="panel">
+      <h3>场景地图</h3>
+      <div class="pf-flow">
+        <div class="pf-step"><span class="pf-num">1</span>数据身份识别<span class="algo-tag md5">MD5</span><small>给数据签发一张"身份证"</small></div>
+        <div class="pf-arr">→</div>
+        <div class="pf-step"><span class="pf-num">2</span>快速鉴别相同<span class="algo-tag sha1">SHA-1</span><small>不搬数据，只比指纹</small></div>
+        <div class="pf-arr">→</div>
+        <div class="pf-step"><span class="pf-num">3</span>文件篡改检测<span class="algo-tag sha256">SHA-256</span><small>官方校验值 vs 本地重算</small></div>
+        <div class="pf-arr">→</div>
+        <div class="pf-step"><span class="pf-num">4</span>登录密码校验<span class="algo-tag sm3">SM3</span><small>存指纹，不存明文</small></div>
+        <div class="pf-arr">→</div>
+        <div class="pf-step"><span class="pf-num">5</span>云盘秒传<span class="algo-tag md5">MD5</span><small>只上传 64 个字符</small></div>
+      </div>
+    </div>
+
+    <!-- ── 场景一：数据身份识别（MD5） ── -->
+    <div class="panel striped">
+      <h3>场景一 · 数据身份识别<span class="algo-tag md5">以 MD5 为例</span></h3>
+      <p>软件下载站给每个安装包公布一个 MD5 编号；后台系统用它给海量文件建立唯一代号。原理相同：<b>数据的一生中内容不变，指纹就不变</b>——凭这个 32 字符的编号就能认出它。修改下面任意文字，身份证会自动重新签发。</p>
+      <textarea class="lab-in" id="idIn" spellcheck="false">软件名称：哈希入门学习包
+版本：v1.0（2026-11-23 构建）
+发行说明：本版本修复了指纹展示的分页问题。</textarea>
+      <div class="idcard">
+        <div class="ic-left">
+          <div class="ic-tag">DATA IDENTITY CARD · 算法 MD5</div>
+          <div class="ic-name" id="icName">数据身份证</div>
+          <div class="ic-meta" id="icMeta">数据大小：— 字节</div>
+          <div class="ic-no" id="icNo">—</div>
+          <div class="ic-meta" class="mt-2">签发机构：MD5 哈希函数 · 有效期：永久（内容不变，指纹不变）</div>
+        </div>
+        <div class="ic-seal"><div class="sq">MD5</div></div>
+      </div>
+      <div class="box tip"><div class="bt">观察点</div><p>给 1 KB 的文本和 2 GB 的电影签发身份证，证件号的长度<b>一样都是 32 个字符</b>——这正是哈希"定长输出"的用途：再大的数据也有一个轻巧的代号。</p></div>
+      <div class="box note"><div class="bt">注意 / 误区</div><p>MD5 指纹今天只适合<b>标注与识别</b>（像身份证号一样方便引用），不适合防伪。需要防伪认证时请用场景三的 SHA-256 或合规要求的 SM3。</p></div>
+    </div>
+
+    <!-- ── 场景二：快速鉴别数据是否相同（SHA-1） ── -->
+    <div class="panel striped">
+      <h3>场景二 · 快速鉴别数据是否相同<span class="algo-tag sha1">以 SHA-1 为例</span></h3>
+      <p>下面是两个<b>数据文件</b>：图标相同、文件名相同、大小相同，打开查看码值也几乎一模一样。要判断它们是不是同一份文件，不可能逐字节来回搬运——办法是<b>各算一个 40 字符的 SHA-1 指纹，指纹相同即数据相同</b>。点击按钮：先算指纹，再钻进文件码值里找原因。</p>
+      <div class="compare mt-4">
+        <div class="filecard"><div class="fic">DAT</div><div><div class="fn">sensor_data_001.dat</div><div class="fm">512 KB · 来自实验室电脑 A 的拷贝</div></div></div>
+        <div class="filecard"><div class="fic">DAT</div><div><div class="fn">sensor_data_001.dat</div><div class="fm">512 KB · 来自实验室电脑 B 的拷贝</div></div></div>
+      </div>
+      <div class="hrow" class="mt-4"><span class="hn">A 指纹</span><span class="hv" id="fhA">—</span><span class="hb">160 位</span></div>
+      <div class="hrow"><span class="hn">B 指纹</span><span class="hv" id="fhB">—</span><span class="hb">160 位</span></div>
+      <div><span class="pill wait" id="cmpPill">两个文件看起来一模一样——先算指纹试试</span></div>
+      <p class="muted" id="cmpCost"></p>
+      <div class="btn-row">
+        <button class="btn" id="btnFileHash">① 计算两个文件的哈希值</button>
+        <button class="btn ghost" id="btnDump">② 对比两个文件的码值（逐字节）</button>
+        <button class="btn ghost" id="btnFileReset">重置</button>
+      </div>
+      <p class="muted" id="dumpNote"></p>
+      <div class="compare mt-3">
+        <div><div class="fig">文件 A 的码值（前 64 字节）</div><div class="dump" id="dumpA"></div></div>
+        <div><div class="fig">文件 B 的码值（前 64 字节）</div><div class="dump" id="dumpB"></div></div>
+      </div>
+      <div class="box tip"><div class="bt">观察点</div><p>两个文件 524,288 个字节里只有 1 个字节的值相差 1——人眼在码值里几乎不可能找到它，指纹却一秒判定"不同"。比对成本只有 40 个字符，与文件大小无关。</p></div>
+      <div class="box info"><div class="bt">应用在哪里</div><p>网盘同步时判断两台设备上的文件是否一致、下载后核对拷贝是否完整、备份系统判断哪个版本变了——都是"算指纹、比指纹"，从不搬运数据本身。</p></div>
+    </div>
+
+    <!-- ── 场景三：文件是否被篡改（SHA-256） ── -->
+    <div class="panel striped">
+      <h3>场景三 · 检测文件是否被篡改<span class="algo-tag sha256">以 SHA-256 为例</span></h3>
+      <p>软件官网发布安装包时，会在旁边公布官方 SHA-256 校验值。你下载后<b>本地重算一遍，与官方值对得上才算完</b>——只要有一个字节被掉包，指纹立刻对不上。下面模拟这个流程：</p>
+      <div class="hrow"><span class="hn">官方公布</span><span class="hv" id="offHash">—</span><span class="hb">合同终稿.txt</span></div>
+      <div class="fig">已下载的文件内容</div>
+      <div class="fileview" id="fileBox"></div>
+      <div><span class="pill wait" id="vPill">尚未验证</span></div>
+      <p class="muted" id="vTxt">点击"① 本地计算指纹"开始验证流程。</p>
+      <div class="btn-row">
+        <button class="btn" id="btnVerify">① 本地计算指纹并与官方比对</button>
+        <button class="btn ghost" id="btnTamper">② 模拟传输途中被篡改</button>
+        <button class="btn ghost" id="btnRestore">恢复原文件</button>
+      </div>
+      <div class="box info"><div class="bt">关键点</div><p>这就是各大软件官网"SHA256SUMS"的意义：下载渠道可以被劫持（运营商插入广告包、恶意镜像替换安装包），但<b>指纹对不上就一定被动过了</b>。这一步必须用现役算法——MD5 校验值早已会被伪造者"配套"。</p></div>
+    </div>
+
+    <!-- ── 场景四：登录密码校验（SM3） ── -->
+    <div class="panel striped">
+      <h3>场景四 · 登录密码校验<span class="algo-tag sm3">以 SM3 为例</span></h3>
+      <p>正规系统的数据库里<b>从来不存密码明文</b>，只存密码的 SM3 指纹。注意分工：<b>前端只负责收集密码、发送请求；哈希计算和数据库都发生在后端</b>，后端处理完再把结果发回来。为了先看清原理，演示用<b>最简形式</b>：不加任何盐，直接存 <code class="inline">SM3(密码)</code>。在左栏操作，盯着中间的"信道"看消息怎么飞：</p>
+      <div class="net-demo">
+        <div class="nd-side nd-fe">
+          <div class="nd-head"><span class="nd-tag">FRONTEND</span>前端 · 登录界面</div>
+          <div class="nd-body">
+            <div class="fig">你输入的密码</div>
+            <input class="lab-in" id="regPwd" type="text" value="我的密码abc123" spellcheck="false">
+            <div class="btn-row mt-3">
+              <button class="btn" id="btnReg">注册</button>
+              <button class="btn ghost" id="btnLogin">登录</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn ghost" id="btnFillRight">填入正确密码</button>
+              <button class="btn ghost" id="btnFillWrong">填入错误密码 try888</button>
+            </div>
+          </div>
+        </div>
+        <div class="nd-channel">
+          <div class="nd-lane"><span class="nd-dir">请求 →</span>
+            <div class="nd-wire"><div class="nd-pkt" id="pktReq"><i></i><span class="lbl">…</span></div></div>
+          </div>
+          <div class="nd-lane"><span class="nd-dir">← 应答</span>
+            <div class="nd-wire back-arrow"><div class="nd-pkt res" id="pktRes"><i></i><span class="lbl">…</span></div></div>
+          </div>
+        </div>
+        <div class="nd-side nd-be">
+          <div class="nd-head"><span class="nd-tag">BACKEND</span>后端 · 服务器与数据库</div>
+          <div class="nd-body">
+            <div class="nd-msg" id="beSt">等待前端发来请求…</div>
+            <div class="db db2">
+              <div class="dbh"><span>用户名</span><span>存储内容 SM3(密码)</span></div>
+              <div id="userRows"><div class="dbr"><span class="u">（空）</span><span class="muted">尚未注册任何用户</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-ctrl">
+        <div class="fc-tag">旁白<br>第三视角</div>
+        <div class="fc-main">
+          <div><span class="pill wait" id="lgPill">等待操作…</span></div>
+          <p class="muted" id="lgTxt"></p>
+        </div>
+        <button class="btn ghost" id="flowNext4">下一步 →</button>
+      </div>
+      <div class="box tip"><div class="bt">进阶 · 这个最简方案有个漏洞</div><p>点下面按钮，用<b>同一个密码</b>再注册一个用户：注意看数据库——<b>相同密码 → 相同指纹</b>。攻击者只需一张"指纹 → 密码"的对照表（彩虹表），就能同时攻破所有用了这个密码的账户。彩虹表的完整原理和可操作演示在<b>第 6 章</b>，可以去当一次"攻击者"。</p>
+        <div class="btn-row mt-3">
+          <button class="btn ghost" id="btnReg2">再注册一个 li_02（密码故意相同）</button>
+        </div>
+      </div>
+      <div class="box info"><div class="bt">实际系统是带盐值的</div><p>对策是给每个用户生成一段随机字符串（<span class="term tip-t" tabindex="0" data-tip="盐 Salt|注册时随机生成的字符串，拼在密码前面一起做哈希。每个用户的盐都不同，相同密码也会产生不同指纹。">盐</span>），数据库里存 <code class="inline">SM3(盐 + 密码)</code>。点下面按钮看加盐后的效果：</p>
+        <div class="btn-row mt-3">
+          <button class="btn ghost" id="btnSalt">看加盐后的效果</button>
+        </div>
+        <div id="saltDemo">
+          <div class="hrow"><span class="hn">加盐①</span><span class="hv" id="salt1"></span><span class="hb">SM3(盐+密码)</span></div>
+          <div class="hrow"><span class="hn">加盐②</span><span class="hv" id="salt2"></span><span class="hb">SM3(盐+密码)</span></div>
+        </div>
+        <p id="saltTxt" class="muted"></p>
+      </div>
+      <div class="box note"><div class="bt">注意 / 误区</div><p>演示里密码以<b>明文</b>飞过中间信道，是为了让你看清前后端分工；真实系统靠 <b>HTTPS 加密通道</b>保护这段传输。另外，生产系统在加盐之后还要再上<b>慢哈希</b>（bcrypt / scrypt / PBKDF2 / argon2，或国密体系的 SM3 派生方案），故意把计算拖慢几百毫秒，让暴力穷举不划算。</p></div>
+    </div>
+
+    <!-- ── 场景五：云盘秒传（MD5） ── -->
+    <div class="panel striped">
+      <h3>场景五 · 云盘秒传<span class="algo-tag md5">以 MD5 为例</span></h3>
+      <p>把一部 2 GB 的电影拖进网盘，为什么"秒传"？<b>客户端先在本地算好文件的 MD5 指纹，只把指纹发给云端查询</b>；云端发现库里已有指纹一模一样的文件，就直接把你的账号指向同一份存储——一个字节都不用传。左栏选文件操作，看消息在信道里怎么飞：</p>
+      <div class="net-demo">
+        <div class="nd-side nd-fe">
+          <div class="nd-head"><span class="nd-tag">CLIENT</span>客户端 · 你的电脑</div>
+          <div class="nd-body">
+            <div class="fig">选择要上传的文件</div>
+            <div class="btn-row" class="mt-2">
+              <button class="btn" id="btnUpFast">《星际漫游.mkv》<small>2.1 GB · 云端已有</small></button>
+              <button class="btn ghost" id="btnUpNew">《我的实习笔记.docx》<small id="upNewTag">3 MB · 新文件</small></button>
+              <button class="btn ghost" id="btnUpReset">重置演示</button>
+            </div>
+            <div class="up-st" id="upSt">选择一个文件开始上传演示</div>
+            <div class="prog"><i id="upBar"></i></div>
+          </div>
+        </div>
+        <div class="nd-channel">
+          <div class="nd-lane"><span class="nd-dir">请求 →</span>
+            <div class="nd-wire"><div class="nd-pkt" id="pktUpReq"><i></i><span class="lbl">…</span></div></div>
+          </div>
+          <div class="nd-lane"><span class="nd-dir">数据 ⇒</span>
+            <div class="nd-wire"><div class="nd-pkt" id="pktStream"><i></i><span class="lbl">文件数据 ▸</span></div></div>
+          </div>
+          <div class="nd-lane"><span class="nd-dir">← 应答</span>
+            <div class="nd-wire back-arrow"><div class="nd-pkt res" id="pktUpRes"><i></i><span class="lbl">…</span></div></div>
+          </div>
+        </div>
+        <div class="nd-side nd-be">
+          <div class="nd-head"><span class="nd-tag">CLOUD</span>云端 · 网盘服务器</div>
+          <div class="nd-body">
+            <div class="nd-msg" id="beSt2">等待客户端发来指纹…</div>
+            <div class="db" id="libTable">
+              <div class="dbh"><span>文件名</span><span>大小</span><span>MD5 指纹</span></div>
+              <div id="libRows"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-ctrl">
+        <div class="fc-tag">旁白<br>第三视角</div>
+        <div class="fc-main">
+          <div><span class="pill wait" id="upPill">等待操作…</span></div>
+          <p class="muted up-ex" id="upEx">真实网盘还会附加文件长度、分片 CRC 等多重校验，但第一步永远是客户端在本地算指纹。</p>
+        </div>
+        <button class="btn ghost" id="flowNext5">下一步 →</button>
+      </div>
+      <div class="box tip"><div class="bt">观察点</div><p>先传一次"新文件"（走完整上传、入库建指纹），<b>再点一次同样的按钮</b>——第二次立刻秒传。这就是"秒传链接"的原理：分享的其实是指纹。</p></div>
+      <div class="box note"><div class="bt">注意 / 误区</div><p>"指纹相同 = 文件相同"只是<b>概率上近乎必然</b>，不是逻辑必然。指纹空间 128 位，随机碰撞概率约 2⁻¹²⁸，但 MD5 可被<b>人为构造</b>碰撞——所以现代网盘会再比对文件长度、首尾分片哈希等多重指纹后才判定"同一文件"。</p></div>
+    </div>
+    </section>
+
+    <section class="cw-chapter" id="s6" data-title="彩虹表原理" data-desc="指纹库里不存明文就安全了吗？——预计算攻击与盐的反击" aria-labelledby="s6-title">
+      <span class="cw-chapter__index">第 6 章 / 共 7 章</span>
+      <h2 class="cw-chapter__title" id="s6-title">彩虹表：用空间换时间的破解术</h2>
+      <p class="cw-chapter__desc">指纹库里不存明文就安全了吗？——预计算攻击与盐的反击</p>
+
+
+    
+
+    <div class="panel striped">
+      <h3>原理：先把"答案"全部算好，存进一张表</h3>
+      <p>场景四说过：数据库里只存 <code class="inline">SM3(密码)</code> 这类指纹。攻击者拖走指纹库后，并不需要"逆运算"哈希——他可以<b>事先把海量常见密码的指纹全部算好</b>，存成一张"指纹 → 明文"的对照表。破解时不再是"算"，而是"查"：</p>
+      <div class="pf-flow">
+        <div class="pf-step"><span class="pf-num">1</span>拖走指纹库<small>拿到一批泄露的哈希值</small></div>
+        <div class="pf-arr">→</div>
+        <div class="pf-step"><span class="pf-num">2</span>预计算词表<small>常见密码的指纹提前算好存表（一次投入）</small></div>
+        <div class="pf-arr">→</div>
+        <div class="pf-step"><span class="pf-num">3</span>拿指纹查表<small>指纹就是这张表的"行号"</small></div>
+        <div class="pf-arr">→</div>
+        <div class="pf-step"><span class="pf-num">4</span>秒出明文<small>查表不到 1 毫秒，穷举却要数小时</small></div>
+      </div>
+      <div class="box note"><div class="bt">注意 / 误区</div><p>彩虹表没有打破哈希的<b>单向性</b>——它绕过了它：不逆推，只查预先算好的"答案册"。所以"指纹不可逆"并不能防住这种攻击；<b>防它靠的是盐和慢哈希</b>，下面动手验证。</p></div>
+    </div>
+
+    <div class="panel striped">
+      <h3>动手实验：当一次"攻击者"<span class="algo-tag md5">以 MD5 为例</span></h3>
+      <p>下面是一个迷你彩虹表实验：词表只有 12 条最常见的密码。按 ①②③ 走一遍，再往输入框里粘贴指纹随便查查。</p>
+      <div class="btn-row">
+        <button class="btn" id="btnRtBuild">① 生成彩虹表（预计算词表）</button>
+        <button class="btn ghost" id="btnRtCrack">② 反查"偷到的指纹"</button>
+        <button class="btn ghost" id="btnRtSalt">③ 同一密码加盐后再反查</button>
+      </div>
+      <div class="fig">黑客的彩虹表（密码 → MD5）</div>
+      <div class="db db2">
+        <div class="dbh"><span>常见密码</span><span>MD5 指纹</span></div>
+        <div id="rtRows"><div class="dbr"><span class="u">（空）</span><span class="muted">尚未预计算——先点"① 生成彩虹表"</span></div></div>
+      </div>
+      <div class="hrow" class="mt-4"><span class="hn">偷到</span><span class="hv" id="rtStolen">—</span><span class="hb">泄露库中的一条指纹</span></div>
+      <div class="hrow"><span class="hn">加盐后</span><span class="hv" id="rtSalted">—</span><span class="hb">同一密码 · 随机盐</span></div>
+      <div class="mt-3"><span class="pill wait" id="rtPill">先按上面 ①②③ 操作</span></div>
+      <p class="muted" id="rtTxt"></p>
+      <div class="fig">也可以自己动手反查</div>
+      <div class="btn-row">
+        <input class="lab-in" id="rtInput" type="text" placeholder="粘贴任意 32 位十六进制 MD5 指纹" spellcheck="false">
+        <button class="btn ghost" id="btnRtTry">反查</button>
+      </div>
+      <div class="box tip"><div class="bt">观察点 · 空间换时间</div><p>查表耗时不到 1 毫秒；而"逐个猜密码 → 算指纹 → 比对"的穷举，12 条密码平均也要算 6 次。真实彩虹表覆盖数十亿条密码及变形（加数字、变大小写、拼音混搭…），体积达数百 GB——建表是一次性投入，之后每次破解都只是"查字典"。</p></div>
+      <div class="box info"><div class="bt">关键点 · 盐如何破防</div><p>加盐后，同一个密码在不同用户那里的指纹<b>各不相同</b>：彩虹表里没有对应行，等于整张表作废。攻击者想破，只能针对某一个盐重新预计算一张表——而盐人人不同，表无法复用，攻击成本被拉高成千上万倍。这就是场景四"每个用户独立随机盐"的意义；真实系统还会再叠加<b>慢哈希</b>（故意把单次计算拖慢几百毫秒，让预计算的成本进一步爆炸）。</p></div>
+    </div>
+    </section>
+
+    <section class="cw-chapter" id="s7" data-title="学完自测" data-desc="5 道题 · 单选 / 多选 / 排序" aria-labelledby="s7-title">
+      <span class="cw-chapter__index">第 7 章 / 共 7 章</span>
+      <h2 class="cw-chapter__title" id="s7-title">自测一下</h2>
+      <p class="cw-chapter__desc">5 道题 · 单选 / 多选 / 排序</p>
+
+
+    
+    <div class="panel striped quiz">
+      <p>全部答案都能在前面的章节和演示里找到。<span class="quiz-score" id="quizScore">尚未作答</span></p>
+
+      <div class="q" data-a="a">
+        <div class="qt"><span class="qn">Q1</span><span>输入 1 个字节的文件和输入 2 GB 的电影，SHA-256 给出的摘要长度是？</span></div>
+        <div class="opts"><button class="opt" data-v="a">都是固定 256 位（64 个十六进制字符）</button><button class="opt" data-v="b">输入越大，摘要越长</button><button class="opt" data-v="c">都是固定 256 字节</button></div>
+        <div class="why"><b>答案：A。</b>定长输出是哈希的基本性质（第 1 章）。256 <b>位</b> = 32 字节 = 64 个十六进制字符，注意单位是"位"不是"字节"。</div>
+      </div>
+
+      <div class="q" data-a="b">
+        <div class="qt"><span class="qn">Q2</span><span>哈希的"雪崩效应"指的是：输入只改动 1 个比特，输出会怎样？</span></div>
+        <div class="opts"><button class="opt" data-v="a">输出完全不变</button><button class="opt" data-v="b">约一半的比特发生变化，两个摘要看起来毫无关联</button><button class="opt" data-v="c">只有对应的那 1 位发生变化</button></div>
+        <div class="why"><b>答案：B。</b>去第 4 章实验室改一个字符看看——64 个字符里通常一半以上被标红。若只有 1 位变化，攻击者就能按图索骥地猜测原文。</div>
+      </div>
+
+      <div class="q" data-type="multi" data-a="b,c">
+        <div class="qt"><span class="qn">Q3</span><span>下列说法正确的有哪些？（多选）</span></div>
+        <div class="opts"><button class="opt" data-v="a">哈希值可以被逆向运算还原出原文</button><button class="opt" data-v="b">两个不同输入几乎不可能得到相同摘要（抗碰撞性）</button><button class="opt" data-v="c">相同输入无论算多少次，摘要都相同（确定性）</button><button class="opt" data-v="d">密码存储时直接存 MD5(密码) 不加盐，也很安全</button></div>
+        <div class="btn-row"><button class="check-btn">查看答案</button></div>
+        <div class="why"><b>答案：B、C。</b>A 错：单向性是哈希的立身之本；D 错：不加盐的 MD5 会被彩虹表秒破（场景四），且 MD5 本身已退役。</div>
+      </div>
+
+      <div class="q" data-a="c">
+        <div class="qt"><span class="qn">Q4</span><span>2017 年 Google 公布"SHAttered"两份不同 PDF 指纹相同。这对 SHA-1 意味着什么？</span></div>
+        <div class="opts"><button class="opt" data-v="a">只是理论威胁，日常使用依然绝对安全</button><button class="opt" data-v="b">SHA-1 变慢了，但安全性不变</button><button class="opt" data-v="c">SHA-1 的抗碰撞性被实际攻破，安全敏感场景必须弃用</button><button class="opt" data-v="d">SHA-256 也跟着不安全了</button></div>
+        <div class="why"><b>答案：C。</b>"指纹相同的文件内容却不同"意味着伪造文件可以通过校验（第 2 章时间线）。TLS 证书体系随即全面弃用 SHA-1；这同时也说明为什么文件校验要用 SHA-256（场景三）。</div>
+      </div>
+
+      <div class="q" data-type="order">
+        <div class="qt"><span class="qn">Q5</span><span>把"下载文件防篡改校验"的步骤排序（依次点击排序）</span></div>
+        <div class="opts"><button class="opt" data-v="2">下载文件</button><button class="opt" data-v="1">官方页面公布 SHA-256 校验值</button><button class="opt" data-v="3">本地对下载文件计算 SHA-256</button><button class="opt" data-v="4">与官方值比对，一致才信任安装</button></div>
+        <div class="btn-row"><button class="check-btn">查看答案</button><button class="redo-btn">重排</button></div>
+        <div class="why"><b>正确顺序：官方公布 → 下载 → 本地计算 → 比对。</b>官方值必须先于下载存在，否则攻击者可以连文件带校验值一起掉包（场景三）。</div>
+      </div>
+    </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/hashintro.js"></script>
+</body>
+</html>

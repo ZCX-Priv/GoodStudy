@@ -1,0 +1,8 @@
+{
+  "name": "区块链",
+  "description": "哈希链与工作量证明模拟",
+  "icon": "Blocks",
+  "order": 6,
+  "main": "index.html",
+  "chapters": "auto"
+}

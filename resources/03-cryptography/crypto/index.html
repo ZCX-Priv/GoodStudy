@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>密码学基础 · 从古典密写到现代信任</title>
+<meta name="description" content="通过可操作的算法实验、破译挑战与流程图，学习密码学基础知识。">
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/crypto.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw">
+
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">密码学基础</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 6 章</li>
+    </ol>
+    <h1 class="cw-title">从古典密写到现代信任体系</h1>
+    <p class="cw-lead">不只是阅读定义。动手改变字符、观察密钥、听取信号，再通过挑战理解密码为何安全，又为何会被攻破。</p>
+  </header>
+
+  <main class="cw-body" id="main-content">
+
+    <section class="cw-chapter" id="basics" data-title="基本思想" data-desc="密码并不神秘：它系统地改变信息的表示方式。" aria-labelledby="basics-title">
+      <span class="cw-chapter__index">第 1 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title" id="basics-title">先看清两种基本变化</h2>
+      <p class="cw-chapter__desc">密码并不神秘：它系统地改变信息的表示方式。</p>
+      
+
+      <div class="panel">
+        <h3>读前 30 秒 · 四个核心词</h3>
+        <div class="gloss">
+          <div class="gterm"><div class="gt">明文 <span class="ge">PLAINTEXT</span></div><p>加密前、能够直接理解的原始信息。</p></div>
+          <div class="gterm"><div class="gt">密文 <span class="ge">CIPHERTEXT</span></div><p>经过加密变换后，隐藏了原始内容的信息。</p></div>
+          <div class="gterm"><div class="gt">密钥 <span class="ge">KEY</span></div><p>控制加密与解密变化的秘密参数。</p></div>
+          <div class="gterm"><div class="gt">算法 <span class="ge">ALGORITHM</span></div><p>规定如何使用密钥进行变换的一套明确规则。</p></div>
+        </div>
+      </div>
+
+      <div class="compare">
+        <article class="tile exe">
+          <div class="th">置换法 <span class="en">TRANSPOSITION</span></div>
+          <div class="tb"><ul><li>改变字符的位置</li><li>字符本身不发生变化</li><li>典型例子：栅栏密码</li></ul></div>
+        </article>
+        <article class="tile dll">
+          <div class="th">代换法 <span class="en">SUBSTITUTION</span></div>
+          <div class="tb"><ul><li>用其他字符或符号替换</li><li>位置顺序通常保持不变</li><li>典型例子：凯撒、猪圈密码</li></ul></div>
+        </article>
+      </div>
+
+      <div class="panel striped" data-lab="principles">
+        <div class="fig">FIG. 1.1 — 同一段文字的两种变化</div>
+        <label for="principle-input">输入一段英文</label>
+        <input id="principle-input" type="text" value="CRYPTO" maxlength="24" autocomplete="off">
+        <div class="compare principle-stage">
+          <div class="mini-demo"><h4>置换：倒序排列</h4><div class="char-row" id="transposition-demo" aria-live="polite"></div></div>
+          <div class="mini-demo"><h4>代换：后移三位</h4><div class="char-row" id="substitution-demo" aria-live="polite"></div></div>
+        </div>
+        <p class="step-text" id="principle-status" role="status">步骤 1：先观察原始字符及其位置。</p>
+        <div class="btn-row">
+          <button class="btn" id="principle-play" type="button">逐步播放</button>
+          <button class="btn ghost" id="principle-step" type="button">单步前进</button>
+          <button class="btn ghost" id="principle-reset" type="button">重置</button>
+        </div>
+        <div class="box info"><div class="bt">关键点</div><p>置换与代换是两种可以组合的基本手段。现代分组密码也会反复组合扩散与混淆，而不是只使用一次简单变化。</p></div>
+      </div>
+    
+    </section>
+
+    <section class="cw-chapter" id="classical" data-title="古典密码" data-desc="从纸笔时代的技巧，观察密钥、规则与弱点。" aria-labelledby="classical-title">
+      <span class="cw-chapter__index">第 2 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title" id="classical-title">古典密码实验室</h2>
+      <p class="cw-chapter__desc">从纸笔时代的技巧，观察密钥、规则与弱点。</p>
+      
+
+      <article class="panel striped lab" data-lab="caesar">
+        <div class="lab-head"><div><span class="lab-tag">代换 · 位移</span><h3>凯撒密码</h3></div><span class="formula">C = (P + k) mod 26</span></div>
+        <p>每个字母在字母表中移动固定距离。移动的位数就是密钥，到末尾后再绕回开头。</p>
+        <div class="lab-grid">
+          <div class="control-stack">
+            <label for="caesar-input">待处理文本</label>
+            <textarea id="caesar-input" rows="3">Attack at dawn</textarea>
+            <div class="segmented" aria-label="凯撒运算方向">
+              <button type="button" class="selected" id="caesar-encrypt" aria-pressed="true">加密</button>
+              <button type="button" id="caesar-decrypt" aria-pressed="false">解密</button>
+            </div>
+            <label for="caesar-shift">位移 <output id="caesar-shift-value" for="caesar-shift">3</output></label>
+            <input id="caesar-shift" type="range" min="0" max="25" value="3">
+            <div class="range-labels"><span>0</span><span>25</span></div>
+          </div>
+          <div><span class="output-label">变换结果</span><div class="cipher-output" id="caesar-output" tabindex="0"></div><button class="text-button copy-button" type="button" data-copy-target="caesar-output">复制结果</button></div>
+        </div>
+        <div class="alphabet-map" id="caesar-alphabet" aria-label="凯撒字母映射"></div>
+        <p class="status" id="caesar-status" role="status"></p>
+        <div class="box note"><div class="bt">为什么容易被破译</div><p>位移 0 不会产生变化，其余可能的秘密位移只有 25 种。即使逐个尝试，也能很快列出所有候选。</p></div>
+      </article>
+
+      <article class="panel lab" data-lab="rail">
+        <div class="lab-head"><div><span class="lab-tag">置换 · 路径</span><h3>栅栏密码</h3></div><span class="formula">位置变，字符不变</span></div>
+        <p>把字符沿之字形写入若干栏，再逐栏读出。栏数决定路径，也就是演示中的密钥。</p>
+        <div class="lab-grid">
+          <div class="control-stack">
+            <label for="rail-input">待处理文本</label>
+            <textarea id="rail-input" rows="3">WEAREDISCOVEREDFLEEATONCE</textarea>
+            <div class="segmented" aria-label="栅栏运算方向">
+              <button type="button" class="selected" id="rail-encrypt" aria-pressed="true">加密</button>
+              <button type="button" id="rail-decrypt" aria-pressed="false">解密</button>
+            </div>
+            <label for="rail-count">栏数 <output id="rail-count-value" for="rail-count">3</output></label>
+            <input id="rail-count" type="range" min="2" max="8" value="3">
+          </div>
+          <div><span class="output-label">变换结果</span><div class="cipher-output" id="rail-output" tabindex="0"></div><button class="text-button copy-button" type="button" data-copy-target="rail-output">复制结果</button></div>
+        </div>
+        <div class="rail-scroll" tabindex="0" aria-label="栅栏路径图"><div id="rail-visual" class="rail-grid"></div></div>
+        <p class="status" id="rail-status" role="status"></p>
+        <div class="box tip"><div class="bt">观察方法</div><p>把输出中的相同字符连回原来的位置，就能看明白：加密只重新排队，并没有替换任何字符。</p></div>
+      </article>
+
+      <article class="panel lab" data-lab="pigpen">
+        <div class="lab-head"><div><span class="lab-tag">代换 · 图形</span><h3>猪圈密码</h3></div><span class="formula">26 个字母 → 26 个图形</span></div>
+        <p>字母被放入两个九宫格和两个 X 形网格，用所在位置的线条表示；第二组网格增加一个点。</p>
+        <div class="lab-grid pigpen-encoder">
+          <div><label for="pigpen-input">输入英文</label><textarea id="pigpen-input" rows="2">HELLO WORLD</textarea></div>
+          <div><span class="output-label">图形结果</span><div class="pigpen-output" id="pigpen-output" aria-live="polite"></div></div>
+        </div>
+        <p class="status" id="pigpen-status" role="status"></p>
+        <details class="reference"><summary>展开 26 字母图形对照表</summary><div class="pigpen-reference" id="pigpen-reference"></div></details>
+        <div class="decoder-block">
+          <h4>符号解码台</h4><p>依次点击图形组成密文，系统会还原对应字母。</p>
+          <div class="pigpen-palette" id="pigpen-palette" aria-label="猪圈符号键盘"></div>
+          <div class="btn-row">
+            <button class="btn ghost" id="pigpen-space" type="button">加入单词分隔</button>
+            <button class="btn ghost" id="pigpen-backspace" type="button">退格</button>
+            <button class="btn ghost" id="pigpen-clear" type="button">清空</button>
+          </div>
+          <span class="output-label">解码结果</span><div class="cipher-output" id="pigpen-decoded" tabindex="0" aria-live="polite">等待输入符号</div>
+          <button class="text-button copy-button" type="button" data-copy-target="pigpen-decoded">复制结果</button>
+        </div>
+        <div class="box note"><div class="bt">公开规则不是秘密</div><p>如果任何人都知道这套图形对应表，符号转换就只能带来暂时的陌生感，不能提供可靠的机密性。</p></div>
+      </article>
+
+      <article class="panel lab" id="vernam-lab" data-lab="vernam">
+        <div class="lab-head"><div><span class="lab-tag">异或 · 字节流</span><h3>弗纳姆密码</h3></div><span class="formula">C = P ⊕ K　　P = C ⊕ K</span></div>
+        <p>把文本编码为 UTF-8 字节，再与等长密钥逐位异或。相同密钥和相同过程可以完成加密与解密。</p>
+        <div class="segmented" aria-label="弗纳姆运算方向">
+          <button type="button" class="selected" id="vernam-encrypt" aria-pressed="true">文本加密</button>
+          <button type="button" id="vernam-decrypt" aria-pressed="false">密文解密</button>
+        </div>
+        <div class="lab-grid">
+          <div class="control-stack">
+            <label for="vernam-input" id="vernam-input-label">明文文本</label>
+            <textarea id="vernam-input" rows="3">HELLO</textarea>
+            <label for="vernam-key">等长密钥（十六进制）</label>
+            <textarea id="vernam-key" rows="2" class="mono-input" spellcheck="false">4142434445</textarea>
+            <p class="field-help" id="vernam-key-help"></p>
+          </div>
+          <div><span class="output-label" id="vernam-output-label">密文（十六进制）</span><div class="cipher-output" id="vernam-output" tabindex="0"></div><button class="text-button copy-button" type="button" data-copy-target="vernam-output">复制结果</button></div>
+        </div>
+        <p class="status" id="vernam-status" role="alert"></p>
+        <div class="table-scroll" tabindex="0"><table class="xor-table" id="vernam-bit-table"><caption>前 8 个字节的异或过程；结果始终计算全部字节</caption></table></div>
+        <div class="box info"><div class="bt">异或的可逆性</div><p>相同位异或得 0，不同位异或得 1。对同一个密钥异或两次会回到原值，但“能还原”不等于“安全”，密钥质量与使用方式同样重要。</p></div>
+      </article>
+
+      <article class="panel lab" id="otp-lab" data-lab="otp">
+        <div class="lab-head"><div><span class="lab-tag">理论安全 · 密钥管理</span><h3>一次一密</h3></div><span class="formula">C₁ ⊕ C₂ = P₁ ⊕ P₂</span></div>
+        <p>一次一密复用异或过程，但必须满足四个条件。缺一不可把普通异或演示称为真正的一次一密系统。</p>
+        <ul class="condition-list">
+          <li><strong>随机</strong><span>每个密钥位都无法预测</span></li>
+          <li><strong>等长</strong><span>密钥至少覆盖全部明文字节</span></li>
+          <li><strong>保密</strong><span>只有合法通信方知道密钥</span></li>
+          <li><strong>一次</strong><span>同一密钥绝不用于第二条消息</span></li>
+        </ul>
+        <div class="lab-grid">
+          <div><label for="otp-message-a">消息 A</label><textarea id="otp-message-a" rows="2">ATTACK AT DAWN</textarea></div>
+          <div><label for="otp-message-b">消息 B</label><textarea id="otp-message-b" rows="2">DEFEND AT NOON</textarea></div>
+        </div>
+        <label for="otp-key">演示密钥（当前故意复用）</label>
+        <div class="key-input-row"><textarea id="otp-key" rows="2" class="mono-input" spellcheck="false">5aa1c3097f42e1b0d46c8f932f11</textarea><button class="btn ghost" id="otp-generate" type="button">生成新的等长密钥</button></div>
+        <p class="field-help" id="otp-key-help">两条消息均为 14 个 ASCII 字节。</p>
+        <div class="lab-grid">
+          <div><span class="output-label">密文 C₁</span><div class="cipher-output compact" id="otp-cipher-a" tabindex="0"></div></div>
+          <div><span class="output-label">密文 C₂</span><div class="cipher-output compact" id="otp-cipher-b" tabindex="0"></div></div>
+        </div>
+        <div class="reuse-equation">
+          <div><span>两条密文异或</span><code id="otp-xor-ciphers">—</code></div>
+          <div><span>两条明文异或</span><code id="otp-xor-plaintexts">—</code></div>
+        </div>
+        <p class="status" id="otp-status" role="alert"></p>
+        <div class="box note"><div class="bt">为什么不能复用</div><p>两条密文异或后，密钥流被消去，留下两条明文的异或关系。若其中一条内容可被猜测，另一条也可能泄露信息。演示中的随机生成不代表已解决密钥分发、保存和销毁问题。</p></div>
+      </article>
+      <article class="panel lab" id="morse-lab" data-lab="morse" data-playback-state="stopped">
+        <div class="lab-head">
+          <div><span class="lab-tag">编码，不是加密</span><h3>摩斯电码</h3></div>
+          <span class="formula">点长 = 1200 ÷ WPM 毫秒</span>
+        </div>
+        <p>摩斯电码用短音“点”和长音“划”表示字符。任何人都能查表还原，所以它提供的是<strong>通信编码</strong>，不是机密性保护。</p>
+        <div class="lab-grid">
+          <div>
+            <label for="morse-input">文字转点划</label>
+            <textarea id="morse-input" rows="3" spellcheck="false">SOS 123</textarea>
+            <p class="field-help">支持英文字母、数字与常用标点；空格表示单词分隔。</p>
+          </div>
+          <div>
+            <label for="morse-decode-input">点划转文字</label>
+            <textarea class="mono-input" id="morse-decode-input" rows="3" spellcheck="false">... --- ... / .---- ..--- ...--</textarea>
+            <p class="field-help">每组点划之间留一个空格，用 / 分隔单词。</p>
+          </div>
+        </div>
+        <div class="lab-grid">
+          <div>
+            <span class="output-label">编码结果</span>
+            <div class="cipher-output compact mono-input" id="morse-encoded" tabindex="0"></div>
+            <p class="status" id="morse-status" role="alert"></p>
+          </div>
+          <div>
+            <span class="output-label">解码结果</span>
+            <div class="cipher-output compact" id="morse-decoded" tabindex="0"></div>
+            <p class="status" id="morse-decode-status" role="alert"></p>
+          </div>
+        </div>
+        <button class="text-button copy-button" type="button" data-copy-target="morse-encoded">复制编码结果</button>
+        <div class="morse-stage" aria-label="点划声画同步演示">
+          <div class="morse-board" id="morse-board"></div>
+          <div class="morse-tone" id="morse-tone" aria-hidden="true"><span></span><strong>等待播放</strong></div>
+        </div>
+        <div class="morse-controls">
+          <div>
+            <label for="morse-wpm">播放速度 <output id="morse-wpm-value" for="morse-wpm">15</output> WPM</label>
+            <input type="range" id="morse-wpm" min="5" max="30" step="1" value="15">
+            <div class="range-labels"><span>5 · 慢速</span><span>30 · 快速</span></div>
+          </div>
+          <div>
+            <label for="morse-volume">音量 <output id="morse-volume-value" for="morse-volume">55%</output></label>
+            <input type="range" id="morse-volume" min="0" max="100" step="1" value="55">
+            <div class="range-labels"><span>0 · 静音</span><span>100 · 最大</span></div>
+          </div>
+        </div>
+        <div class="btn-row" aria-label="摩斯声音播放控制">
+          <button class="btn" id="morse-play" type="button">播放</button>
+          <button class="btn ghost" id="morse-pause" type="button" disabled>暂停</button>
+          <button class="btn ghost" id="morse-resume" type="button" disabled>继续</button>
+          <button class="btn ghost" id="morse-stop" type="button" disabled>停止</button>
+        </div>
+        <p class="status" id="morse-audio-status" role="status" aria-live="polite">点击播放后，当前字符与点划会同步高亮；声音频率约 600 Hz。</p>
+        <div class="box info"><div class="bt">听懂节拍比例</div><p>点为 1 单位，划为 3 单位；同一字符内的点划间隔为 1，字母间隔为 3，单词间隔为 7。暂停保留当前位置，停止则回到开头；播放中调速从下一节拍生效。</p></div>
+        <details class="reference">
+          <summary>查阅国际摩斯电码对照表</summary>
+          <div class="morse-reference" id="morse-reference"></div>
+        </details>
+        <div class="box note"><div class="bt">中文输入的边界</div><p>这里使用国际摩斯电码，汉字不在其直接表示范围内。遇到不支持的字符会标出位置，不会擅自替换成中文电报码。</p></div>
+      </article>
+    
+    </section>
+
+    <section class="cw-chapter" id="analysis" data-title="密码分析" data-desc="先自己尝试，再获取提示；每次破译都要说出理由。" aria-labelledby="analysis-title">
+      <span class="cw-chapter__index">第 3 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title" id="analysis-title">密码分析与破译实验室</h2>
+      <p class="cw-chapter__desc">先自己尝试，再获取提示；每次破译都要说出理由。</p>
+      
+      <div class="panel striped">
+        <h3>分析者究竟知道什么？</h3>
+        <p>密码分析的目标可能是恢复明文、恢复密钥，或发现系统弱点。先分清攻击者能够获得的信息，再选择分析方法。</p>
+        <div class="compare">
+          <div class="tile exe"><div class="th">四种信息条件<span class="en">ATTACK MODELS</span></div><div class="tb"><ul>
+            <li><strong>仅知密文</strong>：只拿到密文，利用语言统计或结构。</li>
+            <li><strong>已知明文</strong>：掌握若干明文与对应密文。</li>
+            <li><strong>选择明文</strong>：可选择明文并获得对应密文。</li>
+            <li><strong>选择密文</strong>：可选择密文并获得对应明文。</li>
+          </ul></div></div>
+          <div class="tile dll"><div class="th">从尝试到证据<span class="en">ANALYSIS METHODS</span></div><div class="tb"><ul>
+            <li><strong>暴力穷举</strong>：遍历密钥空间；小空间可行不代表大空间也可行。</li>
+            <li><strong>统计分析</strong>：比较字母、词组与模式出现的频率。</li>
+            <li><strong>柯克霍夫原则</strong>：即使算法公开，系统仍应依靠密钥保密。</li>
+            <li><strong>谨慎下结论</strong>：一次破译失败不等于证明系统安全。</li>
+          </ul></div></div>
+        </div>
+        <div class="compare">
+          <div class="tile exe"><div class="th">被动攻击<span class="en">PASSIVE</span></div><div class="tb"><ul>
+            <li><strong>只观察，不干预</strong>：不改变消息、输入或设备状态。</li>
+            <li><strong>典型例子</strong>：窃听通信、记录密文，或观察正常响应产生的运行特征。</li>
+            <li><strong>防御目标</strong>：保护机密性，并减少可观察信息造成的泄漏。</li>
+          </ul></div></div>
+          <div class="tile dll"><div class="th">主动攻击<span class="en">ACTIVE</span></div><div class="tb"><ul>
+            <li><strong>主动施加影响</strong>：篡改、伪造、重放、阻断消息，或扰动设备运行。</li>
+            <li><strong>典型例子</strong>：修改密文、冒充通信方、重放旧消息或注入故障。</li>
+            <li><strong>防御目标</strong>：验证完整性与身份，防止重放，并保证异常被安全处理。</li>
+          </ul></div></div>
+        </div>
+        <p class="field-help">四种信息条件描述攻击者能取得什么信息，主动与被动描述攻击者是否干预系统，是两个不同维度。一次实际攻击也可能组合多种行为。</p>
+        <div class="box note"><div class="bt">算法之外也会影响安全</div><p>实现缺陷、随机数质量、密钥管理与侧信道都可能成为薄弱环节。仅观察正常响应的计时通常属于被动攻击，但故障注入等主动扰动也能形成侧信道。本页挑战仅分析固定的教学样本，不用于攻击真实系统。</p></div>
+      </div>
+      <article class="panel striped lab" id="analysis-side-channel">
+        <span class="lab-tag">SIDE CHANNEL · 固定示意</span>
+        <h3>交互案例：提前结束比较会泄露什么？</h3>
+        <p>侧信道利用实现运行时的外部特征，例如时间、功耗或电磁信息，而不只是分析算法的数学结构。下面用预先确定的比较次数理解时间差异，不测量真实运行时间。</p>
+        <div class="crypto-flow hybrid-flow" id="analysis-side-channel-flow" aria-label="时间侧信道四步演示">
+          <div class="flow-node active" data-side-channel-step="0" aria-current="step"><strong>提前结束比较</strong><span>遇到不同就返回</span></div><span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node" data-side-channel-step="1"><strong>观察比较次数</strong><span>固定示意数据</span></div><span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node" data-side-channel-step="2"><strong>推断匹配前缀</strong><span>提出假设而非证明</span></div><span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node" data-side-channel-step="3"><strong>恒定时间防护</strong><span>减少秘密相关差异</span></div>
+        </div>
+        <p class="step-text" id="analysis-side-channel-status" role="status"></p>
+        <div class="btn-row"><button class="btn" id="analysis-side-channel-next" type="button">下一步</button><button class="btn ghost" id="analysis-side-channel-prev" type="button">上一步</button><button class="btn ghost" id="analysis-side-channel-reset" type="button">回到第一步</button></div>
+        <details class="reference" open><summary>查看完整文字流程</summary><ol>
+          <li>虚构比较器从左到右逐字符比较，遇到不同字符便提前返回。</li>
+          <li>固定样本 A???、M???、MO??、MOO? 的示意比较次数分别为 1、2、3、4 次，不是实测时间。</li>
+          <li>在这个提前返回模型中，匹配前缀越长，完成的比较可能越多。真实测量通常需要重复与统计分析，单次差异不是证明。</li>
+          <li>针对这种时间差异，可完成全部比较后统一返回，采用恒定时间比较并避免秘密相关分支；这并不代表其他侧信道也消失。</li>
+        </ol></details>
+        <div class="box note"><div class="bt">演示边界</div><p>所有数值都是固定的示意比较次数，不使用时钟、自动猜测或真实秘密输入。仅观察计时通常属于被动攻击，但侧信道并不全部是被动的；恒定时间比较也不能替代功耗、电磁等其他防护。</p></div>
+      </article>
+      <div class="challenge-toolbar">
+        <div><span class="lab-tag">TRY · HINT · VERIFY</span><h3>先留下你的猜测，再查看提示</h3><p id="challenge-progress-summary">已完成 0 / 2 · 不评分，也不排名</p></div>
+        <button class="btn ghost" id="challenge-reset" type="button">重置挑战进度</button>
+      </div>
+      <p class="status" id="challenge-storage-status" role="status"></p>
+      <div id="challenge-list"></div>
+      <dialog class="confirm-dialog" id="challenge-reset-dialog" aria-labelledby="challenge-reset-title" aria-describedby="challenge-reset-description">
+        <h3 id="challenge-reset-title">确认重置挑战进度？</h3>
+        <p id="challenge-reset-description">这会清除本页记录的尝试次数、提示等级和完成状态，不影响其他网站数据，也不会改动各实验的输入。</p>
+        <div class="btn-row">
+          <button class="btn" id="challenge-reset-confirm" type="button">确认重置</button>
+          <button class="btn ghost" id="challenge-reset-cancel" type="button" autofocus>取消</button>
+        </div>
+      </dialog>
+    
+    </section>
+
+    <section class="cw-chapter" id="modern" data-title="现代密码" data-desc="比较密钥的角色，理解实际系统如何组合不同算法。" aria-labelledby="modern-title">
+      <span class="cw-chapter__index">第 4 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title" id="modern-title">现代密码体制</h2>
+      <p class="cw-chapter__desc">比较密钥的角色，理解实际系统如何组合不同算法。</p>
+      
+      <div id="modern-content">
+        <article class="panel striped">
+          <span class="lab-tag">SYMMETRIC · 同一把秘密密钥</span>
+          <h3>对称密码：快速保护大量数据</h3>
+          <p>发送者和接收者使用同一密钥完成加密与解密。AES、SM4 都是算法例子，算法名称本身不等于完整的安全协议。</p>
+          <div class="crypto-flow" id="modern-symmetric-flow" aria-label="对称加解密流程图">
+            <div class="flow-node"><strong>明文</strong><span>原始数据</span></div><span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-node key"><strong>同一密钥 K 加密</strong><span>发送者</span></div><span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-node"><strong>密文</strong><span>传输内容</span></div><span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-node key"><strong>同一密钥 K 解密</strong><span>接收者</span></div><span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-node"><strong>明文</strong><span>恢复数据</span></div>
+          </div>
+          <ol class="flow-equivalent"><li>发送者用秘密密钥 K 加密明文。</li><li>密文传给接收者。</li><li>接收者用同一秘密密钥 K 解密密文。</li></ol>
+          <div class="box note"><div class="bt">密钥怎样先安全到达对方？</div><p>对称算法速度快，适合大量数据，但通信前必须解决密钥分发与保管问题。实际系统还需正确的工作模式、随机数和完整性保护。</p></div>
+        </article>
+
+        <article class="panel lab">
+          <div class="lab-head"><div><span class="lab-tag">ASYMMETRIC · 一对密钥</span><h3 id="modern-mode-title">机密性：公钥加密，私钥解密</h3></div></div>
+          <div class="segmented" aria-label="非对称密码目标">
+            <button type="button" class="selected" id="modern-mode-confidentiality" aria-pressed="true">机密性</button>
+            <button type="button" id="modern-mode-signature" aria-pressed="false">数字签名</button>
+          </div>
+          <div class="crypto-flow asymmetric-flow" id="modern-mode-flow"></div>
+          <p class="flow-description" id="modern-mode-description"></p>
+          <div class="box info" id="modern-mode-note"><div class="bt">密钥归属</div><p></p></div>
+          <p class="field-help">RSA、SM2 是非对称算法的例子。它们通常比对称算法计算成本更高；公钥可以公开，私钥必须保密。</p>
+        </article>
+
+        <article class="panel striped lab">
+          <span class="lab-tag">HYBRID · 各取所长</span>
+          <h3>混合密码：公钥算法保护会话密钥</h3>
+          <p>正文由对称算法快速处理，随机会话密钥则由接收者公钥保护。逐步查看数据与密钥怎样一起到达接收者。</p>
+          <div class="crypto-flow hybrid-flow" id="modern-hybrid-flow" aria-label="混合密码四步流程">
+            <div class="flow-node active" data-hybrid-step="0"><strong>保护会话密钥</strong><span>接收者公钥</span></div><span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-node" data-hybrid-step="1"><strong>加密正文</strong><span>对称算法</span></div><span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-node" data-hybrid-step="2"><strong>组合发送</strong><span>密钥与密文</span></div><span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-node" data-hybrid-step="3"><strong>恢复并解密</strong><span>接收者私钥</span></div>
+          </div>
+          <p class="step-text" id="modern-hybrid-status" role="status"></p>
+          <div class="btn-row"><button class="btn" id="modern-hybrid-next" type="button">下一步</button><button class="btn ghost" id="modern-hybrid-prev" type="button">上一步</button><button class="btn ghost" id="modern-hybrid-reset" type="button">回到第一步</button></div>
+          <details class="reference" open><summary>查看完整文字流程</summary><ol><li>生成随机会话密钥，并用接收者公钥保护它。</li><li>用会话密钥通过对称算法加密正文。</li><li>发送受保护的会话密钥与密文。</li><li>接收者用私钥恢复会话密钥，再用对称算法解密正文。</li></ol></details>
+          <div class="box tip"><div class="bt">签名解决另一个目标</div><p>数字签名用于验证签名者身份与消息完整性，不代替正文加密。实际协议可按目标组合加密与签名，并严格遵循标准。</p></div>
+        </article>
+      </div>
+    
+    </section>
+
+    <section class="cw-chapter" id="commercial" data-title="商用算法" data-desc="按用途认识 SM2、SM3、SM4 与 ZUC。" aria-labelledby="commercial-title">
+      <span class="cw-chapter__index">第 5 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title" id="commercial-title">我国的商用密码算法</h2>
+      <p class="cw-chapter__desc">按用途认识 SM2、SM3、SM4 与 ZUC。</p>
+      
+      <div id="commercial-content">
+        <article class="panel striped">
+          <h3>先问用途，再选算法</h3>
+          <p>加密、签名与杂凑解决不同问题，不能把不同用途的算法直接比较强弱。以下参数是知识要点，不是生产级算法实现。</p>
+          <div class="algorithm-grid">
+            <section class="algorithm-card" aria-labelledby="algorithm-sm2-title"><div class="algorithm-title"><strong id="algorithm-sm2-title">SM2</strong><span>椭圆曲线公钥密码</span></div><dl><div><dt>用途</dt><dd>数字签名、密钥交换、公钥加密</dd></div><div><dt>输入输出</dt><dd>随功能而异，涉及公私钥对、签名或密文</dd></div><div><dt>典型场景</dt><dd>身份认证、密钥协商与公钥保护</dd></div><div><dt>常见误解</dt><dd>不同模式不可混为一谈，签名不等于用私钥加密整个消息</dd></div></dl><p class="standard-ref">查阅线索：GB/T 32918 系列</p></section>
+            <section class="algorithm-card" aria-labelledby="algorithm-sm3-title"><div class="algorithm-title"><strong id="algorithm-sm3-title">SM3</strong><span>密码杂凑</span></div><dl><div><dt>用途</dt><dd>完整性摘要及签名中的杂凑步骤</dd></div><div><dt>输入输出</dt><dd>输入消息，输出 256 位摘要</dd></div><div><dt>典型场景</dt><dd>文件摘要、数字签名流程</dd></div><div><dt>常见误解</dt><dd>杂凑不可逆，不是加密；没有秘密密钥的摘要也不等于签名</dd></div></dl><p class="standard-ref">查阅线索：GB/T 32905</p></section>
+            <section class="algorithm-card" aria-labelledby="algorithm-sm4-title"><div class="algorithm-title"><strong id="algorithm-sm4-title">SM4</strong><span>对称分组密码</span></div><dl><div><dt>用途</dt><dd>数据加密与解密</dd></div><div><dt>输入输出</dt><dd>分组长度和密钥长度均为 128 位</dd></div><div><dt>典型场景</dt><dd>存储与传输中的大量数据保护</dd></div><div><dt>常见误解</dt><dd>算法正确不代表任意工作模式或密钥管理都安全</dd></div></dl><p class="standard-ref">查阅线索：GB/T 32907</p></section>
+            <section class="algorithm-card" aria-labelledby="algorithm-zuc-title"><div class="algorithm-title"><strong id="algorithm-zuc-title">ZUC</strong><span>序列密码</span></div><dl><div><dt>用途</dt><dd>生成密钥流并保护数据</dd></div><div><dt>输入输出</dt><dd>由密钥与初始向量等生成密钥流</dd></div><div><dt>典型场景</dt><dd>常与移动通信场景联系</dd></div><div><dt>常见误解</dt><dd>初始向量不能随意处理，密钥流也不能在不适合的条件下复用</dd></div></dl><p class="standard-ref">查阅线索：GB/T 33133 系列</p></section>
+          </div>
+          <div class="box note"><div class="bt">实际应用边界</div><p>真实系统需要遵循适用标准，使用合规产品与正确工作模式，并落实随机数、初始向量和密钥管理要求。</p></div>
+        </article>
+        <article class="panel lab"><span class="lab-tag">SCENARIO · 场景练习</span><h3>根据目标选择合适算法</h3><p>每次选择都会立即解释，允许重答。先辨认任务需要加密、杂凑还是公钥签名。</p><div id="commercial-scenarios"></div></article>
+      </div>
+    
+    </section>
+
+    <section class="cw-chapter" id="quiz" data-title="总结自测" data-desc="即时反馈，允许重答；重点是说清每一个概念。" aria-labelledby="quiz-title">
+      <span class="cw-chapter__index">第 6 章 / 共 6 章</span>
+      <h2 class="cw-chapter__title" id="quiz-title">总结自测</h2>
+      <p class="cw-chapter__desc">即时反馈，允许重答；重点是说清每一个概念。</p>
+      
+      <div id="quiz-content" class="panel striped"><div class="quiz-intro"><div><h3>八个概念检查点</h3><p>不计分，不排名。选错后可以立即重答，并阅读对应解释。</p></div><p id="quiz-progress" role="status">已作答 0 / 8</p></div><div id="quiz-list"></div></div>
+
+      <div class="cw-callout cw-callout--info">
+        <span class="cw-callout__title">使用声明</span>
+        <p>仅用于学习演示，请勿用于保护真实敏感信息。</p>
+      </div>
+    
+    </section>
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/crypto.js"></script>
+</body>
+</html>

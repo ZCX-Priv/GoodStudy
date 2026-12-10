@@ -1,0 +1,8 @@
+{
+  "name": "SM2 密钥对生成器",
+  "description": "国密 sm2p256v1 密钥对生成",
+  "icon": "Key",
+  "order": 3,
+  "main": "index.html",
+  "chapters": "auto"
+}

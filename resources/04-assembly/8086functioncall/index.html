@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8086 函数调用 · 汇编语言</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/8086functioncall.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw">
+
+<div class="cw-page cw-page--wide">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">汇编语言</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 2 章</li>
+    </ol>
+    <h1 class="cw-title">8086 函数调用：栈帧怎么搭、参数怎么传</h1>
+    <p class="cw-lead">交互式学习16位8086汇编的函数调用机制</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="theory" data-title="8086 函数调用堆栈原理">
+      <span class="cw-chapter__index">第 1 章 / 共 2 章</span>
+      <h2 class="cw-chapter__title">8086函数调用堆栈原理</h2>
+      <div class="cw-chapter__body">
+        <p class="cw-prose"><strong>8086处理器特点：</strong></p>
+        <ul class="cw-list-disc cw-prose">
+          <li><strong>16位架构</strong>：寄存器和数据总线都是16位宽度</li>
+          <li><strong>段式内存管理</strong>：使用段:偏移的方式寻址，每个段最大64KB</li>
+          <li><strong>栈操作单位</strong>：以字（2字节）为单位进行PUSH/POP操作</li>
+          <li><strong>寄存器组</strong>：AX、BX、CX、DX为数据寄存器，SP、BP为栈指针寄存器</li>
+          <li><strong>段寄存器</strong>：CS(代码段)、DS(数据段)、SS(栈段)、ES(附加段)</li>
+          <li><strong>栈对齐</strong>：8086的栈按字对齐（2字节边界），不像现代x86需要16字节对齐</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="demo" data-title="分步观察栈帧">
+      <span class="cw-chapter__index">第 2 章 / 共 2 章</span>
+      <h2 class="cw-chapter__title">分步观察栈帧</h2>
+      <div class="cw-chapter__body">
+
+        <div class="fc-console">
+
+          <div class="fc-controls">
+            <div class="fc-controls__btns">
+              <button type="button" class="cw-btn" id="prev-btn" disabled><i class="cw-icon" data-lucide="ChevronLeft" data-lucide-size="16"></i>上一步</button>
+              <button type="button" class="cw-btn cw-btn--primary" id="next-btn"><i class="cw-icon" data-lucide="ChevronRight" data-lucide-size="16"></i>下一步</button>
+              <button type="button" class="cw-btn" id="reset-btn"><i class="cw-icon" data-lucide="RefreshCw" data-lucide-size="16"></i>重置</button>
+            </div>
+            <div class="cw-meter fc-controls__meter">
+              <div class="cw-meter__head">
+                <span class="cw-meter__label">执行进度</span>
+                <span class="cw-meter__value" id="step-meter-value">0 / 24</span>
+              </div>
+              <div class="cw-meter__track">
+                <div class="cw-meter__bar" id="step-meter-bar" style="--v:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cw-callout cw-callout--info fc-step" id="step-info" aria-live="polite">点击下一步开始执行演示程序</div>
+
+          <div class="fc-legend">
+            <span class="fc-legend__item"><span class="fc-legend__swatch fc-legend__swatch--current"></span>当前执行的指令</span>
+            <span class="fc-legend__item"><span class="fc-legend__swatch fc-legend__swatch--done"></span>已执行的指令</span>
+          </div>
+
+          <div class="fc-cols">
+
+            <div class="fc-col">
+              <section class="cw-card fc-card">
+                <div class="cw-card__head">
+                  <h3 class="cw-card__title">C语言代码</h3>
+                </div>
+                <div class="cw-card__body fc-card__body">
+                  <div class="fc-code" id="c-code">
+                    <div class="line" data-line="0"><span class="tok-cmt">// 8086 16位环境下的函数调用</span></div>
+                    <div class="line" data-line="1"><span class="tok-kw">int</span> <span class="tok-fn">add</span>(<span class="tok-kw">int</span> a, <span class="tok-kw">int</span> b) {</div>
+                    <div class="line" data-line="2">    <span class="tok-kw">return</span> a + b;</div>
+                    <div class="line" data-line="3">}</div>
+                    <div class="line" data-line="4">&nbsp;</div>
+                    <div class="line" data-line="5"><span class="tok-kw">int</span> <span class="tok-fn">main</span>() {</div>
+                    <div class="line" data-line="6">    <span class="tok-kw">int</span> x = <span class="tok-num">10</span>;</div>
+                    <div class="line" data-line="7">    <span class="tok-kw">int</span> y = <span class="tok-num">20</span>;</div>
+                    <div class="line" data-line="8">    <span class="tok-kw">int</span> sum = <span class="tok-fn">add</span>(x, y);</div>
+                    <div class="line" data-line="9">    <span class="tok-kw">return</span> <span class="tok-num">0</span>;</div>
+                    <div class="line" data-line="10">}</div>
+                  </div>
+                </div>
+              </section>
+
+              <div class="fc-regs">
+                <div class="fc-subhead">通用寄存器</div>
+                <div class="fc-regs__grid">
+                  <div class="cw-kpi fc-reg register-item" id="reg-ax">
+                    <span class="cw-kpi__label">AX</span>
+                    <span class="cw-kpi__value register-value">0x0000</span>
+                  </div>
+                  <div class="cw-kpi fc-reg register-item" id="reg-bx">
+                    <span class="cw-kpi__label">BX</span>
+                    <span class="cw-kpi__value register-value">0x0000</span>
+                  </div>
+                  <div class="cw-kpi fc-reg register-item" id="reg-cx">
+                    <span class="cw-kpi__label">CX</span>
+                    <span class="cw-kpi__value register-value">0x0000</span>
+                  </div>
+                  <div class="cw-kpi fc-reg register-item" id="reg-dx">
+                    <span class="cw-kpi__label">DX</span>
+                    <span class="cw-kpi__value register-value">0x0000</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fc-col">
+              <div class="cw-term fc-asm">
+                <div class="cw-term__bar">
+                  <span class="cw-term__title">8086 汇编代码</span>
+                  <span class="cw-term__meta">25 行 · 1000–1044</span>
+                </div>
+                <div class="cw-term__body" id="asm-code">
+                  <div class="line asm-line" data-line="0"><span class="asm-line__addr">1000</span><span class="asm-line__code"></span><span class="asm-line__insn"><span class="tok-fn">main:</span></span></div>
+                  <div class="line asm-line" data-line="1"><span class="asm-line__addr">1000</span><span class="asm-line__code">55</span><span class="asm-line__insn"><span class="tok-op">push</span>   <span class="tok-reg">bp</span></span></div>
+                  <div class="line asm-line" data-line="2"><span class="asm-line__addr">1001</span><span class="asm-line__code">89 e5</span><span class="asm-line__insn"><span class="tok-op">mov</span>    <span class="tok-reg">bp</span>, <span class="tok-reg">sp</span></span></div>
+                  <div class="line asm-line" data-line="3"><span class="asm-line__addr">1003</span><span class="asm-line__code">83 ec 06</span><span class="asm-line__insn"><span class="tok-op">sub</span>    <span class="tok-reg">sp</span>, <span class="tok-num">6</span></span></div>
+                  <div class="line asm-line" data-line="4"><span class="asm-line__addr">1006</span><span class="asm-line__code">c7 46 fe 0a 00</span><span class="asm-line__insn"><span class="tok-op">mov</span>    <span class="tok-kw">word ptr</span> [<span class="tok-reg">bp</span>-<span class="tok-num">2</span>], <span class="tok-num">10</span></span></div>
+                  <div class="line asm-line" data-line="5"><span class="asm-line__addr">100b</span><span class="asm-line__code">c7 46 fc 14 00</span><span class="asm-line__insn"><span class="tok-op">mov</span>    <span class="tok-kw">word ptr</span> [<span class="tok-reg">bp</span>-<span class="tok-num">4</span>], <span class="tok-num">20</span></span></div>
+                  <div class="line asm-line" data-line="6"><span class="asm-line__addr">1010</span><span class="asm-line__code">8b 46 fc</span><span class="asm-line__insn"><span class="tok-op">mov</span>    <span class="tok-reg">ax</span>, [<span class="tok-reg">bp</span>-<span class="tok-num">4</span>]</span></div>
+                  <div class="line asm-line" data-line="7"><span class="asm-line__addr">1013</span><span class="asm-line__code">50</span><span class="asm-line__insn"><span class="tok-op">push</span>   <span class="tok-reg">ax</span></span></div>
+                  <div class="line asm-line" data-line="8"><span class="asm-line__addr">1014</span><span class="asm-line__code">8b 46 fe</span><span class="asm-line__insn"><span class="tok-op">mov</span>    <span class="tok-reg">ax</span>, [<span class="tok-reg">bp</span>-<span class="tok-num">2</span>]</span></div>
+                  <div class="line asm-line" data-line="9"><span class="asm-line__addr">1017</span><span class="asm-line__code">50</span><span class="asm-line__insn"><span class="tok-op">push</span>   <span class="tok-reg">ax</span></span></div>
+                  <div class="line asm-line" data-line="10"><span class="asm-line__addr">1018</span><span class="asm-line__code">e8 1f 00</span><span class="asm-line__insn"><span class="tok-op">call</span>   <span class="tok-fn">add</span></span></div>
+                  <div class="line asm-line" data-line="11"><span class="asm-line__addr">101b</span><span class="asm-line__code">83 c4 04</span><span class="asm-line__insn"><span class="tok-op">add</span>    <span class="tok-reg">sp</span>, <span class="tok-num">4</span></span></div>
+                  <div class="line asm-line" data-line="12"><span class="asm-line__addr">101e</span><span class="asm-line__code">89 46 fa</span><span class="asm-line__insn"><span class="tok-op">mov</span>    [<span class="tok-reg">bp</span>-<span class="tok-num">6</span>], <span class="tok-reg">ax</span></span></div>
+                  <div class="line asm-line" data-line="13"><span class="asm-line__addr">1021</span><span class="asm-line__code">b8 00 00</span><span class="asm-line__insn"><span class="tok-op">mov</span>    <span class="tok-reg">ax</span>, <span class="tok-num">0</span></span></div>
+                  <div class="line asm-line" data-line="14"><span class="asm-line__addr">1024</span><span class="asm-line__code">89 ec</span><span class="asm-line__insn"><span class="tok-op">mov</span>    <span class="tok-reg">sp</span>, <span class="tok-reg">bp</span></span></div>
+                  <div class="line asm-line" data-line="15"><span class="asm-line__addr">1026</span><span class="asm-line__code">5d</span><span class="asm-line__insn"><span class="tok-op">pop</span>    <span class="tok-reg">bp</span></span></div>
+                  <div class="line asm-line" data-line="16"><span class="asm-line__addr">1027</span><span class="asm-line__code">c3</span><span class="asm-line__insn"><span class="tok-op">ret</span></span></div>
+                  <div class="line asm-line" data-line="17">&nbsp;</div>
+                  <div class="line asm-line" data-line="18"><span class="asm-line__addr">103a</span><span class="asm-line__code"></span><span class="asm-line__insn"><span class="tok-fn">add:</span></span></div>
+                  <div class="line asm-line" data-line="19"><span class="asm-line__addr">103a</span><span class="asm-line__code">55</span><span class="asm-line__insn"><span class="tok-op">push</span>   <span class="tok-reg">bp</span></span></div>
+                  <div class="line asm-line" data-line="20"><span class="asm-line__addr">103b</span><span class="asm-line__code">89 e5</span><span class="asm-line__insn"><span class="tok-op">mov</span>    <span class="tok-reg">bp</span>, <span class="tok-reg">sp</span></span></div>
+                  <div class="line asm-line" data-line="21"><span class="asm-line__addr">103d</span><span class="asm-line__code">8b 46 04</span><span class="asm-line__insn"><span class="tok-op">mov</span>    <span class="tok-reg">ax</span>, [<span class="tok-reg">bp</span>+<span class="tok-num">4</span>]</span></div>
+                  <div class="line asm-line" data-line="22"><span class="asm-line__addr">1040</span><span class="asm-line__code">03 46 06</span><span class="asm-line__insn"><span class="tok-op">add</span>    <span class="tok-reg">ax</span>, [<span class="tok-reg">bp</span>+<span class="tok-num">6</span>]</span></div>
+                  <div class="line asm-line" data-line="23"><span class="asm-line__addr">1043</span><span class="asm-line__code">5d</span><span class="asm-line__insn"><span class="tok-op">pop</span>    <span class="tok-reg">bp</span></span></div>
+                  <div class="line asm-line" data-line="24"><span class="asm-line__addr">1044</span><span class="asm-line__code">c3</span><span class="asm-line__insn"><span class="tok-op">ret</span></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fc-col">
+              <div class="stack-panel">
+                <div class="stack-panel__bar">
+                  <span class="stack-panel__title">堆栈状态</span>
+                </div>
+                <div class="stack-panel__body">
+                  <div class="stack-ptr">SP → 栈顶指针</div>
+                  <div class="stack-list" id="stack-content">
+                    <div class="stack-empty">堆栈为空</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fc-special">
+                <div class="fc-subhead">指针和段寄存器</div>
+                <div class="fc-special__grid">
+                  <div class="cw-kpi cw-kpi--sim fc-reg fc-reg--sim register-item" id="reg-sp">
+                    <span class="cw-kpi__label">SP</span>
+                    <span class="cw-kpi__value register-value">0xfffe</span>
+                  </div>
+                  <div class="cw-kpi cw-kpi--sim fc-reg fc-reg--sim register-item" id="reg-bp">
+                    <span class="cw-kpi__label">BP</span>
+                    <span class="cw-kpi__value register-value">0x0000</span>
+                  </div>
+                  <div class="cw-kpi cw-kpi--sim fc-reg fc-reg--sim register-item" id="reg-cs">
+                    <span class="cw-kpi__label">CS</span>
+                    <span class="cw-kpi__value register-value">0x1000</span>
+                  </div>
+                  <div class="cw-kpi cw-kpi--sim fc-reg fc-reg--sim register-item" id="reg-ds">
+                    <span class="cw-kpi__label">DS</span>
+                    <span class="cw-kpi__value register-value">0x2000</span>
+                  </div>
+                  <div class="cw-kpi cw-kpi--sim fc-reg fc-reg--sim register-item" id="reg-ss">
+                    <span class="cw-kpi__label">SS</span>
+                    <span class="cw-kpi__value register-value">0x3000</span>
+                  </div>
+                  <div class="cw-kpi cw-kpi--sim fc-reg fc-reg--sim register-item" id="reg-ip">
+                    <span class="cw-kpi__label">IP</span>
+                    <span class="cw-kpi__value register-value">0x1000</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/8086functioncall.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "目录遍历",
+  "description": "路径穿越与目录限制",
+  "icon": "Folder",
+  "order": 6,
+  "main": "index.html"
+}

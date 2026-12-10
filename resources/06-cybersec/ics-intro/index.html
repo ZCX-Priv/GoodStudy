@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工控系统(ICS/SCADA)架构与安全沙盘</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/ics-intro.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar">
+  <span class="cw-app__title"><i class="cw-icon" data-lucide="Layers"></i>工控系统(ICS/SCADA)架构与安全沙盘</span>
+  <span class="cw-badge cw-badge--info">普渡模型 · IT 与 OT 的分层视图</span>
+</header>
+
+<div class="cw-app__body" data-cols="2">
+
+  <!-- 左侧：普渡模型架构图（浅色卡片，深色只留给右侧 HMI 屏与控制台） -->
+  <section class="cw-app__col cw-app__scroll arch">
+    <h2 class="arch__title"><i class="cw-icon" data-lucide="Globe"></i>普渡模型 (Purdue Model)</h2>
+    <p class="arch__hint">点击层级查看详情。当前状态：<span id="sysStatus" class="arch__hint-ok">正常运行</span></p>
+
+    <!-- IT 网络 -->
+    <div class="layer" onclick="showLayer(5)" id="l5">
+      <div class="layer-title">Level 5: 企业网络 (Enterprise Network)</div>
+      <div class="layer-desc">企业 IT 设施，连接互联网，ERP系统等。</div>
+      <div class="data-flow"><i class="cw-icon" data-lucide="ArrowDown"></i>HTTP/HTTPS</div>
+    </div>
+    <div class="layer" onclick="showLayer(4)" id="l4">
+      <div class="layer-title">Level 4: 站点业务 (Site Business)</div>
+      <div class="layer-desc">IT 服务、邮件服务器、数据库等。</div>
+      <div class="data-flow"><i class="cw-icon" data-lucide="ArrowDown"></i>TCP/IP</div>
+    </div>
+
+    <!-- DMZ 隔离区 -->
+    <div class="layer dmz-layer" onclick="showLayer(35)" id="l35">
+      <div class="layer-title layer-title--warn">Level 3.5: DMZ (工业隔离区)</div>
+      <div class="layer-desc">跳板机、补丁服务器、代理。IT与OT的边界。</div>
+      <div class="data-flow"><i class="cw-icon" data-lucide="Shield"></i>Firewall</div>
+    </div>
+
+    <!-- OT 网络 (SCADA/ICS) -->
+    <div class="layer" onclick="showLayer(3)" id="l3">
+      <div class="layer-title">Level 3: 站点操作 (Site Operations)</div>
+      <div class="layer-desc">历史数据库(Historian)、生产执行系统(MES)。</div>
+      <div class="data-flow"><i class="cw-icon" data-lucide="ArrowDown"></i>OPC DA/UA</div>
+    </div>
+    <div class="layer active" onclick="showLayer(2)" id="l2">
+      <div class="layer-title">Level 2: 监控控制 (Supervisory Control)</div>
+      <div class="layer-title layer-title--sub"><i class="cw-icon" data-lucide="Monitor"></i>HMI / SCADA 系统</div>
+      <div class="layer-desc">操作员监控界面，发出控制指令。</div>
+      <div class="data-flow"><i class="cw-icon" data-lucide="ArrowDown"></i>Modbus/S7</div>
+    </div>
+    <div class="layer" onclick="showLayer(1)" id="l1">
+      <div class="layer-title">Level 1: 基础控制 (Basic Control)</div>
+      <div class="layer-title layer-title--sub"><i class="cw-icon" data-lucide="Gauge"></i>PLC / RTU / 逻辑控制器</div>
+      <div class="layer-desc">直接读取传感器并控制执行器。</div>
+      <div class="data-flow"><i class="cw-icon" data-lucide="ArrowDown"></i>4-20mA</div>
+    </div>
+    <div class="layer" onclick="showLayer(0)" id="l0">
+      <div class="layer-title">Level 0: 物理过程 (Physical Process)</div>
+      <div class="layer-desc">传感器、阀门、泵、马达。</div>
+      <div class="data-flow"><i class="cw-icon" data-lucide="Settings"></i>Physical</div>
+    </div>
+  </section>
+
+  <!-- 右侧：详细信息与模拟沙盘 -->
+  <section class="cw-app__col cw-app__scroll detail-col">
+
+    <div class="cw-card info-card">
+      <div class="cw-card__head">
+        <h2 class="cw-card__title" id="infoTitle">Level 2: 监控控制 (HMI / SCADA)</h2>
+      </div>
+      <div class="cw-card__body">
+        <p class="info-card__body" id="infoContent"><strong>核心组件：</strong> HMI (人机界面), SCADA 服务器。<br>
+<strong>安全关注点：</strong> 此层级通常运行 Windows/Linux 操作系统。若未打补丁，容易受勒索软件影响。攻击者若攻陷 HMI，可直接向底层 PLC 发送恶意指令（如：关闭冷却泵）。</p>
+      </div>
+    </div>
+
+    <!-- HMI 模拟器：深色面板 -->
+    <div class="hmi" id="hmiScreen">
+      <div class="hmi__bar">
+        <span><i class="cw-icon" data-lucide="CircleCheck"></i>绿洲水处理厂 - 泵站监控系统 v2.1</span>
+        <span>用户: Operator_01</span>
+      </div>
+
+      <div class="hmi__label">系统状态图：</div>
+
+      <div class="hmi__stage">
+        <div class="tank-wrap">
+          <div class="sim-tank">
+            <div class="cw-meter__bar sim-tank__water" id="waterLevel" style="--v:30%"></div>
+          </div>
+          <span class="sim-tank__cap">储水罐</span>
+        </div>
+        <div class="pump" id="waterPump">PUMP<br>OFF</div>
+      </div>
+
+      <div class="hmi__controls">
+        <button type="button" class="cw-btn hmi__btn" onclick="togglePump()">启动/停止水泵</button>
+        <button type="button" class="cw-btn hmi__btn hmi__btn--atk" onclick="simulateAttack()"><i class="cw-icon" data-lucide="Siren"></i>模拟 APT 攻击 (跨域指令篡改)</button>
+      </div>
+
+      <div class="cw-term hmi__console">
+        <div class="cw-term__body console-body" id="logConsole">
+          <div class="cw-term__line">[系统就绪] 等待操作指令...</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/ics-intro.js"></script>
+</body>
+</html>

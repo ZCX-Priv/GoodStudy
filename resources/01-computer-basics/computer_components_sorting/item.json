@@ -1,0 +1,8 @@
+{
+  "name": "组成部件重建练习",
+  "description": "拖拽重建整机结构",
+  "icon": "Gamepad2",
+  "order": 4,
+  "main": "index.html",
+  "chapters": "auto"
+}

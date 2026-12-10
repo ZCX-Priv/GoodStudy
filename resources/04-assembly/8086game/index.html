@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="在 16 个自由开放的关卡中学习 8086 汇编。编写指令、单步执行，实时观察寄存器、内存和标志位。">
+<title>8086 实验室 · 汇编语言</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/8086game.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar lab-bar">
+  <span class="cw-app__title lab-bar__title"><i class="cw-icon" data-lucide="Cpu" data-lucide-size="20"></i>8086 实验室</span>
+  <div class="lab-bar__right">
+    <span class="cw-badge cw-badge--warn">教学仿真</span>
+    <span class="lab-bar__stat">完成 <b class="lab-bar__num" id="complete-count">00<span>/ 16</span></b></span>
+    <span class="lab-bar__stat">经验 <b class="lab-bar__num" id="xp-count">0<span> XP</span></b></span>
+    <span class="lab-bar__saved" id="saved-status"><span class="status-dot"></span>进度保存在本机</span>
+    <button type="button" class="cw-btn cw-btn--ghost cw-btn--sm" id="manual-button"><i class="cw-icon" data-lucide="BookOpen" data-lucide-size="14"></i>指令手册</button>
+  </div>
+</header>
+
+<div class="cw-app__body lab-body" data-cols="3">
+
+  <aside class="cw-app__col cw-app__scroll lab-nav" id="sidebar" aria-label="学习路径">
+    <div class="lab-nav__head">
+      <span class="lab-nav__eyebrow">学习路径</span>
+    </div>
+    <div class="cw-meter lab-meter">
+      <div class="cw-meter__head">
+        <span class="cw-meter__label">通关进度</span>
+        <span class="cw-meter__value" id="progress-percent">0%</span>
+      </div>
+      <div class="cw-meter__track"><div class="cw-meter__bar" id="progress-fill" style="--v:0%"></div></div>
+    </div>
+    <nav id="lesson-nav" aria-label="选择关卡"></nav>
+    <p class="lab-nav__foot">每一条指令，都是进步</p>
+  </aside>
+
+  <section class="cw-app__col cw-app__scroll lab-main" aria-label="任务说明">
+    <div class="lab-lesson">
+      <div class="lab-lesson__top">
+        <span class="lab-level" id="level-number">01</span>
+        <div class="lab-lesson__id">
+          <div class="lab-lesson__chapter">
+            <span id="chapter-label">第 01 章 · 基础指令</span>
+            <span class="cw-badge cw-badge--accent" id="difficulty">入门</span>
+          </div>
+          <h1 class="lab-lesson__title" id="lesson-title">初识寄存器</h1>
+        </div>
+      </div>
+      <div class="lab-lesson__meta">
+        <span class="lab-lesson__xp" id="reward">+100 XP</span>
+        <span class="lab-lesson__pos" id="lesson-position">关卡 01 / 16</span>
+        <span class="lab-lesson__nav">
+          <button type="button" class="cw-btn cw-btn--ghost cw-btn--sm" id="previous-button" aria-label="上一关"><i class="cw-icon" data-lucide="ChevronLeft" data-lucide-size="16"></i></button>
+          <button type="button" class="cw-btn cw-btn--ghost cw-btn--sm" id="next-top-button" aria-label="下一关"><i class="cw-icon" data-lucide="ChevronRight" data-lucide-size="16"></i></button>
+        </span>
+      </div>
+    </div>
+
+    <section class="cw-card lab-card">
+      <div class="cw-card__head">
+        <h2 class="cw-card__title"><i class="cw-icon" data-lucide="FileText" data-lucide-size="16"></i>任务简报</h2>
+      </div>
+      <div class="cw-card__body">
+        <p class="lab-copy" id="mission"></p>
+        <div class="lab-goal-cap">完成目标</div>
+        <div id="goals" class="goals"></div>
+      </div>
+    </section>
+
+    <section class="cw-card lab-card">
+      <div class="cw-card__head">
+        <h2 class="cw-card__title"><i class="cw-icon" data-lucide="BookOpen" data-lucide-size="16"></i>知识补给</h2>
+        <span class="cw-badge cw-badge--neutral" id="knowledge-tag">MOV</span>
+      </div>
+      <div class="cw-card__body">
+        <p class="lab-copy lab-copy--dim" id="theory"></p>
+        <div class="lab-syntax">
+          <code id="example">MOV AX, 42</code>
+          <span>目的 ← 源</span>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="cw-app__col cw-app__scroll lab-right" aria-label="实验室">
+
+    <section class="lab-editor" aria-label="代码编辑器">
+      <div class="lab-editor__bar">
+        <span class="lab-file"><i class="cw-icon" data-lucide="FileText" data-lucide-size="14"></i><span id="filename">level_01.asm</span></span>
+        <span class="lab-editor__lang">8086 Assembly</span>
+      </div>
+      <div class="lab-editor__toolbar">
+        <span class="lab-editor__status"><span class="status-dot"></span><span id="editor-status">准备就绪</span></span>
+        <button type="button" class="cw-btn cw-btn--ghost cw-btn--sm" id="reset-button"><i class="cw-icon" data-lucide="RefreshCw" data-lucide-size="14"></i>重置代码</button>
+      </div>
+      <div class="code-editor" id="code-editor">
+        <div class="line-numbers" id="line-numbers" aria-hidden="true"></div>
+        <div class="editor-input">
+          <pre id="code-highlight" aria-hidden="true"></pre>
+          <textarea id="code" aria-label="汇编代码编辑器" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
+        </div>
+      </div>
+      <div class="lab-editor__foot">
+        <span id="cursor-position">行 1，列 1</span>
+        <span>UTF-8 | 16-bit</span>
+      </div>
+      <div class="lab-run">
+        <button type="button" class="cw-btn cw-btn--primary" id="run-button"><i class="cw-icon" data-lucide="Play" data-lucide-size="14"></i>运行代码<span class="shortcut">Ctrl + Enter</span></button>
+        <button type="button" class="cw-btn" id="step-button"><i class="cw-icon" data-lucide="StepForward" data-lucide-size="14"></i>单步执行</button>
+        <button type="button" class="cw-btn cw-btn--ghost" id="hint-button"><i class="cw-icon" data-lucide="Lightbulb" data-lucide-size="14"></i>提示</button>
+      </div>
+    </section>
+
+    <section class="lab-machine" aria-label="处理器状态">
+      <div class="lab-machine__head">
+        <h2 class="lab-machine__title"><i class="cw-icon" data-lucide="Cpu" data-lucide-size="16"></i>处理器状态</h2>
+        <span class="lab-live"><span class="status-dot"></span>LIVE</span>
+      </div>
+      <div class="machine-tabs" role="tablist" aria-label="处理器视图">
+        <button type="button" id="register-tab" role="tab" aria-controls="register-view" aria-selected="true">寄存器</button>
+        <button type="button" id="memory-tab" role="tab" aria-controls="memory-view" aria-selected="false">内存</button>
+        <span class="machine-tabs__hex">HEX</span>
+      </div>
+      <div id="register-view" role="tabpanel" aria-labelledby="register-tab">
+        <div class="register-table-head"><span>寄存器</span><span>十六进制</span><span>十进制</span></div>
+        <div id="registers"></div>
+        <div class="byte-detail">
+          <span>AX 分解</span>
+          <code>AH <b id="ah-value">00</b></code>
+          <code>AL <b id="al-value">00</b></code>
+          <span>2 个 8 位字节</span>
+        </div>
+      </div>
+      <div id="memory-view" role="tabpanel" aria-labelledby="memory-tab" hidden>
+        <div class="memory-controls">
+          <label for="memory-address">起始地址</label>
+          <input class="cw-field__input" id="memory-address" value="0100" maxlength="4" aria-label="内存起始地址（十六进制）">
+          <button type="button" class="cw-btn cw-btn--sm" id="memory-go">查看</button>
+        </div>
+        <div class="memory-label"><span>地址</span><span>+0 +1 +2 +3 +4 +5 +6 +7</span></div>
+        <div id="memory-rows"></div>
+        <p class="memory-note">每格为一个字节 · 小端序 · 共 64 KiB</p>
+      </div>
+      <div class="flags-section">
+        <div class="flags-title">标志寄存器 <span>FLAGS</span></div>
+        <div class="flags" id="flags"></div>
+      </div>
+      <div class="lab-machine__foot">
+        <span>教学模式 · 8086 指令子集</span>
+        <span id="instruction-count">0 条已执行</span>
+      </div>
+    </section>
+
+    <section class="cw-term lab-console" aria-label="执行终端">
+      <div class="cw-term__bar">
+        <span class="cw-term__title"><i class="cw-icon" data-lucide="Terminal" data-lucide-size="14"></i>执行终端</span>
+        <span class="lab-console__tools">
+          <span class="cw-badge" id="console-badge">等待运行</span>
+          <button type="button" class="cw-btn cw-btn--ghost cw-btn--sm lab-console__clear" id="clear-console">清空</button>
+        </span>
+      </div>
+      <div id="console-output" class="cw-term__body lab-console__body" role="log" aria-live="polite"></div>
+      <div class="success-banner" id="success-banner" hidden>
+        <div>
+          <strong id="success-title">关卡完成！</strong>
+          <span id="success-text">你已经迈出了第一步。</span>
+        </div>
+        <button type="button" id="next-button" class="cw-btn cw-btn--sm"><span id="next-button-label">下一关</span><i class="cw-icon" data-lucide="ArrowRight" data-lucide-size="14"></i></button>
+      </div>
+    </section>
+
+  </section>
+
+</div>
+
+<div class="lab-scrim" id="lab-scrim" aria-hidden="true" hidden></div>
+
+<dialog id="help-dialog" class="lab-dialog">
+  <div class="dialog-heading">
+    <h2 id="dialog-title">指令手册</h2>
+    <button type="button" class="cw-btn cw-btn--ghost cw-btn--sm" id="close-dialog" aria-label="关闭"><i class="cw-icon" data-lucide="X" data-lucide-size="16"></i></button>
+  </div>
+  <div id="dialog-content" class="lab-dialog__content"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/8086game.js"></script>
+</body>
+</html>

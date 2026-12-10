@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Windows 文件系统 · 计算机基础</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/filesystem.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">Windows 文件系统</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 10 章</li>
+    </ol>
+    <h1 class="cw-title">Windows 文件系统与路径</h1>
+    <p class="cw-lead">文件都存在哪里、怎么描述它的位置，以及绝对路径与相对路径的区别。</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="course-intro" data-title="课程导入：文件在哪里" data-desc="电脑中的文件按结构组织，文件系统负责管理，路径负责定位。">
+      <span class="cw-chapter__index">第 1 章 / 共 10 章</span>
+<h2 class="cw-chapter__title">文件都存在哪里？<br>我们如何找到它们？</h2>
+<p class="cw-chapter__desc">电脑中有成千上万个文件。文档、照片、软件、视频，它们并不是随意堆放的，而是按照一定的结构组织起来。</p>
+
+<div class="grid2">
+<div class="card">
+<h3>文件系统：组织文件的方式</h3>
+
+<div class="diagram fs-scroll">
+<svg viewBox="0 0 520 540"
+     width="100%"
+     class="fs-svg fs-svg--w460"
+     xmlns="http://www.w3.org/2000/svg">
+
+  <!-- 连线 -->
+  <g fill="none"
+     stroke="#94a3b8"
+     stroke-width="2"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+
+    <!-- 计算机 到三个盘符 -->
+    <path d="M280 72 V94"/>
+    <path d="M120 94 H460"/>
+    <path d="M120 94 V118"/>
+    <path d="M340 94 V118"/>
+    <path d="M460 94 V118"/>
+
+    <!-- C:\ → Users → Li → Desktop、Documents -->
+    <path d="M120 184 V238"/>
+    <path d="M120 304 V334"/>
+    <path d="M120 400 V415 H57 V430"/>
+    <path d="M120 415 H183 V430"/>
+
+    <!-- D:\ → 课程 → 计算机基础 → 第一课.pptx -->
+    <path d="M340 184 V238"/>
+    <path d="M340 304 V334"/>
+    <path d="M340 400 V430"/>
+  </g>
+
+  <!-- 根节点：计算机 -->
+  <g>
+    <rect x="205" y="18" width="150" height="54"
+          rx="10" fill="#1d4ed8"/>
+    <text x="280" y="51"
+          text-anchor="middle"
+          fill="white"
+          font-size="16"
+          font-weight="700">计算机</text>
+  </g>
+
+  <!-- C: 盘 -->
+  <g>
+    <rect x="55" y="118" width="120" height="66"
+          rx="10" fill="#1d4ed8"/>
+    <text x="115" y="144"
+          text-anchor="middle"
+          fill="white"
+          font-size="16"
+          font-weight="700">C:\</text>
+    <text x="115" y="166"
+          text-anchor="middle"
+          fill="#dbeafe"
+          font-size="12">系统盘</text>
+  </g>
+
+  <!-- D: 盘 -->
+  <g>
+    <rect x="280" y="118" width="120" height="66"
+          rx="10" fill="#1d4ed8"/>
+    <text x="340" y="144"
+          text-anchor="middle"
+          fill="white"
+          font-size="16"
+          font-weight="700">D:\</text>
+    <text x="340" y="166"
+          text-anchor="middle"
+          fill="#dbeafe"
+          font-size="12">数据盘</text>
+  </g>
+
+  <!-- E: 盘 -->
+  <g>
+    <rect x="400" y="118" width="120" height="66"
+          rx="10" fill="#1d4ed8"/>
+    <text x="460" y="144"
+          text-anchor="middle"
+          fill="white"
+          font-size="16"
+          font-weight="700">E:\</text>
+    <text x="460" y="166"
+          text-anchor="middle"
+          fill="#dbeafe"
+          font-size="12">可移动磁盘</text>
+  </g>
+
+  <!-- Users -->
+  <g>
+    <rect x="55" y="238" width="130" height="66"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="120" y="264"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">Users</text>
+    <text x="120" y="286"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">目录</text>
+  </g>
+
+  <!-- Li -->
+  <g>
+    <rect x="55" y="334" width="130" height="66"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="120" y="360"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">Li</text>
+    <text x="120" y="382"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">用户目录</text>
+  </g>
+
+  <!-- Desktop -->
+  <g>
+    <rect x="2" y="430" width="110" height="66"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="57" y="456"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">Desktop</text>
+    <text x="57" y="478"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">桌面</text>
+  </g>
+
+  <!-- Documents -->
+  <g>
+    <rect x="128" y="430" width="110" height="66"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="183" y="456"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">Documents</text>
+    <text x="183" y="478"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">文档</text>
+  </g>
+
+  <!-- 课程 -->
+  <g>
+    <rect x="278" y="238" width="124" height="66"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="340" y="264"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">课程</text>
+    <text x="340" y="286"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">目录</text>
+  </g>
+
+  <!-- 计算机基础 -->
+  <g>
+    <rect x="278" y="334" width="124" height="66"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="340" y="360"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">计算机基础</text>
+    <text x="340" y="382"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">目录</text>
+  </g>
+
+  <!-- 第一课.pptx（文件） -->
+  <g>
+    <rect x="278" y="430" width="124" height="66"
+          rx="10" fill="#f8fafc"
+          stroke="#cbd5e1"/>
+    <text x="340" y="456"
+          text-anchor="middle"
+          fill="#334155"
+          font-size="14"
+          font-weight="700">第一课.pptx</text>
+    <text x="340" y="478"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">文件</text>
+  </g>
+
+</svg>
+</div>
+
+<p class="small muted">文件系统帮助电脑管理文件，并让我们可以按照目录层级查找它们。</p>
+</div>
+
+<div class="card">
+<h3>路径：找到文件的地址</h3>
+<p>如果文件存放在电脑的某个位置，那么它就有一个可以描述这个位置的地址。</p>
+<div class="callout">
+<strong>例如：</strong><br>
+<span class="code">D:\课程\计算机基础\第一课.pptx</span>
+</div>
+<p class="small muted">路径就像地址，告诉我们从哪里开始，经过哪些目录，最终找到目标文件。</p>
+</div>
+</div>
+    </section>
+
+    <section class="cw-chapter" id="fs-structure" data-title="Windows 文件系统的基本结构" data-desc="目录可以包含子目录与文件，形成层级结构。">
+      <span class="cw-chapter__index">第 2 章 / 共 10 章</span>
+<h2 class="cw-chapter__title">Windows 文件系统的基本结构</h2>
+<p class="cw-chapter__desc">Windows 使用目录（文件夹）组织文件。目录可以包含其他目录，也可以包含文件，从而形成层级结构。</p>
+
+<div class="diagram">
+
+
+<div class="diagram fs-scroll">
+<svg viewBox="0 0 1200 540"
+     width="100%"
+     class="fs-svg fs-svg--w850"
+     xmlns="http://www.w3.org/2000/svg">
+
+
+    <!-- 根节点到盘符：使用虚线弱化概念性连接 -->
+	<g fill="none"
+	   stroke="#94a3b8"
+	   stroke-width="2"
+	   stroke-dasharray="7 6"
+	   stroke-linecap="round">
+
+	  <path d="M600 90 V112 H350 V130"/>
+	  <path d="M600 112 H850 V130"/>
+	</g>
+
+	<!-- 实际目录层级：使用实线 -->
+	<g fill="none"
+	   stroke="#94a3b8"
+	   stroke-width="2"
+	   stroke-linecap="round"
+	   stroke-linejoin="round">
+
+    <!-- C: 到 Windows、Users、Program Files -->
+    <path d="M350 220 H170 V240"/>
+	<path d="M350 220 H470 V240"/>
+	<path d="M350 220 H650 V240"/>
+
+    <!-- Windows 到 System32 -->
+    <path d="M170 310 V345"/>
+
+    <!-- Users 到 Li -->
+    <path d="M470 310 V345"/>
+
+    <!-- Li 到 Desktop、Documents、Downloads -->
+    <path d="M470 415 V435 H320 V455"/>
+    <path d="M470 435 V455"/>
+    <path d="M470 435 H620 V455"/>
+
+    <!-- D: 到课程资料 -->
+    <path d="M850 200 V240"/>
+
+    <!-- 课程资料到计算机基础 -->
+    <path d="M850 310 V345"/>
+
+    <!-- 计算机基础到两个文件 -->
+    <path d="M850 415 V435 H780 V455"/>
+    <path d="M850 435 H1010 V455"/>
+  </g>
+
+  <!-- 根节点 -->
+  <g>
+    <rect x="520" y="24" width="160" height="58"
+      rx="10"
+      fill="#f8fafc"
+      stroke="#cbd5e1"
+      stroke-width="1.5"/>
+
+	<text x="600" y="49"
+		  text-anchor="middle"
+		  fill="#475569"
+		  font-size="15"
+		  font-weight="700">Windows 文件系统</text>
+
+	<text x="600" y="68"
+		  text-anchor="middle"
+		  fill="#94a3b8"
+		  font-size="11">概念示意</text>
+  </g>
+
+  <!-- C: 盘 -->
+  <g>
+    <rect x="270" y="130" width="160" height="70"
+          rx="12" fill="#1d4ed8"/>
+    <text x="350" y="158"
+          text-anchor="middle"
+          fill="white"
+          font-size="16"
+          font-weight="700">C:\</text>
+    <text x="350" y="180"
+          text-anchor="middle"
+          fill="#dbeafe"
+          font-size="12">系统盘</text>
+  </g>
+
+  <!-- D: 盘 -->
+  <g>
+    <rect x="770" y="130" width="160" height="70"
+          rx="12" fill="#1d4ed8"/>
+    <text x="850" y="158"
+          text-anchor="middle"
+          fill="white"
+          font-size="16"
+          font-weight="700">D:\</text>
+    <text x="850" y="180"
+          text-anchor="middle"
+          fill="#dbeafe"
+          font-size="12">数据盘</text>
+  </g>
+
+  <!-- C: 盘的第一级子目录 -->
+
+  <!-- Windows -->
+  <g>
+    <rect x="100" y="240" width="140" height="70"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="170" y="267"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">Windows</text>
+    <text x="170" y="289"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">系统目录</text>
+  </g>
+
+  <!-- Users -->
+  <g>
+    <rect x="400" y="240" width="140" height="70"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="470" y="267"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">Users</text>
+    <text x="470" y="289"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">用户目录</text>
+  </g>
+
+  <!-- Program Files -->
+  <g>
+    <rect x="580" y="240" width="140" height="70"
+      rx="10" fill="#eff6ff"
+      stroke="#93c5fd"/>
+	<text x="650" y="267"
+		  text-anchor="middle"
+		  fill="#1e40af"
+		  font-size="15"
+		  font-weight="700">Program Files</text>
+	<text x="650" y="289"
+		  text-anchor="middle"
+		  fill="#64748b"
+		  font-size="12">应用程序目录</text>
+  </g>
+
+  <!-- Windows 下的 System32 -->
+  <g>
+    <rect x="100" y="345" width="140" height="70"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="170" y="372"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">System32</text>
+    <text x="170" y="394"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">系统文件目录</text>
+  </g>
+
+  <!-- Users 下的 Li -->
+  <g>
+    <rect x="400" y="345" width="140" height="70"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="470" y="372"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">Li</text>
+    <text x="470" y="394"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">用户配置文件目录</text>
+  </g>
+
+  <!-- Li 下的目录 -->
+  <g>
+    <rect x="250" y="455" width="140" height="70"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="320" y="482"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">Desktop</text>
+    <text x="320" y="504"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">桌面</text>
+  </g>
+
+  <g>
+    <rect x="400" y="455" width="140" height="70"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="470" y="482"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">Documents</text>
+    <text x="470" y="504"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">文档</text>
+  </g>
+
+  <g>
+    <rect x="550" y="455" width="140" height="70"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="620" y="482"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">Downloads</text>
+    <text x="620" y="504"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">下载</text>
+  </g>
+
+  <!-- D: 盘的目录 -->
+  <g>
+    <rect x="780" y="240" width="140" height="70"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="850" y="267"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">课程资料</text>
+    <text x="850" y="289"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">目录</text>
+  </g>
+
+  <g>
+    <rect x="780" y="345" width="140" height="70"
+          rx="10" fill="#eff6ff"
+          stroke="#93c5fd"/>
+    <text x="850" y="372"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">计算机基础</text>
+    <text x="850" y="394"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">目录</text>
+  </g>
+
+  <!-- 文件 -->
+  <g>
+    <rect x="710" y="455" width="140" height="70"
+          rx="10" fill="#f8fafc"
+          stroke="#cbd5e1"/>
+    <text x="780" y="482"
+          text-anchor="middle"
+          fill="#334155"
+          font-size="14"
+          font-weight="700">第一课.pptx</text>
+    <text x="780" y="504"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">文件</text>
+  </g>
+
+  <g>
+    <rect x="940" y="455" width="140" height="70"
+          rx="10" fill="#f8fafc"
+          stroke="#cbd5e1"/>
+    <text x="1010" y="482"
+          text-anchor="middle"
+          fill="#334155"
+          font-size="14"
+          font-weight="700">第二课.pptx</text>
+    <text x="1010" y="504"
+          text-anchor="middle"
+          fill="#64748b"
+          font-size="12">文件</text>
+  </g>
+
+</svg>
+</div>
+
+
+</div>
+
+<div class="grid3">
+<div class="card">
+<span class="tag">第一级</span>
+<h3>盘符</h3>
+<p class="small">例如 C:、D:、E:。代表一个可访问的卷。</p>
+</div>
+<div class="card">
+<span class="tag">第二级</span>
+<h3>目录 / 文件夹</h3>
+<p class="small">目录可以继续包含其他目录和文件。</p>
+</div>
+<div class="card">
+<span class="tag">最末端</span>
+<h3>文件</h3>
+<p class="small">例如照片、文档、程序文件等。</p>
+</div>
+</div>
+
+<div class="callout">
+注意：这个图是便于理解的示意图。真实的 Windows 目录结构会更加复杂。
+</div>
+    </section>
+
+    <section class="cw-chapter" id="basic-terms" data-title="盘符、根目录、文件夹与文件" data-desc="四个基本概念，先弄清再学路径。">
+      <span class="cw-chapter__index">第 3 章 / 共 10 章</span>
+<h2 class="cw-chapter__title">盘符、根目录、文件夹与文件</h2>
+<p class="cw-chapter__desc">先理解下面四个概念，之后学习路径就会容易很多。</p>
+
+<div class="grid2">
+<div class="card">
+<h3>盘符</h3>
+<div class="path-parts">
+<span class="path-part">C:</span>
+<span class="path-part">D:</span>
+<span class="path-part">E:</span>
+</div>
+<p>Windows 常用盘符表示一个卷。C: 盘通常用于安装 Windows，但并不意味着所有电脑都只有 C: 盘。</p>
+</div>
+
+<div class="card">
+<h3>根目录</h3>
+<div class="path-parts">
+<span class="path-part">C:</span>
+<span class="path-sep">\</span>
+</div>
+<p>某个盘符下最顶层的目录称为根目录。对于 C: 盘来说，<span class="code">C:\</span> 就是它的根目录。</p>
+</div>
+
+<div class="card">
+<h3>文件夹</h3>
+<div class="path-parts">
+<span class="path-part">C:\</span>
+<span class="path-sep">\</span>
+<span class="path-part">Users</span>
+</div>
+<p>文件夹是组织文件的容器。文件夹里面还可以有其他文件夹。</p>
+</div>
+
+<div class="card">
+<h3>文件</h3>
+<div class="path-parts">
+<span class="path-part">第一课.pptx</span>
+</div>
+<p>文件是存储具体内容的对象，例如文本、图片、音频、视频或程序。</p>
+</div>
+</div>
+
+<div class="callout warning">
+Windows 路径中常见的分隔符是反斜杠 <span class="code">\</span>，不同于正斜杠 <span class="code">/</span> 。
+</div>
+    </section>
+
+    <section class="cw-chapter" id="path-concept" data-title="什么是文件路径" data-desc="路径是描述位置的一串字符，说明如何从起点找到目标。">
+      <span class="cw-chapter__index">第 4 章 / 共 10 章</span>
+<h2 class="cw-chapter__title">什么是文件路径？</h2>
+<p class="cw-chapter__desc">文件路径是用来描述文件或目录所在位置的一串字符。它告诉我们如何从某个起点找到目标。</p>
+
+<div class="card">
+<h3>示例路径</h3>
+<div class="big-code">D:\课程资料\计算机基础\第一课.pptx</div>
+<div class="path-parts">
+<span class="path-part">D:</span><span class="path-sep">\</span>
+<span class="path-part">课程资料</span><span class="path-sep">\</span>
+<span class="path-part">计算机基础</span><span class="path-sep">\</span>
+<span class="path-part">第一课.pptx</span>
+</div>
+<div class="grid3">
+<div class="card">
+<h3>起点</h3>
+<p class="small">D: 盘</p>
+</div>
+<div class="card">
+<h3>经过的目录</h3>
+<p class="small">课程资料 → 计算机基础</p>
+</div>
+<div class="card">
+<h3>目标</h3>
+<p class="small">第一课.pptx</p>
+</div>
+</div>
+<div class="callout">
+可以把路径理解为：从某个起点出发，沿着目录层级，一步一步到达目标。
+</div>
+    </section>
+
+    <section class="cw-chapter" id="absolute-path" data-title="绝对路径：从固定起点开始" data-desc="Windows 的绝对路径从盘符开始，逐级写出目录。">
+      <span class="cw-chapter__index">第 5 章 / 共 10 章</span>
+<h2 class="cw-chapter__title">绝对路径：从固定起点开始</h2>
+<p class="cw-chapter__desc">绝对路径从一个明确的起点开始描述位置。在 Windows 中，常见的绝对路径从盘符开始。</p>
+
+<div class="grid2">
+<div class="card">
+<h3>示例</h3>
+<div class="big-code">C:\Users\Li\Desktop\笔记.txt</div>
+<p>这个路径从 C: 盘开始，依次经过 Users、Li、Desktop，最终找到笔记.txt。</p>
+</div>
+
+<div class="card">
+<h3>路径拆解</h3>
+<div class="step-list">
+<div class="step"><div class="step-no">1</div><div class="step-content"><strong>C:</strong>先进入 C: 盘</div></div>
+<div class="step"><div class="step-no">2</div><div class="step-content"><strong>Users</strong>进入 Users 文件夹</div></div>
+<div class="step"><div class="step-no">3</div><div class="step-content"><strong>Li</strong>进入 Li 文件夹</div></div>
+<div class="step"><div class="step-no">4</div><div class="step-content"><strong>Desktop</strong>进入桌面目录</div></div>
+<div class="step"><div class="step-no">5</div><div class="step-content"><strong>笔记.txt</strong>找到目标文件</div></div>
+</div>
+</div>
+</div>
+
+<div class="callout">
+绝对路径的特点：不需要知道当前在哪个目录，只要路径有效，就可以明确指出目标位置。
+</div>
+    </section>
+
+    <section class="cw-chapter" id="explorer-practice" data-title="跟着资源管理器找文件" data-desc="点击左侧目录，观察右侧内容变化，找到课程介绍.txt。">
+      <span class="cw-chapter__index">第 6 章 / 共 10 章</span>
+<h2 class="cw-chapter__title">跟着资源管理器找文件</h2>
+<p class="cw-chapter__desc">点击左侧目录，观察右侧内容如何变化。试着找到文件“课程介绍.txt”。</p>
+
+
+<div class="explorer">
+  <div class="explorer-head">
+    <span>文件资源管理器（模拟）</span>
+    <span class="muted small">交互演示</span>
+  </div>
+
+  <div class="explorer-head">
+    <button class="cw-btn" onclick="explorerUp()">
+      返回上一级
+    </button>
+
+    <div id="explorerBreadcrumb"
+         class="fs-breadcrumb">
+    </div>
+  </div>
+
+  <div class="explorer-head"
+       id="explorerAddress"
+       class="fs-address">
+    C:\
+  </div>
+
+  <div class="explorer-body">
+    <div class="explorer-side" id="explorerSide"></div>
+
+    <div class="explorer-main" id="explorerMain"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>学习任务</h3>
+  <p>请逐级进入 C: → Users → Li → Documents → 课程。</p>
+  <p>找到文件“课程介绍.txt”，点击它查看完整绝对路径。</p>
+
+  <button class="cw-btn" onclick="explorerGoToTarget()">
+    自动定位目标文件
+  </button>
+
+  <button class="cw-btn" onclick="showAbsoluteAnswer()">
+    查看目标文件的绝对路径
+  </button>
+
+  <div class="feedback" id="absoluteFeedback"></div>
+</div>
+    </section>
+
+    <section class="cw-chapter" id="relative-path" data-title="相对路径：从当前位置出发" data-desc="不从盘符开始，而是从当前所在目录出发描述目标。">
+      <span class="cw-chapter__index">第 7 章 / 共 10 章</span>
+<h2 class="cw-chapter__title">相对路径：从当前位置出发</h2>
+<p class="cw-chapter__desc">绝对路径告诉我们文件的完整位置。相对路径则不直接从盘符开始，而是从“当前所在的目录”出发描述目标位置。</p>
+
+<div class="relative-visual">
+<div class="relative-box">
+<span class="tag">绝对路径</span>
+<h3>从固定起点开始</h3>
+<div class="big-code">D:\课程\资料\笔记.txt</div>
+<p class="small muted">起点明确：D: 盘</p>
+</div>
+<div class="relative-arrow">→</div>
+<div class="relative-box">
+<span class="tag">相对路径</span>
+<h3>从当前位置开始</h3>
+<div class="big-code">资料\笔记.txt</div>
+<p class="small muted">起点是当前目录：D:\课程</p>
+</div>
+</div>
+
+<div class="callout">
+关键问题：如果不告诉你“当前目录”在哪里，那么单独一个相对路径通常无法确定最终位置。
+</div>
+
+<div class="card">
+<h3>举个例子</h3>
+<p>当前目录是：</p>
+<div class="big-code">D:\课程</div>
+<p>相对路径是：</p>
+<div class="big-code">资料\笔记.txt</div>
+<p>那么目标文件的实际位置就是：</p>
+<div class="big-code">D:\课程\资料\笔记.txt</div>
+</div>
+    </section>
+
+    <section class="cw-chapter" id="dot-symbols" data-title="理解 . 和 .." data-desc="点表示当前目录，双点表示上一级目录。">
+      <span class="cw-chapter__index">第 8 章 / 共 10 章</span>
+<h2 class="cw-chapter__title">理解 . 和 ..</h2>
+<p class="cw-chapter__desc">相对路径中最重要的两个符号是点和双点。它们用于表示当前目录和上一级目录。</p>
+
+<div class="grid2">
+<div class="card">
+<span class="tag">点</span>
+<h2 class="fs-mono">.</h2>
+<h3>当前目录</h3>
+<p>表示“我现在所在的这个目录”。</p>
+<div class="callout">
+如果当前目录是 <span class="code">D:\课程</span>，那么 <span class="code">.\资料</span> 就表示进入当前目录下的资料文件夹。
+</div>
+</div>
+<div class="card">
+<span class="tag">双点</span>
+<h2 class="fs-mono">..</h2>
+<h3>上一级目录</h3>
+<p>表示从当前目录向上返回一层。</p>
+<div class="callout">
+如果当前目录是 <span class="code">D:\课程\资料</span>，那么 <span class="code">..\笔记.txt</span> 就表示先回到课程目录，再找笔记.txt。
+</div>
+</div>
+</div>
+
+<div class="diagram fs-scroll">
+<svg viewBox="0 0 900 380"
+     width="100%"
+     class="fs-svg fs-svg--w700"
+     xmlns="http://www.w3.org/2000/svg">
+
+  <!-- 连线 -->
+  <g fill="none"
+     stroke="#94a3b8"
+     stroke-width="2"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+
+    <!-- D:\ → 课程 -->
+    <path d="M450 68 V104"/>
+
+    <!-- 课程 → 资料、作业、笔记.txt、课程说明.txt -->
+    <path d="M450 156 V178"/>
+    <path d="M150 178 H800"/>
+    <path d="M150 178 V200"/>
+    <path d="M380 178 V200"/>
+    <path d="M590 178 V200"/>
+    <path d="M800 178 V200"/>
+
+    <!-- 作业 → 作业1.docx、答案.docx -->
+    <path d="M380 252 V278"/>
+    <path d="M310 278 H450"/>
+    <path d="M310 278 V304"/>
+    <path d="M450 278 V304"/>
+  </g>
+
+  <!-- 根节点 D:\ -->
+  <g>
+    <rect x="380" y="16" width="140" height="52"
+          rx="10" fill="#dbeafe" stroke="#93c5fd"/>
+    <text x="450" y="48"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">D:\</text>
+  </g>
+
+  <!-- 课程 -->
+  <g>
+    <rect x="380" y="104" width="140" height="52"
+          rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="450" y="136"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">课程</text>
+  </g>
+
+  <!-- 资料 -->
+  <g>
+    <rect x="80" y="200" width="140" height="52"
+          rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="150" y="232"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">资料</text>
+  </g>
+
+  <!-- 作业 -->
+  <g>
+    <rect x="310" y="200" width="140" height="52"
+          rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="380" y="232"
+          text-anchor="middle"
+          fill="#1e40af"
+          font-size="15"
+          font-weight="700">作业</text>
+  </g>
+
+  <!-- 笔记.txt（文件） -->
+  <g>
+    <rect x="515" y="200" width="150" height="52"
+          rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="590" y="232"
+          text-anchor="middle"
+          fill="#334155"
+          font-size="14"
+          font-weight="700">笔记.txt</text>
+  </g>
+
+  <!-- 课程说明.txt（文件） -->
+  <g>
+    <rect x="725" y="200" width="150" height="52"
+          rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="800" y="232"
+          text-anchor="middle"
+          fill="#334155"
+          font-size="14"
+          font-weight="700">课程说明.txt</text>
+  </g>
+
+  <!-- 作业1.docx（文件） -->
+  <g>
+    <rect x="235" y="304" width="150" height="52"
+          rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="310" y="336"
+          text-anchor="middle"
+          fill="#334155"
+          font-size="14"
+          font-weight="700">作业1.docx</text>
+  </g>
+
+  <!-- 答案.docx（文件） -->
+  <g>
+    <rect x="375" y="304" width="150" height="52"
+          rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="450" y="336"
+          text-anchor="middle"
+          fill="#334155"
+          font-size="14"
+          font-weight="700">答案.docx</text>
+  </g>
+
+</svg>
+</div>
+<p class="small muted fs-center">
+从“资料”目录出发，使用 .. 可以返回到“课程”目录。
+</p>
+    </section>
+
+    <section class="cw-chapter" id="relative-demo" data-title="当前位置不同，路径含义也不同" data-desc="先选位置，再选相对路径，看它最终指向哪里。">
+      <span class="cw-chapter__index">第 9 章 / 共 10 章</span>
+<h2 class="cw-chapter__title">当前位置不同，路径含义也不同</h2>
+<p class="cw-chapter__desc">点击目录树中的不同位置，再选择一个相对路径，观察它最终指向哪里。</p>
+
+<div class="tree-interactive">
+<div class="tree-list">
+<h3>目录树：点击选择当前位置</h3>
+<button class="tree-node selected" data-current="D:\课程">D:\课程</button>
+<button class="tree-node child" data-current="D:\课程\资料">资料</button>
+<button class="tree-node child" data-current="D:\课程\作业">作业</button>
+<button class="tree-node grandchild" data-current="D:\课程\资料\图片">图片</button>
+<button class="tree-node grandchild" data-current="D:\课程\资料\文档">文档</button>
+</div>
+
+<div class="tree-detail">
+<span class="tag">当前目录</span>
+<div class="big-code" id="currentPath">D:\课程</div>
+<label for="relativeSelect"><strong>选择相对路径</strong></label>
+<select class="input" id="relativeSelect">
+<option value="资料\文档\说明.txt">资料\文档\说明.txt</option>
+<option value="..\课程说明.txt">..\课程说明.txt</option>
+<option value="..\资料\图片\封面.png">..\资料\图片\封面.png</option>
+<option value="..\作业\作业1.docx">..\作业\作业1.docx</option>
+<option value=".\课程说明.txt">.\课程说明.txt</option>
+</select>
+<button class="cw-btn" onclick="resolveRelative()">解析路径</button>
+<div class="feedback" id="relativeFeedback"></div>
+</div>
+</div>
+    </section>
+
+    <section class="cw-chapter" id="final-challenge" data-title="综合挑战" data-desc="根据当前目录判断相对路径最终指向什么位置。">
+      <span class="cw-chapter__index">第 10 章 / 共 10 章</span>
+<h2 class="cw-chapter__title">你已经掌握路径了吗？</h2>
+<p class="cw-chapter__desc">根据给出的当前目录，判断相对路径最终指向什么位置。</p>
+
+<div class="card">
+<span class="tag">挑战题</span>
+<h3>当前目录</h3>
+<div class="big-code">C:\Users\Li\Documents\课程</div>
+<h3>相对路径</h3>
+<div class="big-code">..\图片\封面.png</div>
+<p>它对应下面哪个绝对路径？</p>
+
+<div class="quiz-options" id="quizOptions">
+<label class="quiz-option"><input type="radio" name="quiz" value="a"> C:\Users\Li\Documents\课程\图片\封面.png</label>
+<label class="quiz-option"><input type="radio" name="quiz" value="b"> C:\Users\Li\Documents\图片\封面.png</label>
+<label class="quiz-option"><input type="radio" name="quiz" value="c"> C:\Users\Li\图片\封面.png</label>
+<label class="quiz-option"><input type="radio" name="quiz" value="d"> C:\图片\封面.png</label>
+</div>
+
+<button class="cw-btn" onclick="checkQuiz()">提交答案</button>
+<div class="feedback" id="quizFeedback"></div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3>绝对路径</h3>
+<p class="small">从盘符开始，直接描述目标所在位置。</p>
+</div>
+<div class="card">
+<h3>相对路径</h3>
+<p class="small">从当前目录出发，通过目录名、.、.. 等描述目标位置。</p>
+</div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/filesystem.js"></script>
+</body>
+</html>

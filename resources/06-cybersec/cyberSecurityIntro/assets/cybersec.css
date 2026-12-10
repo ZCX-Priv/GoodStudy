@@ -1,0 +1,88 @@
+/* 网络安全概述课件私有样式：通用件全部来自 _shared/courseware-kit.css
+   规范：无硬编码色值/字号；不写 flex gap、渐变、彩色阴影（docs/01-tokens.md、docs/05-chrome80.md） */
+
+/* 页头按钮行 */
+.cw-head .cw-row {
+  margin-top: var(--sp-5);
+}
+
+/* 章节标题右侧的原始分类标签（国家层面 / 个人层面…） */
+.cw-chapter__title .cw-badge {
+  margin-left: var(--sp-3);
+  vertical-align: middle;
+}
+
+/* 章节序号、标题、导语与正文的节奏 */
+.cw-body .cw-chapter__title {
+  margin-top: 0;
+}
+
+.cw-chapter__body {
+  margin-top: var(--sp-5);
+}
+
+/* 章节正文纵向节奏：kit 只作用于 .cw-body 的直接子级 */
+.cw-chapter__body > * + * {
+  margin-top: var(--sp-5);
+}
+
+/* 卡片与提示条标题里的图标 */
+.cw-card__title .cw-icon,
+.cw-callout__title .cw-icon {
+  margin-right: var(--sp-2);
+  color: var(--text-dim);
+}
+
+.cw-card__body > * + * {
+  margin-top: var(--sp-3);
+}
+
+/* 卡片内小标题（用户安全习惯占比） */
+.ci-block-title {
+  margin-bottom: var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+/* 5 条统计条之间的纵向间距 */
+.ci-stack > * + * {
+  margin-top: var(--sp-3);
+}
+
+/* 带左侧图标的条目（威胁卡提示、防护措施、学习资源） */
+.ci-list > li {
+  display: flex;
+  align-items: flex-start;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.ci-list > li + li {
+  margin-top: var(--sp-2);
+}
+
+.ci-list > li > .cw-icon {
+  flex-shrink: 0;
+  margin-right: var(--sp-2);
+  margin-top: var(--sp-1);
+  color: var(--accent);
+}
+
+.ci-list strong {
+  display: block;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ci-list p {
+  margin-top: var(--sp-1);
+}
+
+/* 数据来源脚注 */
+.ci-footnote {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+}

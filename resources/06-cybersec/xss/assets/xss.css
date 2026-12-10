@@ -1,0 +1,103 @@
+/* 存储型 XSS 仿真课件私有样式：通用件全部来自 _shared/courseware-kit.css
+   规范：无硬编码色值/字号，一切取令牌；详见 docs/03-components.md */
+
+.cw-app__title .cw-icon {
+  margin-right: var(--sp-2);
+}
+
+.cw-card__title .cw-icon {
+  margin-right: var(--sp-2);
+  color: var(--text-dim);
+}
+
+/* 双栏按内容高度对齐，不撑满整屏（cw-app 的高度只用来分配滚动） */
+.cw-app__body > .cw-grid {
+  align-self: start;
+}
+
+/* 卡片内的视角说明（原面板副标题） */
+.card-sub {
+  margin-bottom: var(--sp-3);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-faint);
+}
+
+.cw-field + .cw-field {
+  margin-top: var(--sp-3);
+}
+
+/* 原 textarea 高 80px */
+.cw-field__area {
+  min-height: 0;
+  height: 80px;
+}
+
+.btn-block {
+  display: block;
+  width: 100%;
+  margin-top: var(--sp-3);
+}
+
+/* 原 .status-text：绿色粗体居中，定高防跳动 */
+.submit-status {
+  min-height: 20px;
+  margin-top: var(--sp-1);
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ok);
+}
+
+.msg-heading {
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.msg-heading .cw-icon {
+  margin-right: var(--sp-1);
+}
+
+/* 原 .msg-item：一行一条待审核留言 */
+.msg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--sp-1);
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.msg-row__text {
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+/* 原 .reader-box：管理员查看详情的虚线框 */
+.reader-box {
+  margin-top: var(--sp-4);
+  padding: var(--sp-3);
+  background-color: var(--bg-cat);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.reader-title {
+  padding-bottom: var(--sp-1);
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border);
+}
+
+.reader-content {
+  font-size: var(--fs-md);
+  line-height: var(--lh-normal);
+  color: var(--text);
+  word-break: break-all;
+}

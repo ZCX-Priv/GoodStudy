@@ -1,0 +1,8 @@
+{
+  "name": "内存显示布局一",
+  "description": "拖拽理解内存分段布局",
+  "icon": "Layers",
+  "order": 1,
+  "main": "index.html",
+  "chapters": "auto"
+}

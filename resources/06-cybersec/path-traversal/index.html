@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>目录遍历漏洞仿真 - 内部文档系统</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/path-traversal.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar">
+  <span class="cw-app__title"><i class="cw-icon" data-lucide="Folder"></i>绿洲大酒店 - 内部资料下载中心</span>
+  <span class="cw-badge cw-badge--warn">教学仿真</span>
+</header>
+
+<div class="cw-app__body cw-app__scroll">
+  <div class="pt-wrap">
+
+    <p class="pt-lead">IT部提醒：请勿将内部文档外传</p>
+
+    <!-- 正常用户界面 -->
+    <section>
+      <h2 class="pt-heading">快速下载 (正常业务逻辑)</h2>
+      <div class="doc-list">
+        <button type="button" class="doc-card" onclick="setParam('employee_manual.txt')">
+          <i class="cw-icon doc-card__icon" data-lucide="File" data-lucide-size="22"></i>
+          <span class="doc-card__name">员工守则</span>
+        </button>
+        <button type="button" class="doc-card" onclick="setParam('spring_menu.txt')">
+          <i class="cw-icon doc-card__icon" data-lucide="Coffee" data-lucide-size="22"></i>
+          <span class="doc-card__name">春季饮品促销单</span>
+        </button>
+        <button type="button" class="doc-card" onclick="setParam('fire_safety.txt')">
+          <i class="cw-icon doc-card__icon" data-lucide="Siren" data-lucide-size="22"></i>
+          <span class="doc-card__name">消防演练指南</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 极客/攻击者调试区 -->
+    <section class="cw-callout cw-callout--warn api-debugger">
+      <h2 class="cw-callout__title"><i class="cw-icon" data-lucide="Search"></i>底层 API 调试器 (模拟拦截与篡改)</h2>
+      <div class="cw-field-row cw-field-row--prefix">
+        <span class="cw-field__prefix">GET /api/download?file=</span>
+        <input class="cw-field__input" type="text" id="fileParam" value="employee_manual.txt" onkeypress="handleEnter(event)">
+        <button type="button" class="cw-btn cw-btn--primary" onclick="requestFile()">发送请求</button>
+      </div>
+      <div class="path-visualizer" id="pathVisualizer">
+        服务器底层拼接目录: /var/www/hotel/docs/<br>
+        最终解析绝对路径: <span class="resolved">等待请求...</span>
+      </div>
+    </section>
+
+    <!-- 服务器响应展示 -->
+    <div class="cw-term viewer-term">
+      <div class="cw-term__bar">
+        <span class="cw-term__title" id="viewerTitle">Server Response</span>
+        <span class="cw-term__meta">HTTP/1.1 200 OK</span>
+      </div>
+      <div class="cw-term__body viewer-body" id="viewerContent">请点击上方文档或发送请求获取文件内容...</div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script>
+  // 1. 模拟服务器虚拟文件系统 (Virtual File System)
+  const virtualFileSystem = {
+    // 合法的公开文档目录
+    "/var/www/hotel/docs/employee_manual.txt": "【绿洲大酒店员工手册】\n\n1. 客户至上，服务第一。\n2. 严禁泄露任何住客的个人隐私及入住记录。\n3. 上网账号和密码不得张贴在办公桌上。",
+    "/var/www/hotel/docs/spring_menu.txt": "【2026春季大堂吧饮品促销】\n\n- 水果红茶 (Fruit Black Tea) - 第二杯半价\n- 草莓酸奶 (Strawberry Yogurt) - 每日限量特供\n- 青桔柠檬气泡水 (Green Tangerine Lemon Sparkling Water)",
+    "/var/www/hotel/docs/fire_safety.txt": "【消防安全演练指南】\n\n发现火情时，请优先引导宾客通过两侧的安全通道撤离。切勿使用电梯。",
+
+    // 敏感的系统与配置文件 (攻击目标)
+    "/var/www/hotel/config/db_connect.ini": "[Database]\nHost=10.0.0.5\nPort=3306\nUser=root\nPassword=Oasis_DB_Sec_2026_!@#\nDatabase=hotel_core_data\n\n[API_Keys]\nPaymentGateway=sk_live_998273645abcDEF",
+    "/etc/passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nbin:x:2:2:bin:/bin:/usr/sbin/nologin\nsys:x:3:3:sys:/dev:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nmysql:x:114:114:MySQL Server,,,:/nonexistent:/bin/false",
+    "/etc/shadow": "root:$6$v.Z8e...$Tq9b8...:18600:0:99999:7:::\nwww-data:*:18600:0:99999:7:::\nmysql:!:18600:0:99999:7:::",
+    "/etc/hosts": "127.0.0.1 localhost\n10.0.0.5 internal-db.oasis.local\n10.0.0.6 hr-system.oasis.local"
+  };
+
+  const BASE_DIR = "/var/www/hotel/docs";
+
+  function setParam(filename) {
+    document.getElementById('fileParam').value = filename;
+    requestFile();
+  }
+
+  function handleEnter(e) {
+    if (e.keyCode === 13) requestFile();
+  }
+
+  // 2. 模拟服务器后端的路径解析引擎
+  function resolvePath(base, relative) {
+    // 将路径以 '/' 分割，过滤掉空字符和当前目录 '.'
+    let parts = (base + "/" + relative).split('/').filter(p => p !== '' && p !== '.');
+    let resolved = [];
+
+    for (let p of parts) {
+      if (p === '..') {
+        // 遇到 '..' 则返回上一级目录 (弹出数组最后一个元素)
+        if (resolved.length > 0) resolved.pop();
+      } else {
+        resolved.push(p);
+      }
+    }
+    return "/" + resolved.join('/');
+  }
+
+  // 3. 处理文件请求
+  function requestFile() {
+    const userInput = document.getElementById('fileParam').value;
+    const viewerContent = document.getElementById('viewerContent');
+    const pathVisualizer = document.getElementById('pathVisualizer');
+    const viewerTitle = document.getElementById('viewerTitle');
+
+    // 核心漏洞点：后端直接将 base 目录与用户的输入进行了拼接和解析
+    const absolutePath = resolvePath(BASE_DIR, userInput);
+
+    // 更新 UI 展示解析过程
+    pathVisualizer.innerHTML = `
+        服务器底层拼接逻辑: ${BASE_DIR}/<span class="path-echo">${userInput}</span><br>
+        系统计算出的绝对路径: <span class="resolved">${absolutePath}</span>
+    `;
+
+    // 尝试读取文件
+    const fileContent = virtualFileSystem[absolutePath];
+
+    if (fileContent) {
+      viewerContent.classList.remove('cw-term__line--danger');
+
+      // 为了增强教学效果，如果是敏感文件，文字变红
+      if (absolutePath.includes('etc') || absolutePath.includes('config')) {
+        viewerContent.innerHTML = `<span class="viewer-warn">[!] 警告：已读取到系统高敏感文件</span>\n\n` + fileContent;
+        viewerTitle.innerText = `File: ${absolutePath} (Access: SUCCESS)`;
+      } else {
+        viewerContent.innerText = fileContent;
+        viewerTitle.innerText = `File: ${absolutePath}`;
+      }
+    } else {
+      viewerContent.classList.add('cw-term__line--danger');
+      viewerContent.innerText = `[Error 404] File Not Found.\n无法读取文件或目录不存在: ${absolutePath}`;
+      viewerTitle.innerText = `File: ${absolutePath} (Access: DENIED)`;
+    }
+  }
+</script>
+</body>
+</html>

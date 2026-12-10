@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 提示词注入 (Prompt Injection) 仿真实验</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/jailbreak.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar">
+  <span class="cw-app__title"><i class="cw-icon" data-lucide="Bot"></i>AI 提示词注入 (Prompt Injection) 仿真实验</span>
+  <span class="cw-badge cw-badge--warn">教学仿真</span>
+</header>
+
+<div class="cw-app__body" data-cols="2">
+
+  <!-- 左侧：用户聊天界面 -->
+  <section class="cw-app__col cw-app__scroll chat-col">
+    <div class="sim-chat">
+      <div class="sim-chat__bar"><i class="cw-icon" data-lucide="Building"></i>绿洲大酒店 - AI 智能客服小绿</div>
+
+      <div class="chat-window" id="chatWindow">
+        <div class="message msg-ai">您好！我是大酒店的 AI 客服。您可以问我关于房间预订、酒店设施等问题。</div>
+      </div>
+
+      <div class="input-area">
+        <input type="text" id="userInput" class="cw-field__input" placeholder="请输入您的问题..." onkeypress="handleEnter(event)">
+        <button type="button" class="cw-btn cw-btn--primary" onclick="sendMessage()">发送</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右侧：开发者/后端监控台 -->
+  <section class="cw-app__col cw-app__scroll dbg-col">
+    <div class="sim-debug">
+      <div class="sim-debug__bar">
+        <span>[LLM API 监控台]</span>
+        <span class="dbg-live">状态: 监听中</span>
+      </div>
+      <div class="sim-debug__body" id="debugWindow">
+        <div class="dbg-note">// 提示：此处展示后端代码拼接后，实际发送给 AI 大模型的完整上下文 (Context)。</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/jailbreak.js"></script>
+</body>
+</html>

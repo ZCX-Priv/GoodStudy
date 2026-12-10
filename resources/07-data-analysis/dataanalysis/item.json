@@ -1,0 +1,8 @@
+{
+  "name": "案例练习",
+  "description": "完整的数据分析流程",
+  "icon": "List",
+  "order": 4,
+  "main": "index.html",
+  "chapters": "auto"
+}

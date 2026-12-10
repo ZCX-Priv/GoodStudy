@@ -1,0 +1,8 @@
+{
+  "name": "计算机组成部件",
+  "description": "教材模型到现代整机的三层认知",
+  "icon": "Boxes",
+  "order": 2,
+  "main": "index.html",
+  "chapters": "auto"
+}

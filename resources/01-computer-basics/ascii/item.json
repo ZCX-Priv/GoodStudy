@@ -1,0 +1,8 @@
+{
+  "name": "ASCII 字符集",
+  "description": "字符与编码的双向转换",
+  "icon": "Hash",
+  "order": 10,
+  "main": "index.html",
+  "chapters": "auto"
+}

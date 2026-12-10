@@ -1,0 +1,645 @@
+/* bytecode —— 由 scripts/restyle-css.ts 从原站样式令牌化生成
+   令牌来源：resources/_shared/courseware-kit.css（docs/01-tokens.md）
+   已清：backdrop-filter / color-scheme / scrollbar-width / aspect-ratio / inset / 渐变 / 大圆角
+   注意：flex 容器的 gap 已删除，对应容器需改为 grid（见脚本报告）*/
+
+:root {
+  --row-height:30px;
+  --offset-width:108px;
+}
+* {
+  box-sizing:border-box;
+}
+[hidden] {
+  display:none !important;
+}
+html, body {
+  margin:0;
+  min-height: 100%;
+}
+body {
+  background-color:var(--bg-cat);
+  color:var(--text);
+  font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size:var(--fs-md);
+}
+button, input {
+  font: inherit;
+}
+button {
+  color:inherit;
+}
+.app {
+  width: 100%;
+  max-width: 1440px;
+  width: min(1440px, 100%);
+  min-height: 100vh;
+  margin:0 auto;
+  padding:0 var(--sp-5);
+  display:flex;
+  flex-direction:column;
+}
+.topbar {
+  height: 82px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+}
+.brand {
+  display:flex;
+  align-items:center;
+}
+.logo {
+  width: 40px;
+  height: 40px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--ok);
+  border-radius:var(--radius-pill);
+  background-color:var(--bg-cat);
+  color:var(--accent);
+  font:700 var(--fs-lg)/1 Consolas, monospace;
+}
+.brand h1 {
+  margin:0;
+  font-size:var(--fs-lg);
+  letter-spacing:0.2px;
+}
+.brand p {
+  margin:var(--sp-1) 0 0;
+  color:var(--text-dim);
+  font-size:var(--fs-xs);
+}
+.privacy {
+  display:flex;
+  align-items:center;
+  color:var(--text-dim);
+  font-size:var(--fs-xs);
+}
+.privacy::before {
+  content:"";
+  width: 7px;
+  height: 7px;
+  border-radius:50%;
+  background:var(--ok);
+  box-shadow:var(--shadow-1);
+}
+main {
+  flex:1;
+  /* 关键：column flex 子项默认 min-height:auto 会被内容（spacer 高度）撑开，
+     导致 #scrollArea 拿到整文件高度而不是视口高度，虚拟滚动直接失效。 */
+  min-height:0;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  padding:var(--sp-5) 0 var(--sp-4);
+}
+.toolbar {
+  min-height: 60px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:var(--sp-4);
+}
+.file-summary {
+  display:flex;
+  align-items:center;
+  min-width: 0;
+}
+.file-icon {
+  flex:0 0 auto;
+  width: 38px;
+  height: 42px;
+  display:grid;
+  place-items:center;
+  color:var(--text-dim);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  background:var(--bg-card);
+}
+.file-text {
+  min-width: 0;
+}
+.file-text strong {
+  display:block;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:var(--fs-md);
+  font-weight:600;
+}
+.file-text span {
+  display:block;
+  margin-top:var(--sp-1);
+  color:var(--text-dim);
+  font-size:var(--fs-xs);
+}
+.actions {
+  display:flex;
+  flex:0 0 auto;
+}
+.btn {
+  min-height: 36px;
+  padding:0 var(--sp-4);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  background:var(--bg-cat);
+  cursor:pointer;
+  transition:border-color 120ms, background 120ms, color 120ms;
+}
+.btn:hover:not(:disabled) {
+  border-color:var(--border-strong);
+  background:var(--hover);
+}
+.btn:focus, .offset-input:focus, .drop-zone:focus, .scroll-area:focus {
+  outline:2px solid var(--accent-fill);
+  outline-offset:2px;
+}
+.btn:disabled {
+  opacity:0.38;
+  cursor:default;
+}
+.btn.primary {
+  background:var(--accent-fill);
+  border-color:var(--accent-fill);
+  color:var(--accent-fg);
+  font-weight:600;
+}
+.btn.primary:hover:not(:disabled) {
+  background:var(--accent-fill);
+  border-color:var(--accent-fill);
+}
+.btn.small {
+  min-height: 32px;
+  padding:0 var(--sp-3);
+  font-size:var(--fs-xs);
+}
+.drop-zone {
+  flex:1;
+  min-height: 320px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  border:1px dashed var(--border-strong);
+  border-radius:var(--radius-pill);
+  background:var(--bg-cat);
+  cursor:pointer;
+  transition:border-color 150ms, background 150ms;
+}
+.drop-zone:hover {
+  border-color:var(--accent-fill);
+  background:var(--hover);
+}
+.drop-illustration {
+  position:relative;
+  width: 82px;
+  height: 82px;
+  display:grid;
+  place-items:center;
+  margin-bottom:var(--sp-5);
+  border-radius:var(--radius-pill);
+  background:var(--accent-soft);
+  color:var(--accent);
+}
+.drop-illustration::after {
+  content:"";
+  position:absolute;
+  top:-9px;
+  right:-9px;
+  bottom:-9px;
+  left:-9px;
+  border:1px solid var(--border);
+  border-radius:var(--radius-pill);
+}
+.drop-zone h2 {
+  margin:0 0 var(--sp-2);
+  font-size:var(--fs-xl);
+  font-weight:600;
+}
+.drop-zone p {
+  margin:0;
+  color:var(--text-dim);
+}
+.browse-link {
+  color:var(--accent-fill);
+}
+.drop-features {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin-top:var(--sp-6);
+}
+.drop-features span {
+  color:var(--text-faint);
+  font-size:var(--fs-xs);
+}
+.drop-features span::before {
+  content:"·";
+  margin-right:var(--sp-2);
+  color:var(--text-faint);
+}
+.viewer {
+  /* basis auto + 明确高度，父容器空间不足时才允许收缩；min-height:0 保证
+     不会反过来把 main 撑开（断链的另一半）。 */
+  flex:1 1 auto;
+  min-height:0;
+  height: calc(100vh - 208px);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  border:1px solid var(--border);
+  border-radius:var(--radius-pill);
+  background:var(--bg-card);
+  box-shadow:var(--shadow-2);
+}
+.viewer-toolbar {
+  min-height: 53px;
+  padding:var(--sp-2) var(--sp-3);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  background:var(--bg-side);
+}
+.jump-controls, .navigation {
+  display:flex;
+  align-items:center;
+}
+.jump-controls label {
+  color:var(--text-dim);
+  font-size:var(--fs-xs);
+  margin-right:var(--sp-1);
+}
+.offset-input {
+  width: 132px;
+  height: 32px;
+  padding:0 var(--sp-2);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--bg-input);
+  color:var(--text);
+  font:var(--fs-xs) Consolas, "Cascadia Mono", monospace;
+  text-transform:uppercase;
+}
+.offset-input::placeholder {
+  color:var(--text-dim);
+  text-transform:none;
+}
+.hex-header, .hex-row {
+  display:grid;
+  grid-template-columns:var(--offset-width) minmax(494px, 1fr) 152px;
+  min-width: 780px;
+  padding:0 var(--sp-4);
+  grid-gap:var(--sp-4);
+  gap:var(--sp-4);
+  font-family:Consolas, "Cascadia Mono", "SFMono-Regular", monospace;
+}
+.hex-header {
+  height: 36px;
+  flex:0 0 auto;
+  align-items:center;
+  overflow:hidden;
+  border-bottom:1px solid var(--border);
+  background:var(--bg-side);
+  color:var(--text-dim);
+  font-size:var(--fs-xs);
+  user-select:none;
+}
+.hex-header > div:last-child {
+  padding-left:var(--sp-2);
+  letter-spacing:1px;
+}
+.column-indexes {
+  display:grid;
+  grid-template-columns:repeat(16, minmax(22px, 1fr));
+  grid-gap:var(--sp-1);
+  gap:var(--sp-1);
+  text-align:center;
+}
+.column-indexes span:nth-child(8) {
+  margin-right:var(--sp-2);
+}
+.scroll-area {
+  position:relative;
+  flex:1;
+  min-height: 0;
+  overflow:auto;
+}
+.scroll-space {
+  position:relative;
+  min-width: 780px;
+}
+.rows {
+  position:absolute;
+  top:0;
+  right:0;
+  bottom:auto;
+  left:0;
+  will-change:transform;
+}
+.hex-row {
+  height: var(--row-height);
+  align-items:center;
+  font-size:var(--fs-sm);
+  line-height:1;
+  border-bottom:1px solid var(--border);
+}
+.hex-row:hover {
+  background:var(--accent-soft);
+}
+.offset {
+  color:var(--text-dim);
+  font-size:var(--fs-xs);
+  user-select:none;
+  white-space:nowrap;
+}
+.bytes {
+  display:grid;
+  grid-template-columns:repeat(16, minmax(22px, 1fr));
+  grid-gap:var(--sp-1);
+  gap:var(--sp-1);
+}
+.byte {
+  padding:var(--sp-1) 0;
+  border-radius:var(--radius-sm);
+  color:var(--text);
+  text-align:center;
+  cursor:default;
+  user-select:none;
+}
+.byte:nth-child(8) {
+  margin-right:var(--sp-2);
+}
+.byte:hover {
+  color:var(--accent-fill);
+  background:var(--accent-soft);
+}
+.ascii {
+  display:grid;
+  grid-template-columns:repeat(16, 1fr);
+  height: 100%;
+  align-items:center;
+}
+.ascii-char {
+  height: 22px;
+  display:grid;
+  place-items:center;
+  border-radius:var(--radius-sm);
+  color:var(--text);
+  text-align:center;
+  user-select:none;
+}
+.ascii-char.non-printable {
+  color:var(--text-dim);
+}
+.selected {
+  color:var(--accent-fg) !important;
+  background:var(--accent-fill) !important;
+  font-weight:700;
+}
+.empty-file {
+  padding:var(--sp-7) var(--sp-4);
+  color:var(--text-dim);
+  text-align:center;
+}
+.statusbar {
+  min-height: 32px;
+  flex:0 0 auto;
+  padding:var(--sp-1) var(--sp-3);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-top:1px solid var(--border);
+  background:var(--bg-side);
+  color:var(--text-dim);
+  font:var(--fs-xs) Consolas, "Cascadia Mono", "Microsoft YaHei", monospace;
+}
+#selectionInfo {
+  text-align:right;
+}
+.footer-note {
+  margin:var(--sp-3) 0 0;
+  color:var(--text-dim);
+  font-size:var(--fs-xs);
+  text-align:center;
+}
+.drop-overlay {
+  position:fixed;
+  z-index:100;
+  top:0;
+  right:0;
+  bottom:0;
+  left:0;
+  display:grid;
+  place-items:center;
+  padding:var(--sp-5);
+  background:var(--overlay);
+  pointer-events:none;
+}
+.drop-overlay > div {
+  width: 100%;
+  height: 100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  border:2px dashed var(--accent-fill);
+  border-radius:var(--radius-pill);
+  background:var(--accent-soft);
+  color:var(--accent);
+}
+.drop-overlay strong {
+  color:var(--text);
+  font-size:var(--fs-2xl);
+  font-weight:600;
+}
+.drop-overlay span {
+  color:var(--text-dim);
+}
+.toast {
+  position:fixed;
+  z-index:110;
+  left:50%;
+  bottom:28px;
+  max-width: 520px;
+  max-width: min(520px, calc(100vw - 40px));
+  padding:var(--sp-3) var(--sp-4);
+  transform:translateX(-50%);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  background:var(--bg-side);
+  color:var(--text);
+  box-shadow:var(--shadow-2);
+  font-size:var(--fs-sm);
+}
+
+@media (max-width: 850px) {
+  .app {
+    padding:0 var(--sp-4);
+  }
+  .viewer-toolbar {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+  .navigation {
+    width: 100%;
+    justify-content:space-between;
+  }
+  .viewer {
+    height: calc(100vh - 250px);
+  }
+  .hex-header, .hex-row {
+    padding:0 var(--sp-2);
+    gap:var(--sp-2);
+  }
+}
+
+@media (max-width: 560px) {
+  .app {
+    padding:0 var(--sp-2);
+  }
+  .topbar {
+    height: 70px;
+  }
+  .privacy {
+    display:none;
+  }
+  main {
+    padding-top:var(--sp-4);
+  }
+  .toolbar {
+    gap:var(--sp-2);
+  }
+  .file-icon {
+    display:none;
+  }
+  .file-text {
+    max-width: 48vw;
+  }
+  .btn {
+    padding:0 var(--sp-3);
+  }
+  .drop-features {
+    gap: 8px 14px;
+  }
+  .jump-controls {
+    width: 100%;
+  }
+  .jump-controls label {
+    flex:1;
+  }
+  .navigation .btn {
+    padding:0 var(--sp-2);
+  }
+  .statusbar {
+    align-items:flex-start;
+    flex-direction:column;
+    gap:var(--sp-1);
+  }
+  #selectionInfo {
+    text-align:left;
+  }
+}
+
+/* ---------- flex gap 兼容层（原 flex gap 改为子项 margin） ---------- */
+.brand > * {
+  margin-right: var(--sp-3);
+}
+
+.brand > *:last-child {
+  margin-right: 0;
+}
+
+.privacy > * {
+  margin-right: var(--sp-2);
+}
+
+.privacy > *:last-child {
+  margin-right: 0;
+}
+
+.toolbar > * {
+  margin-right: var(--sp-4);
+}
+
+.toolbar > *:last-child {
+  margin-right: 0;
+}
+
+.file-summary > * {
+  margin-right: var(--sp-3);
+}
+
+.file-summary > *:last-child {
+  margin-right: 0;
+}
+
+.actions > * {
+  margin-right: var(--sp-2);
+}
+
+.actions > *:last-child {
+  margin-right: 0;
+}
+
+.drop-features > * {
+  margin-right: var(--sp-4);
+}
+
+.drop-features > *:last-child {
+  margin-right: 0;
+}
+
+.viewer-toolbar > * {
+  margin-right: var(--sp-3);
+}
+
+.viewer-toolbar > *:last-child {
+  margin-right: 0;
+}
+
+.jump-controls, .navigation > * {
+  margin-right: var(--sp-2);
+}
+
+.jump-controls, .navigation > *:last-child {
+  margin-right: 0;
+}
+
+.statusbar > * {
+  margin-right: var(--sp-4);
+}
+
+.statusbar > *:last-child {
+  margin-right: 0;
+}
+
+.drop-overlay > div > * {
+  margin-bottom: var(--sp-4);
+}
+
+.drop-overlay > div > *:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- 应用型全屏壳（build-app-page.ts 追写） ---------- */
+/* 应用型课件是全屏工具，不套 .cw-page 的 1080px 容器 */
+body.cw-app {
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 整屏容器内部自己滚，页面本身不出现第二根滚动条 */
+.cw-app .app,
+.cw-app #app,
+.cw-app #mainGrid {
+  min-height: 0;
+}
+
+/* body.cw-app 是 column flex 容器：外壳必须自己吃掉剩余高度，
+   否则 main 收紧后 .app 会退化成内容高度，底部留出一块空白。 */
+.cw-app .app {
+  flex: 1 1 auto;
+}

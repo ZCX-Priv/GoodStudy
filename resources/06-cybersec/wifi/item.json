@@ -1,0 +1,7 @@
+{
+  "name": "WiFi 安全",
+  "description": "无线网络与抓包基础",
+  "icon": "Wifi",
+  "order": 7,
+  "main": "index.html"
+}

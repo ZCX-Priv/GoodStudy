@@ -1,0 +1,491 @@
+/* 主机渗透原理课件私有样式
+   5 个 @keyframes 名字与原始课件一致（JS 用 style.animation 直接点名，改名即静默失效）
+   深色日志区色值只取 --sim-* */
+
+/* ---------- 页壳 ---------- */
+.msf__lead {
+  margin-top: 0;
+  margin-bottom: var(--sp-3);
+  max-width: none;
+  font-size: var(--fs-sm);
+}
+
+/* 章节即卡片：4 个部分各一张，侧栏可直达（章节契约见 docs/04-courseware-page.md §3） */
+.demo-section.cw-chapter {
+  padding: var(--sp-4);
+  margin-top: var(--sp-4);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.demo-section.cw-chapter:first-of-type {
+  margin-top: 0;
+}
+
+.cw-head .cw-title .cw-icon {
+  margin-right: var(--sp-2);
+  color: var(--text-dim);
+}
+
+.cw-head .cw-badge {
+  display: inline-block;
+  margin-top: var(--sp-2);
+}
+
+.demo-section {
+  padding: var(--sp-4);
+}
+
+.section-title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--text);
+  padding-bottom: var(--sp-2);
+  margin-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.section-title .cw-icon {
+  margin-right: var(--sp-2);
+  color: var(--text-dim);
+}
+
+.cw-callout__title .cw-icon {
+  margin-right: var(--sp-1);
+}
+
+.cw-btn .cw-icon {
+  margin-right: var(--sp-1);
+}
+
+.explanation {
+  margin: var(--sp-3) 0;
+}
+
+.explanation p {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-dim);
+  margin-top: var(--sp-1);
+}
+
+.msf__list {
+  margin-top: var(--sp-1);
+  padding-left: var(--sp-5);
+}
+
+.msf__list > li {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-dim);
+}
+
+/* ---------- 设备与连线 ---------- */
+.network-diagram {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-3);
+  margin: var(--sp-3) 0;
+  background-color: var(--bg-cat);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.device {
+  flex-shrink: 0;
+  min-width: 132px;
+  padding: var(--sp-3) var(--sp-2);
+  text-align: center;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.device-icon {
+  margin-bottom: var(--sp-1);
+  color: var(--text-dim);
+}
+
+.device-icon svg {
+  width: 26px;
+  height: 26px;
+  margin: 0 auto;
+}
+
+.device-label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--text);
+}
+
+.device-note {
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+/* 阵营色只区分「攻击方 / 防守方」，受害者保持中性 */
+.device.client {
+  border-color: var(--accent);
+}
+
+.device.client .device-icon {
+  color: var(--accent);
+}
+
+.device.server {
+  border-color: var(--ok);
+}
+
+.device.server .device-icon {
+  color: var(--ok);
+}
+
+.device.hacker {
+  border-color: var(--danger);
+}
+
+.device.hacker .device-icon {
+  color: var(--danger);
+}
+
+.device.target {
+  border-color: var(--border-strong);
+}
+
+.connection {
+  position: relative;
+  flex: 1 1 auto;
+  height: 2px;
+  margin: 0 var(--sp-3);
+  background-color: var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.connection.malicious {
+  background-color: var(--danger);
+}
+
+.connection::after {
+  content: "";
+  position: absolute;
+  right: -8px;
+  top: -4px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid var(--accent);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.connection.malicious::after {
+  border-left-color: var(--danger);
+}
+
+.connection.reverse::after {
+  left: -8px;
+  right: auto;
+  border-left: none;
+  border-right: 8px solid var(--danger);
+}
+
+.connection-active {
+  background-color: var(--danger);
+  animation: connectionFlow 2s linear infinite;
+}
+
+/* 飞行报文：原 ::after 的 emoji 已删除，改为纯色圆点 */
+.payload-packet,
+.reverse-packet {
+  position: absolute;
+  top: -9px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--bg-card);
+  border-radius: 50%;
+  display: none;
+}
+
+.payload-packet {
+  left: 0;
+  background-color: var(--danger);
+}
+
+.reverse-packet {
+  right: 0;
+  background-color: var(--danger);
+}
+
+/* ---------- 动画 ---------- */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes payloadTransfer {
+  0% {
+    left: 0;
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    left: calc(100% - 20px);
+    opacity: 0.8;
+    transform: scale(1);
+  }
+}
+
+@keyframes reverseConnect {
+  0% {
+    right: 0;
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    right: calc(100% - 20px);
+    opacity: 0.8;
+    transform: scale(1);
+  }
+}
+
+/* 原实现靠渐变位移，渐变是红线：名字保留，关键帧体改为透明度呼吸 */
+@keyframes connectionFlow {
+  0% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes blink {
+  0%, 50% {
+    opacity: 1;
+  }
+  51%, 100% {
+    opacity: 0.3;
+  }
+}
+
+/* ---------- 控制条与日志 ---------- */
+.control-panel {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-2);
+}
+
+.controls .cw-btn {
+  margin-right: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.msf-log {
+  height: 180px;
+  max-height: 180px;
+}
+
+/* 日志行：原 .log-entry 的颜色映射到 --sim-* */
+.log-entry {
+  padding-left: var(--sp-2);
+  border-left: 2px solid transparent;
+}
+
+.log-entry.info {
+  border-left-color: var(--sim-dim);
+  color: var(--sim-fg);
+}
+
+.log-entry.warning {
+  border-left-color: var(--sim-warn);
+  color: var(--sim-warn);
+}
+
+.log-entry.error {
+  border-left-color: var(--sim-danger);
+  color: var(--sim-danger);
+}
+
+.log-entry.success {
+  border-left-color: var(--sim-ok);
+  color: var(--sim-ok);
+}
+
+/* ---------- 四步指示 ---------- */
+.step-indicator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: var(--sp-4) 0;
+}
+
+.step {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  line-height: 34px;
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.step + .step {
+  margin-left: var(--sp-6);
+}
+
+/* 连接线：线段宽度等于相邻圆点的间距 */
+.step::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: var(--sp-6);
+  height: 2px;
+  margin-top: -1px;
+  background-color: var(--border);
+}
+
+.step:last-child::after {
+  display: none;
+}
+
+.step.active {
+  color: var(--accent-fg);
+  background-color: var(--accent-fill);
+  border-color: var(--accent-fill);
+}
+
+.step.completed {
+  color: var(--ok);
+  background-color: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+/* ---------- 漏洞扫描 / Payload 构造 ---------- */
+.vulnerability-demo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: var(--sp-4);
+  gap: var(--sp-4);
+  margin: var(--sp-3) 0;
+}
+
+.vuln-title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  margin-bottom: var(--sp-2);
+}
+
+.vuln-title .cw-icon {
+  margin-right: var(--sp-1);
+  color: var(--text-dim);
+}
+
+.vuln-col .cw-btn {
+  margin-bottom: var(--sp-2);
+}
+
+.msf__area {
+  min-height: 150px;
+  height: 150px;
+}
+
+.msf-vuln-alert {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.msf-vuln-note {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+.msf-vuln-warn {
+  color: var(--warn);
+}
+
+/* ---------- 反向 Shell 控制 ---------- */
+.msf__cmd {
+  margin: var(--sp-3) 0;
+}
+
+.status-indicator {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--sp-1);
+  border-radius: 50%;
+  background-color: var(--text-faint);
+}
+
+.status-indicator.connected {
+  background-color: var(--ok);
+  animation: blink 1s infinite;
+}
+
+.status-indicator.disconnected {
+  background-color: var(--danger);
+}
+
+.status-indicator.listening {
+  background-color: var(--warn);
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 820px) {
+  .vulnerability-demo {
+    grid-template-columns: 1fr;
+  }
+
+  .network-diagram {
+    flex-direction: column;
+  }
+
+  .connection {
+    width: 2px;
+    height: 40px;
+    margin: var(--sp-2) 0;
+  }
+
+  .connection::after {
+    right: -4px;
+    top: auto;
+    bottom: -8px;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 8px solid var(--accent);
+    border-bottom: none;
+  }
+
+  .connection.malicious::after {
+    border-top-color: var(--danger);
+  }
+}

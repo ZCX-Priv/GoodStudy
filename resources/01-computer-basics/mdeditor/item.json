@@ -1,0 +1,7 @@
+{
+  "name": "Markdown 编辑器",
+  "description": "离线 Markdown 实时预览",
+  "icon": "FileText",
+  "order": 12,
+  "main": "index.html"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "汇编语言",
+  "description": "从 8086 实模式到 x64，看清内存与调用约定",
+  "icon": "Microchip",
+  "order": 4
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>内存显示布局一 · 汇编语言</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/memlayoutdrag.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page cw-page--wide">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">汇编语言</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">单页工具</li>
+    </ol>
+    <h1 class="cw-title">内存显示布局一：从线性视图拖到调试器视图</h1>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="layout" data-title="一维线性内存 → 二维调试器视图">
+      <span class="cw-chapter__index">第 1 章 / 共 1 章</span>
+      <h2 class="cw-chapter__title">一维线性内存 → 二维调试器视图</h2>
+
+      <div class="cw-chapter__body">
+
+        <div class="cw-callout cw-callout--info drag-guide">
+          <strong class="cw-callout__title">操作指南：</strong>
+          <ol class="cw-steps">
+            <li class="cw-steps__item">下面的“一维线性内存视图”展示了内存单元如何一个接一个线性排列。</li>
+            <li class="cw-steps__item">它被分成了16个字节一组（一行）。</li>
+            <li class="cw-steps__item">请用鼠标将这些行从“一维视图”拖动到下面“二维调试器视图”中地址对应的灰色虚线框里。</li>
+            <li class="cw-steps__item">当您正确放置一行后，虚线框会变为绿色实线，表示成功。</li>
+          </ol>
+        </div>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">一维线性内存视图 (拖动源)</h3>
+          </div>
+          <div class="cw-card__body drag-view-body">
+            <div id="linear-view-wrapper" class="drag-linear-wrap">
+              <div id="linear-container"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-card">
+          <div class="cw-card__head">
+            <h3 class="cw-card__title">二维调试器视图 (拖动目标)</h3>
+          </div>
+          <div class="cw-card__body drag-view-body">
+            <div class="drag-target-scroll">
+              <div id="grid-container"></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="drag-actions">
+          <button type="button" class="cw-btn cw-btn--primary" id="reset-btn">
+            <i class="cw-icon" data-lucide="RefreshCw" data-lucide-size="14"></i> 全部重置
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/memlayoutdrag.js"></script>
+</body>
+</html>

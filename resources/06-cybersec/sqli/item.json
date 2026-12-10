@@ -1,0 +1,7 @@
+{
+  "name": "SQL 注入",
+  "description": "注入原理与常见绕过",
+  "icon": "Database",
+  "order": 4,
+  "main": "index.html"
+}

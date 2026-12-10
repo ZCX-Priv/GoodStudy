@@ -1,0 +1,8 @@
+{
+  "name": "x86 基础",
+  "description": "32 位寄存器与保护模式",
+  "icon": "Code",
+  "order": 4,
+  "main": "index.html",
+  "chapters": "auto"
+}

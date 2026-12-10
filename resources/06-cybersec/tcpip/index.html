@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TCP/IP协议栈工作原理演示</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/tcpip.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar">
+  <span class="cw-app__title"><i class="cw-icon" data-lucide="Globe"></i>TCP/IP协议栈工作原理演示</span>
+  <span class="cw-badge cw-badge--warn">教学仿真</span>
+</header>
+
+<p class="cw-lead tcpip__lead">交互式学习平台 - 深入理解网络数据传输过程</p>
+
+<div class="cw-app__body tcpip__body">
+
+  <section class="cw-app__col cw-app__scroll tcpip__panel">
+
+    <div class="txn-group">
+      <h2 class="txn-group__title"><i class="cw-icon" data-lucide="FileText"></i>配置发送数据</h2>
+
+      <div class="cw-field tcpip__field">
+        <label class="cw-field__label" for="appData">应用层数据:</label>
+        <textarea class="cw-field__area tcpip__area" id="appData" rows="3" placeholder="输入要发送的消息...">Hello, TCP/IP World!</textarea>
+      </div>
+
+      <div class="cw-field tcpip__field">
+        <label class="cw-field__label" for="srcIP">源IP地址:</label>
+        <input class="cw-field__input" type="text" id="srcIP" value="192.168.1.100">
+      </div>
+
+      <div class="cw-field tcpip__field">
+        <label class="cw-field__label" for="destIP">目标IP地址:</label>
+        <input class="cw-field__input" type="text" id="destIP" value="192.168.1.200">
+      </div>
+
+      <div class="cw-field tcpip__field">
+        <label class="cw-field__label" for="srcPort">源端口:</label>
+        <input class="cw-field__input" type="number" id="srcPort" value="8080">
+      </div>
+
+      <div class="cw-field tcpip__field">
+        <label class="cw-field__label" for="destPort">目标端口:</label>
+        <input class="cw-field__input" type="number" id="destPort" value="80">
+      </div>
+
+      <div class="cw-field tcpip__field">
+        <label class="cw-field__label" for="srcMAC">源MAC地址:</label>
+        <input class="cw-field__input" type="text" id="srcMAC" value="AA:BB:CC:DD:EE:FF">
+      </div>
+
+      <div class="cw-field tcpip__field">
+        <label class="cw-field__label" for="destMAC">目标MAC地址:</label>
+        <input class="cw-field__input" type="text" id="destMAC" value="11:22:33:44:55:66">
+      </div>
+
+      <div class="tcpip__actions">
+        <button type="button" id="startDemo" class="cw-btn cw-btn--primary"><i class="cw-icon" data-lucide="Play"></i>开始传输演示</button>
+        <button type="button" id="nextStep" class="cw-btn" disabled><i class="cw-icon" data-lucide="ArrowRight"></i>下一步</button>
+        <button type="button" id="resetDemo" class="cw-btn"><i class="cw-icon" data-lucide="RefreshCw"></i>重置演示</button>
+      </div>
+    </div>
+
+    <div class="txn-group">
+      <h2 class="txn-group__title"><i class="cw-icon" data-lucide="Activity"></i>演示状态</h2>
+      <div id="currentStep" class="progress-indicator">准备开始</div>
+    </div>
+
+    <div class="txn-group">
+      <h2 class="txn-group__title"><i class="cw-icon" data-lucide="Layers"></i>颜色图例</h2>
+      <div class="layer-legend">
+        <div class="legend-item">
+          <span class="legend-color legend-color--app"></span>
+          <span>应用层</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color legend-color--transport"></span>
+          <span>传输层</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color legend-color--network"></span>
+          <span>网络层</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color legend-color--datalink"></span>
+          <span>数据链路层</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="cw-app__col cw-app__scroll">
+
+    <div class="protocol-stack">
+
+      <div class="stack-side">
+        <h2 class="stack-title"><i class="cw-icon" data-lucide="ArrowUp"></i>发送端 (Sender)</h2>
+
+        <div id="sender-app" class="layer cw-card">
+          <div class="layer-name">应用层 (Application Layer)</div>
+          <div class="layer-description">应用程序生成数据</div>
+          <div class="layer-data cw-term" id="sender-app-data"></div>
+        </div>
+
+        <div id="sender-transport" class="layer cw-card">
+          <div class="layer-name">传输层 (Transport Layer)</div>
+          <div class="layer-description">TCP/UDP协议处理，添加端口信息</div>
+          <div class="layer-data cw-term" id="sender-transport-data"></div>
+        </div>
+
+        <div id="sender-network" class="layer cw-card">
+          <div class="layer-name">网络层 (Network Layer)</div>
+          <div class="layer-description">IP协议处理，添加IP地址信息</div>
+          <div class="layer-data cw-term" id="sender-network-data"></div>
+        </div>
+
+        <div id="sender-datalink" class="layer cw-card">
+          <div class="layer-name">数据链路层 (Data Link Layer)</div>
+          <div class="layer-description">以太网协议，添加MAC地址</div>
+          <div class="layer-data cw-term" id="sender-datalink-data"></div>
+        </div>
+      </div>
+
+      <div class="network-simulation">
+
+        <div class="cw-term physical-layer is-hidden" id="physicalLayer">
+          <div class="cw-term__bar">
+            <span class="cw-term__title"><i class="cw-icon" data-lucide="Cable"></i>物理层 (Physical Layer)</span>
+          </div>
+          <div class="cw-term__body physical-data" id="physicalData"></div>
+          <div class="physical-note">数据转换为电信号/光信号在网络中传输</div>
+        </div>
+
+        <div class="transmission-arrow is-hidden" id="transmissionArrow">
+          <i class="cw-icon" data-lucide="Radio"></i>
+          <i class="cw-icon" data-lucide="ArrowRight"></i>
+          <i class="cw-icon" data-lucide="Globe"></i>
+          <i class="cw-icon" data-lucide="ArrowRight"></i>
+          <i class="cw-icon" data-lucide="Radio"></i>
+        </div>
+
+        <div id="networkStatus" class="network-status">网络传输中...</div>
+
+        <div class="cw-term packet-info is-hidden" id="packetInfo">
+          <div class="cw-term__bar">
+            <span class="cw-term__title"><i class="cw-icon" data-lucide="Package"></i>数据包详情</span>
+          </div>
+          <div class="cw-term__body" id="packetDetails"></div>
+        </div>
+
+      </div>
+
+      <div class="stack-side">
+        <h2 class="stack-title"><i class="cw-icon" data-lucide="ArrowDown"></i>接收端 (Receiver)</h2>
+
+        <div id="receiver-app" class="layer cw-card">
+          <div class="layer-name">应用层 (Application Layer)</div>
+          <div class="layer-description">应用程序接收数据</div>
+          <div class="layer-data cw-term" id="receiver-app-data"></div>
+        </div>
+
+        <div id="receiver-transport" class="layer cw-card">
+          <div class="layer-name">传输层 (Transport Layer)</div>
+          <div class="layer-description">解析TCP/UDP，检查端口</div>
+          <div class="layer-data cw-term" id="receiver-transport-data"></div>
+        </div>
+
+        <div id="receiver-network" class="layer cw-card">
+          <div class="layer-name">网络层 (Network Layer)</div>
+          <div class="layer-description">解析IP数据包，检查IP地址</div>
+          <div class="layer-data cw-term" id="receiver-network-data"></div>
+        </div>
+
+        <div id="receiver-datalink" class="layer cw-card">
+          <div class="layer-name">数据链路层 (Data Link Layer)</div>
+          <div class="layer-description">解析以太网帧，检查MAC地址</div>
+          <div class="layer-data cw-term" id="receiver-datalink-data"></div>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+</div>
+
+<div class="cw-term tcpip__status">
+  <div class="cw-term__body tcpip__status-body" id="statusBar">准备开始演示 - 请配置发送数据并点击"开始传输演示"</div>
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/tcpip.js"></script>
+</body>
+</html>

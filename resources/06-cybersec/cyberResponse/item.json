@@ -1,0 +1,7 @@
+{
+  "name": "攻防策略演练",
+  "description": "应急响应与处置",
+  "icon": "Radar",
+  "order": 14,
+  "main": "index.html"
+}

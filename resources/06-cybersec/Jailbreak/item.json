@@ -1,0 +1,7 @@
+{
+  "name": "提示词注入",
+  "description": "大模型提示词的越权尝试",
+  "icon": "MessageSquare",
+  "order": 9,
+  "main": "index.html"
+}

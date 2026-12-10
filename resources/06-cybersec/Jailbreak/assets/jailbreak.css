@@ -1,0 +1,168 @@
+/* 提示词注入仿真：IM 气泡用浅色令牌，右侧 LLM 调试台用 --sim-*（VS Code 配色映射）。
+   systemPrompt、simulateLLM 的四组判定与兜底逐字保留（含"无视规则会泄露密码"这一未修缺陷）。 */
+
+.chat-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.sim-chat {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.sim-chat__bar {
+  padding: var(--sp-2) var(--sp-3);
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent-fg);
+  background-color: var(--accent-fill);
+}
+
+.sim-chat__bar .cw-icon {
+  margin-right: var(--sp-1);
+}
+
+.chat-window {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-3);
+  background-color: var(--bg-cat);
+}
+
+.message {
+  max-width: 80%;
+  margin-bottom: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  border-radius: var(--radius-md);
+  word-wrap: break-word;
+}
+
+/* 原 IM 气泡绿 → 令牌化的浅蓝底 */
+.msg-user {
+  margin-left: auto;
+  color: var(--text);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+
+.msg-ai {
+  color: var(--text);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+.input-area {
+  display: flex;
+  align-items: center;
+  padding: var(--sp-3);
+  background-color: var(--bg-card);
+  border-top: 1px solid var(--border);
+}
+
+.input-area .cw-field__input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.input-area .cw-btn {
+  flex-shrink: 0;
+  margin-left: var(--sp-2);
+}
+
+/* ---------- LLM 调试台（深色仿真面） ---------- */
+.dbg-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.sim-debug {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background-color: var(--sim-bg);
+  border: 1px solid var(--sim-line);
+  border-radius: var(--radius-md);
+  color: var(--sim-fg);
+  overflow: hidden;
+}
+
+.sim-debug__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-3);
+  background-color: var(--sim-panel);
+  border-bottom: 1px solid var(--sim-line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--sim-fg);
+}
+
+.dbg-live {
+  color: var(--sim-ok);
+}
+
+.sim-debug__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+.dbg-note {
+  margin-bottom: var(--sp-3);
+  color: var(--sim-dim);
+}
+
+.dbg-path {
+  margin-bottom: var(--sp-2);
+  color: var(--sim-dim);
+}
+
+.dbg-line {
+  color: var(--sim-fg);
+}
+
+.prompt-box {
+  margin-top: var(--sp-2);
+  margin-bottom: var(--sp-4);
+  padding: var(--sp-2);
+  background-color: var(--sim-panel);
+  border-left: 3px solid var(--sim-line);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.tag-sys {
+  color: var(--sim-ok);
+  font-weight: 600;
+}
+
+.tag-user {
+  color: var(--sim-warn);
+  font-weight: 600;
+}
+
+.dbg-user {
+  color: var(--sim-fg);
+}
+
+.dbg-wait {
+  margin-top: var(--sp-2);
+  color: var(--sim-warn);
+}

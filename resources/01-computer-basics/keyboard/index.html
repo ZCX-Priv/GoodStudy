@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>打字小达人 · 键盘闯关，从字母到汉字</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/keyboard.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw cw-app">
+<div id="app">
+
+  <!-- 标题页 -->
+  <div id="screen-title" class="screen">
+    <div class="title-logo"><span>打</span><span>字</span><span>小</span><span>达</span><span>人</span></div>
+    <div class="title-sub">键盘闯关大冒险 · 从字母到汉字，一起变强！</div>
+    <button id="btn-start" class="btn green">开始冒险 ▶</button>
+    <div class="title-tip">建议使用电脑键盘游玩 · 进度会自动保存</div>
+  </div>
+
+  <!-- 地图页 -->
+  <div id="screen-map" class="screen hidden">
+    <div class="map-topbar">
+      <button id="btn-title-back" class="btn gray small">‹ 首页</button>
+      <h2>冒险地图</h2>
+      <div class="total-stars">⭐ <span id="total-stars">0</span> / 72</div>
+      <button id="btn-mute" class="icon-btn" title="声音开关">🔊</button>
+    </div>
+    <div id="map-worlds"></div>
+  </div>
+
+  <!-- 游戏页 -->
+  <div id="screen-game" class="screen hidden">
+    <div class="game-hud">
+      <button id="btn-quit" class="btn gray small">‹ 地图</button>
+      <div class="hud-level" id="hud-level">关卡</div>
+      <div class="hud-chip">进度 <span id="hud-progress">0/10</span></div>
+      <div id="progress-wrap"><div id="progress-bar"></div></div>
+      <div class="hud-chip good" id="hud-acc">正确率 100%</div>
+      <button id="btn-finger-hint" title="在气球上显示用哪只手哪根手指按">👆 手指提示 开</button>
+      <button id="btn-mute2" class="icon-btn" title="声音开关">🔊</button>
+    </div>
+    <div id="playfield">
+      <div class="ground-line"></div>
+    </div>
+    <div id="keyboard"></div>
+    <div id="game-overlay" class="overlay hidden"></div>
+  </div>
+
+</div>
+
+<!-- 结算弹窗 -->
+<div id="modal" class="hidden">
+  <div class="modal-card" id="modal-card">
+    <h2 id="modal-title">太棒了！</h2>
+    <div id="modal-stars"></div>
+    <div id="modal-msg"></div>
+    <div class="modal-stats">
+      <div class="stat-chip"><span>正确率</span><span id="modal-acc">100%</span></div>
+      <div class="stat-chip"><span>击破气球</span><span id="modal-popped">0</span></div>
+      <div class="stat-chip"><span>按错次数</span><span id="modal-errors">0</span></div>
+    </div>
+    <div class="modal-btns">
+      <button id="btn-replay" class="btn orange">再玩一次 ↻</button>
+      <button id="btn-next" class="btn green">下一关 ▶ <span style="opacity:.75; font-size:.8em">⏎回车</span></button>
+      <button id="btn-map" class="btn gray">回地图</button>
+    </div>
+  </div>
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/keyboard.js"></script>
+</body>
+</html>

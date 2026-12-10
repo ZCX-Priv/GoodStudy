@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>计算机组成部件</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/components.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">计算机组成部件</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 13 章</li>
+    </ol>
+    <h1 class="cw-title">计算机组成部件</h1>
+    <p class="cw-lead">教材模型到现代整机的三层认知</p>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="00-overview" data-title="三层认知地图" data-desc="这套课件只沿一条主线前进：先掌握传统教材为了教学而抽象出的结构，再看现代电脑实际如何实现，最后迁移到手机。所有易混淆概念都放在支线，不打断主线。">
+      <span class="cw-chapter__index">第 1 章 / 共 13 章</span>
+      <h2 class="cw-chapter__title">先建立三层认知地图</h2>
+      <p class="cw-chapter__desc">这套课件只沿一条主线前进：先掌握传统教材为了教学而抽象出的结构，再看现代电脑实际如何实现，最后迁移到手机。所有易混淆概念都放在支线，不打断主线。</p>
+
+      <div class="cw-chapter__body">
+    <div class="lesson">
+    <div class="hero-note">
+    <div><strong>主线 = 必须会；支线 = 帮你理解得更深。</strong><p>看到黄色“支线”按钮时可以跳进去，关闭后会回到原来的主线位置。</p></div>
+    <span class="pill">建议顺序学习</span>
+    </div>
+
+    <div class="grid g3">
+    <div class="card">
+    <div class="kicker">第一层</div><h3>传统教材模型</h3>
+    <p>计算机系统 = 硬件 + 软件；硬件按 CPU、存储器、输入、输出进行抽象。</p>
+    </div>
+    <div class="card">
+    <div class="kicker">第二层</div><h3>现代PC实际结构</h3>
+    <p>CPU、GPU、DRAM、SSD、芯片组与各种控制器共同组成真正运行的系统。</p>
+    </div>
+    <div class="card">
+    <div class="kicker">第三层</div><h3>手机SoC结构</h3>
+    <p>CPU、GPU、NPU、ISP 等高度集成，主存通常是 LPDDR，长期存储通常基于 NAND。</p>
+    </div>
+    </div>
+
+    <div class="diagram">
+    <div class="flow">
+    <div class="step"><b>教材抽象</b><br><span style="color:var(--muted)">知道“有哪些部件”</span></div>
+    <div class="step"><b>硬件实现</b><br><span style="color:var(--muted)">知道“部件如何协同”</span></div>
+    <div class="step"><b>移动设备</b><br><span style="color:var(--muted)">理解 SoC 与共享内存</span></div>
+    </div>
+    </div>
+
+    <div class="callout">学习重点不是死记名词，而是弄清：<b>谁负责计算、谁临时存数据、谁长期存数据、谁负责输入输出、这些东西之间怎么连接。</b></div>
+    </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="01-textbook-system" data-title="传统教材的计算机系统" data-desc="最经典的第一层抽象：计算机系统由硬件系统和软件系统组成。这个模型非常适合入门，但它是“功能抽象”，不是现代设备的完整物理拆机图。">
+      <span class="cw-chapter__index">第 2 章 / 共 13 章</span>
+      <h2 class="cw-chapter__title">传统教材中的“计算机系统”</h2>
+      <p class="cw-chapter__desc">最经典的第一层抽象：计算机系统由硬件系统和软件系统组成。这个模型非常适合入门，但它是“功能抽象”，不是现代设备的完整物理拆机图。</p>
+
+      <div class="cw-chapter__body">
+    <div class="lesson">
+    <div class="diagram">
+    <div class="tree-root"><div class="node"><strong>计算机系统</strong><small>Computer System</small></div></div>
+    <div class="tree-level">
+    <div class="node"><strong>硬件系统</strong><small>看得见、可物理实现</small></div>
+    <div class="node"><strong>软件系统</strong><small>程序与数据组织</small></div>
+    </div>
+    </div>
+
+    <div class="grid g2">
+    <div class="card">
+    <h3>系统软件</h3>
+    <p>为整个计算机系统运行提供基础能力。典型包括操作系统、编译/汇编工具、数据库管理系统、驱动程序、系统工具等。</p>
+    <a class="branch-link" href="#system-software"><span class="branch-badge">支线</span>系统软件 ≠ 只有操作系统</a>
+    </div>
+    <div class="card">
+    <h3>应用软件</h3>
+    <p>直接面向具体用户任务，例如浏览器、Office、微信、Photoshop、游戏以及手机 App。</p>
+    </div>
+    </div>
+
+    <div class="callout warn"><b>易错点：</b>操作系统是最核心、最典型的系统软件，但“系统软件 = 操作系统”并不严谨。</div>
+
+    <div class="hero-note">
+    <div><strong>一个很实用的层次：</strong><p>用户 → 应用软件 → 操作系统 → 驱动/系统软件 → 硬件</p></div>
+    <span class="pill">软件到硬件</span>
+    </div>
+    </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="02-four-parts" data-title="四大部件与冯·诺依曼" data-desc="为了和今天的硬件认知统一，本课件把运算器和控制器合并到 <b>CPU</b> 中，于是形成四大部件：<b>CPU、存储器、输入设备、输出设备</b>。在冯·诺依曼体系里，CPU 是整个执行过程的核心。">
+      <span class="cw-chapter__index">第 3 章 / 共 13 章</span>
+      <h2 class="cw-chapter__title">传统硬件模型：四大部件 + 冯·诺依曼工作机制</h2>
+      <p class="cw-chapter__desc">为了和今天的硬件认知统一，本课件把运算器和控制器合并到 <b>CPU</b> 中，于是形成四大部件：<b>CPU、存储器、输入设备、输出设备</b>。在冯·诺依曼体系里，CPU 是整个执行过程的核心。</p>
+
+      <div class="cw-chapter__body">
+    <div class="lesson">
+    <div class="diagram">
+    <div class="tree-root"><div class="node"><strong>硬件系统</strong><small>Hardware</small></div></div>
+    <div class="tree-level">
+    <div class="node"><strong>CPU</strong><small>运算器 + 控制器</small></div>
+    <div class="node"><strong>存储器</strong><small>保存程序与数据</small></div>
+    <div class="node"><strong>输入设备</strong><small>信息进入系统</small></div>
+    <div class="node"><strong>输出设备</strong><small>结果传递到外界</small></div>
+    </div>
+    </div>
+
+    <div class="hero-note">
+    <div><strong>冯·诺依曼结构的核心理解：</strong><p>程序和数据先进入存储器，CPU 再不断从存储器中取出指令和数据进行处理，结果写回存储器；需要输出时，再从存储器送往输出设备。</p></div>
+    <span class="pill">CPU 是执行核心</span>
+    </div>
+
+    <div class="photo-section">
+    <div class="photo-section-title"><b>四大部件的实物印象</b><span>先把抽象名词和真实硬件对应起来</span></div>
+    <div class="photo-strip">
+    <div class="photo-card"><div class="pic"><img data-kit-lightbox src="assets/img/computer_components-01.webp" alt="键盘实物示意" decoding="async" loading="lazy"></div><div class="cap"><b>输入设备</b><span>键盘是最典型的输入设备之一。</span></div></div>
+    <div class="photo-card"><div class="pic"><img data-kit-lightbox src="assets/img/computer_components-02.webp" alt="内存条实物示意" decoding="async" loading="lazy"></div><div class="cap"><b>存储器</b><span>DRAM 内存条是现代主存 / 内存的典型实物。</span></div></div>
+    <div class="photo-card"><div class="pic"><img data-kit-lightbox src="assets/img/computer_components-03.webp" alt="CPU处理器实物示意" decoding="async" loading="lazy"></div><div class="cap"><b>CPU</b><span>处理器芯片承担取指、控制和运算等核心工作。</span></div></div>
+    <div class="photo-card"><div class="pic"><img data-kit-lightbox src="assets/img/computer_components-04.webp" alt="显示器实物示意" decoding="async" loading="lazy"></div><div class="cap"><b>输出设备</b><span>显示器把处理结果呈现给用户。</span></div></div>
+    </div>
+    </div>
+
+    <div class="vn-machine">
+    <div class="vn-stage">
+    <div class="vn-box vn-input">
+    <b>输入设备</b>
+    <small>键盘、鼠标、摄像头等，把程序、数据或控制信息送入系统。</small>
+    </div>
+
+    <div class="vn-link h input-memory" aria-label="输入设备到存储器">
+    <span class="flow-dot"></span>
+    </div>
+
+    <div class="vn-box vn-memory">
+    <b>存储器</b>
+    <small>保存<b>程序指令 + 数据</b>，等待 CPU 读取，也接收 CPU 写回的结果。</small>
+    </div>
+
+    <div class="vn-link v down memory-cpu-down" aria-label="存储器到CPU">
+    <span class="flow-dot"></span>
+    </div>
+
+    <div class="vn-link v up cpu-memory-up" aria-label="CPU写回存储器">
+    <span class="flow-dot"></span>
+    </div>
+
+    <div class="vn-box vn-cpu">
+    <span class="vn-cpu-label">核心</span>
+    <b>CPU</b>
+    <small>不断执行“取指 → 译码 → 执行”的循环，并协调其他部件完成工作。</small>
+    <div class="vn-cpu-inner">
+    <span><b>控制器</b><br>取指、译码、协调执行</span>
+    <span><b>运算器</b><br>完成算术与逻辑运算</span>
+    </div>
+    </div>
+
+    <div class="vn-link h memory-output" aria-label="存储器到输出设备">
+    <span class="flow-dot"></span>
+    </div>
+
+    <div class="vn-box vn-output">
+    <b>输出设备</b>
+    <small>显示器、音响、打印机等，把存储器中的结果传递给用户。</small>
+    </div>
+    </div>
+
+    <div class="vn-cycle">
+    <div><b>① 输入</b><br>程序和数据进入系统。</div>
+    <div><b>② 存储</b><br>程序指令和数据先放入存储器。</div>
+    <div><b>③ CPU 执行</b><br>CPU 取指、译码并完成运算。</div>
+    <div><b>④ 写回 / 输出</b><br>CPU 把结果写回存储器；需要时再由存储器送往输出设备。</div>
+    </div>
+    </div>
+
+    <div class="grid g3">
+    <div class="card"><h3>CPU</h3><p>是整个执行过程的核心：不断读取指令、处理数据，并协调各部件完成任务。</p><a class="branch-link" href="#cpu-modern"><span class="branch-badge">支线</span>现代 CPU 里还有什么？</a></div>
+    <div class="card"><h3>存储器</h3><p>冯·诺依曼“存储程序”思想的关键：程序指令和数据都需要先进入存储体系，CPU 才能处理。</p></div>
+    <div class="card"><h3>输入 / 输出</h3><p>输入负责把信息送入系统；输出负责把处理结果传递出去。触摸屏可以同时承担二者角色。</p></div>
+    </div>
+    </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="03-memory-system" data-title="存储体系" data-desc="这一页同时建立两张地图。<b>术语先约定清楚：</b>本课件把“内部存储器 / 主存储器”作为传统教材中的大类名称，始终写全称，<b>不简称为“内存/主存”</b>；后文单独出现的“主存 / 内存”专指 <b>RAM（Random Access Memory）</b>，现代计算机中通常由 DRAM 实现。相对地，“外部存储器 / 辅助存储器”可以简称为<b>外存 / 辅存</b>。">
+      <span class="cw-chapter__index">第 4 章 / 共 13 章</span>
+      <h2 class="cw-chapter__title">存储体系：先学教材分类，再看现代真实位置</h2>
+      <p class="cw-chapter__desc">这一页同时建立两张地图。<b>术语先约定清楚：</b>本课件把“内部存储器 / 主存储器”作为传统教材中的大类名称，始终写全称，<b>不简称为“内存/主存”</b>；后文单独出现的“主存 / 内存”专指 <b>RAM（Random Access Memory）</b>，现代计算机中通常由 DRAM 实现。相对地，“外部存储器 / 辅助存储器”可以简称为<b>外存 / 辅存</b>。</p>
+
+      <div class="cw-chapter__body">
+    <div class="lesson">
+    <div class="memory-views">
+    <div class="memory-view">
+    <h3>① 传统教材的分类视角</h3>
+    <div class="sub">先记住 RAM、ROM 与外存/辅存的基本归属关系。</div>
+    <div class="storage-tree">
+    <div class="storage-root">存储器（Memory）</div>
+    <div class="storage-branches">
+    <div class="storage-group">
+    <h4>内部存储器 / 主存储器 <span style="color:var(--warn);font-size:11px">（本课件不简称）</span></h4>
+    <p>传统教材中的大类名称。为避免和日常“主存/内存 = RAM”混淆，本课件在指这个大类时始终写全称。</p>
+    <div class="storage-mini">
+    <div><b>RAM — Random Access Memory</b><br>随机存取存储器。本文中的<b>主存 / 内存</b>专指 RAM；现代计算机通常由 DRAM 实现。</div>
+    <div><b>ROM — Read-Only Memory</b><br>只读存储器。非易失，传统上用于保存固定程序、固件、启动代码。</div>
+    </div>
+    </div>
+    <div class="storage-group">
+    <h4>外部存储器 / 辅助存储器</h4>
+    <p>External / Auxiliary / Secondary Storage：容量大、长期保存，通常不能像主存那样被 CPU 直接按内存地址执行访问。</p>
+    <div class="storage-mini">
+    <div><b>SSD — Solid-State Drive</b><br>固态硬盘，通常基于 NAND Flash。</div>
+    <div><b>HDD — Hard Disk Drive</b><br>机械硬盘，使用磁性盘片。</div>
+    <div><b>其他：</b>U 盘、光盘（Optical Disc）、磁带（Magnetic Tape）等。</div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+
+    <div class="memory-view">
+    <h3>② 现代计算机的实际位置视角</h3>
+    <div class="sub">这里重点看“哪些东西真的在 CPU 产品内部，哪些在 CPU 外部”。</div>
+    <div class="hardware-map">
+    <div class="package-box">
+    <div class="package-label">处理器产品 / CPU 封装（典型）</div>
+    <div class="cpu-inside">
+    <div class="core-box">
+    <strong>CPU Core（处理器核心）</strong>
+    <span style="color:var(--muted);font-size:12px">执行指令、完成运算与控制。</span>
+    <div class="register-box"><b>寄存器 Register</b><br>位于 CPU 核心内部，是最靠近执行单元的高速存储。</div>
+    </div>
+    <div class="cache-box">
+    <strong>Cache（高速缓存）</strong>
+    <span style="color:var(--muted);font-size:12px">典型使用 SRAM。L1/L2/L3 等通常集成在处理器芯片/封装体系内。</span>
+    </div>
+    </div>
+    </div>
+    <div class="map-right">
+    <div class="outside-box">
+    <strong>主存 / 内存 — RAM（Random Access Memory）</strong>
+    <span style="color:var(--muted);font-size:12px">本文中的“主存 / 内存”专指 RAM。现代 PC 通常用 DDR 系列 <b>DRAM</b> 实现，物理上位于 CPU 外部，通过内存控制器访问。</span>
+    </div>
+    <div class="firmware-box">
+    <strong>ROM / 固件存储</strong>
+    <span style="color:var(--muted);font-size:12px"><b>ROM = Read-Only Memory</b> 是教材概念。现代 PC 的 BIOS/UEFI 固件通常保存在可擦写的 <b>SPI NOR Flash</b> 中，因此“BIOS 在 ROM 里”更多是历史沿用的说法。</span>
+    </div>
+    </div>
+    <div class="external-box">
+    <strong>外存 / 辅存 — Auxiliary / Secondary Storage</strong>
+    <div class="external-items">
+    <div><b>SSD</b><br>Solid-State Drive<br><span style="color:var(--muted)">通常 NAND Flash</span></div>
+    <div><b>HDD</b><br>Hard Disk Drive<br><span style="color:var(--muted)">磁性盘片</span></div>
+    <div><b>光盘</b><br>Optical Disc<br><span style="color:var(--muted)">长期/分发存储</span></div>
+    <div><b>磁带</b><br>Magnetic Tape<br><span style="color:var(--muted)">归档/备份</span></div>
+    </div>
+    </div>
+    </div>
+    <div class="legend-row"><span>寄存器：CPU 核心内</span><span>Cache：处理器芯片/封装内</span><span>DRAM：CPU 外的主存 / 内存（RAM）</span><span>SSD/HDD 等：外存/辅存</span></div>
+    </div>
+    </div>
+
+    <div class="photo-section">
+    <div class="photo-section-title"><b>存储器实物速认</b><span>把 RAM、固件存储与外存 / 辅存对应到真实硬件</span></div>
+    <div class="photo-strip six">
+    <div class="photo-card"><div class="pic"><img data-kit-lightbox src="assets/img/computer_components-05.webp" alt="DRAM内存条" decoding="async" loading="lazy"></div><div class="cap"><b>DRAM 内存条</b><span>现代主存 / 内存（RAM）的典型实现。</span></div></div>
+    <div class="photo-card"><div class="pic"><img data-kit-lightbox src="assets/img/computer_components-06.webp" alt="固件存储芯片示意" decoding="async" loading="lazy"></div><div class="cap"><b>固件存储芯片</b><span>现代 BIOS/UEFI 常由 NOR Flash 一类器件承担。</span></div></div>
+    <div class="photo-card"><div class="pic"><img data-kit-lightbox src="assets/img/computer_components-07.webp" alt="SSD固态硬盘" decoding="async" loading="lazy"></div><div class="cap"><b>SSD</b><span>Solid-State Drive，通常基于 NAND Flash。</span></div></div>
+    <div class="photo-card"><div class="pic"><img data-kit-lightbox src="assets/img/computer_components-08.webp" alt="HDD机械硬盘" decoding="async" loading="lazy"></div><div class="cap"><b>HDD</b><span>Hard Disk Drive，磁性盘片存储。</span></div></div>
+    <div class="photo-card"><div class="pic"><img data-kit-lightbox src="assets/img/computer_components-09.webp" alt="光盘" decoding="async" loading="lazy"></div><div class="cap"><b>光盘</b><span>Optical Disc，属于外存 / 辅存。</span></div></div>
+    <div class="photo-card"><div class="pic"><img data-kit-lightbox src="assets/img/computer_components-10.webp" alt="磁带存储" decoding="async" loading="lazy"></div><div class="cap"><b>磁带</b><span>Magnetic Tape，常用于归档和备份。</span></div></div>
+    </div>
+    </div>
+    <div class="hero-note">
+    <div><strong>本课件的术语约定</strong><p><b>内部存储器 / 主存储器</b>：传统教材的大类名称，写全称，不简称。<br><b>主存 / 内存</b>：本文专指 <b>RAM（Random Access Memory）</b>，现代 PC 中通常由 DDR 系列 <b>DRAM</b> 实现。<br><b>外部存储器 / 辅助存储器</b>：可简称为 <b>外存 / 辅存</b>。</p></div>
+    <span class="pill">必会术语</span>
+    </div>
+
+    <div class="speed-ladder diagram">
+    <div class="speed-caption"><b>访问速度阶梯（概念示意）</b>：下面条形的宽度表示“相对访问速度趋势”，不是精确倍数；越宽表示通常越快。</div>
+    <div class="speed-row"><div class="speed-label">寄存器 Register</div><div class="speed-track"><div class="speed-bar" style="width:100%">极快</div></div></div>
+    <div class="speed-row"><div class="speed-label">Cache（SRAM）</div><div class="speed-track"><div class="speed-bar" style="width:86%">很快</div></div></div>
+    <div class="speed-row"><div class="speed-label">主存 / 内存（DRAM）</div><div class="speed-track"><div class="speed-bar" style="width:62%">快</div></div></div>
+    <div class="speed-row slow"><div class="speed-label">SSD（NAND Flash）</div><div class="speed-track"><div class="speed-bar" style="width:34%">较慢</div></div></div>
+    <div class="speed-row slow"><div class="speed-label">HDD</div><div class="speed-track"><div class="speed-bar" style="width:17%">慢</div></div></div>
+    <div class="speed-row slow"><div class="speed-label">光盘 / 磁带</div><div class="speed-track"><div class="speed-bar" style="width:8%">很慢</div></div></div>
+    </div>
+
+    <div class="callout warn"><b>为什么 ROM 没放进上面的速度金字塔？</b> ROM 更强调“非易失、保存固定程序/固件”这一用途分类，并不是现代主存性能层次中与 DRAM、SSD 直接按速度排队的一层。现代 BIOS/UEFI 常实际存放在 NOR Flash 中。</div>
+
+    <table class="compare">
+    <tr><th>位置 / 类别</th><th>英文与典型技术</th><th>主要任务</th><th>断电后</th></tr>
+    <tr><td>寄存器</td><td>Register</td><td>CPU 当前指令和运算最直接使用的数据</td><td>丢失</td></tr>
+    <tr><td>Cache</td><td>Cache，通常 SRAM</td><td>给 CPU/GPU 提供极低延迟数据</td><td>丢失</td></tr>
+    <tr><td>主存 / 内存（本文专指 RAM）</td><td>RAM = Random Access Memory；现代通常由 DRAM 实现</td><td>运行中的代码、数据、堆栈与缓存</td><td>丢失</td></tr>
+    <tr><td>ROM / 固件存储</td><td>ROM = Read-Only Memory；现代常由 NOR Flash 等承担</td><td>保存 BIOS/UEFI、固件、启动代码等</td><td>保留</td></tr>
+    <tr><td>外存 / 辅存</td><td>SSD / HDD / Optical Disc / Magnetic Tape</td><td>操作系统、应用、文件、归档数据</td><td>保留</td></tr>
+    </table>
+
+    <a class="branch-link" href="#rom-confusion"><span class="branch-badge">支线</span>教材 ROM、BIOS“ROM”、手机“ROM”、刷 ROM 到底分别是什么？</a>
+    </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="04-sram-dram-nand" data-title="SRAM / DRAM / NAND" data-desc="这三种技术不是“谁更高级”的线性关系，而是设计目标不同：SRAM追求低延迟，DRAM追求容量与速度平衡，NAND追求非易失、大容量与低成本。">
+      <span class="cw-chapter__index">第 5 章 / 共 13 章</span>
+      <h2 class="cw-chapter__title">SRAM、DRAM、NAND：分别解决不同问题</h2>
+      <p class="cw-chapter__desc">这三种技术不是“谁更高级”的线性关系，而是设计目标不同：SRAM追求低延迟，DRAM追求容量与速度平衡，NAND追求非易失、大容量与低成本。</p>
+
+      <div class="cw-chapter__body">
+    <div class="lesson">
+    <div class="grid g3">
+    <div class="card">
+    <div class="kicker">SRAM</div><h3>高速缓存</h3>
+    <p>典型用多个晶体管保持 1 bit 状态。只要供电就不需要像 DRAM 那样周期刷新。速度快，但面积大、成本高。</p>
+    </div>
+    <div class="card">
+    <div class="kicker">DRAM</div><h3>主内存</h3>
+    <p>典型单元是 1T1C（一个晶体管 + 一个电容）。电荷会泄漏，所以必须刷新。密度高、成本较低。</p>
+    </div>
+    <div class="card">
+    <div class="kicker">NAND Flash</div><h3>长期存储</h3>
+    <p>通过非易失性存储单元长期保存状态。适合 SSD、U盘、手机存储；断电后数据仍保留。</p>
+    </div>
+    </div>
+
+    <table class="compare">
+    <tr><th>比较维度</th><th>SRAM</th><th>DRAM</th><th>NAND</th></tr>
+    <tr><td>典型用途</td><td>CPU/GPU Cache</td><td>主存 / 显存</td><td>SSD / UFS / U盘</td></tr>
+    <tr><td>是否易失</td><td>是</td><td>是</td><td>否</td></tr>
+    <tr><td>是否刷新</td><td>否</td><td>是</td><td>否</td></tr>
+    <tr><td>访问特点</td><td>低延迟</td><td>低延迟、细粒度</td><td>页读写、块擦除</td></tr>
+    <tr><td>单位容量成本</td><td>最高</td><td>中</td><td>最低</td></tr>
+    </table>
+
+    <div class="grid g2">
+    <div class="card"><h3>为什么 NAND 不能直接替代 DRAM？</h3><p>CPU 需要频繁、细粒度、低延迟地修改数据；NAND 的写入与擦除机制更复杂、延迟更高，也存在擦写寿命问题。</p><a class="branch-link" href="#nand-pages"><span class="branch-badge">支线</span>NAND 的 Page / Block / 擦写寿命</a></div>
+    <div class="card"><h3>最好记的比喻</h3><p>寄存器 = 手里；SRAM = 手边便签；DRAM = 办公桌；NAND = 档案柜；HDD = 仓库。</p></div>
+    </div>
+    </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="05-modern-pc" data-title="现代 PC 实际结构" data-desc="教材把计算机抽象成几类部件；现代 PC 则由多个处理器、控制器、存储器和高速互连共同工作。下面这个模型更接近真实机器。">
+      <span class="cw-chapter__index">第 6 章 / 共 13 章</span>
+      <h2 class="cw-chapter__title">现代计算机：从“功能模块”到“真实协作系统”</h2>
+      <p class="cw-chapter__desc">教材把计算机抽象成几类部件；现代 PC 则由多个处理器、控制器、存储器和高速互连共同工作。下面这个模型更接近真实机器。</p>
+
+      <div class="cw-chapter__body">
+    <div class="lesson">
+    <div class="diagram grid g3">
+    <div class="card"><h3>CPU</h3><p>通用计算核心 + Cache + 寄存器 + 内存控制相关逻辑等。</p></div>
+    <div class="card"><h3>DRAM 主存</h3><p>通常是 DDR 系列，为 CPU 提供运行时工作空间。</p></div>
+    <div class="card"><h3>GPU / 加速器</h3><p>负责图形渲染、大规模并行计算、AI 与科学计算。</p></div>
+    <div class="card"><h3>SSD</h3><p>控制器 + NAND Flash（有些还配 DRAM 缓存）。</p></div>
+    <div class="card"><h3>I/O</h3><p>USB、网络、音频、摄像、显示输出、各种外设。</p></div>
+    <div class="card"><h3>互连</h3><p>PCIe、内存总线与片内互连，让各部件交换数据。</p></div>
+    </div>
+
+    <div class="flow diagram">
+    <div class="step"><b>NAND / SSD</b><br><span style="color:var(--muted)">长期保存</span></div>
+    <div class="step"><b>DRAM</b><br><span style="color:var(--muted)">载入正在运行的数据</span></div>
+    <div class="step"><b>CPU / GPU</b><br><span style="color:var(--muted)">执行与计算</span></div>
+    <div class="step"><b>显示 / 网络 / 外设</b><br><span style="color:var(--muted)">输入输出</span></div>
+    </div>
+
+    <a class="branch-link" href="#virtual-memory"><span class="branch-badge">支线</span>虚拟内存 / Swap：SSD 能不能“假装”成内存？</a>
+    </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="06-gpu" data-title="GPU 与显卡" data-desc="独立显卡可以粗略理解为“小型专用计算系统”：GPU + 显存 + 控制/供电/接口。它最初服务图形渲染，如今也广泛用于 AI、科学计算和视频处理。">
+      <span class="cw-chapter__index">第 7 章 / 共 13 章</span>
+      <h2 class="cw-chapter__title">显卡不是“显示器附件”，而是一套并行计算子系统</h2>
+      <p class="cw-chapter__desc">独立显卡可以粗略理解为“小型专用计算系统”：GPU + 显存 + 控制/供电/接口。它最初服务图形渲染，如今也广泛用于 AI、科学计算和视频处理。</p>
+
+      <div class="cw-chapter__body">
+    <div class="lesson">
+    <div class="photo-feature">
+    <div class="photo-wrap"><img src="assets/img/computer_components-11.webp" alt="双风扇独立显卡写实示意图" decoding="async" loading="lazy"></div>
+    <div>
+    <div class="kicker">Real hardware</div>
+    <h3>一块独立显卡看起来是什么样？</h3>
+    <p>外观看到的风扇、散热器、金手指和接口只是显卡的一部分；真正完成并行计算的是电路板上的 GPU，显存芯片也安装在同一块显卡电路板上。</p>
+    <div class="photo-tip">写实示意图，不对应特定品牌或型号。</div>
+    </div>
+    </div>
+
+    <div class="grid g2">
+    <div class="card">
+    <h3>CPU：少量强核心</h3>
+    <p>擅长复杂控制、分支、串行逻辑、低延迟通用任务。</p>
+    <div class="mini-map"><div class="hot">Core 1</div><div class="hot">Core 2</div><div>Core 3</div><div>Core 4</div><div>...</div></div>
+    </div>
+    <div class="card">
+    <h3>GPU：大量并行计算单元</h3>
+    <p>擅长让大量类似运算同时执行，例如像素处理、矩阵乘法、张量运算。</p>
+    <div class="mini-map"><div>CU</div><div>CU</div><div>CU</div><div>CU</div><div>...</div></div>
+    </div>
+    </div>
+
+    <div class="diagram">
+    <div class="tree-root"><div class="node"><strong>独立显卡</strong><small>Graphics Card</small></div></div>
+    <div class="tree-level">
+    <div class="node"><strong>GPU</strong><small>并行计算处理器</small></div>
+    <div class="node"><strong>显存</strong><small>GDDR / HBM</small></div>
+    <div class="node"><strong>接口</strong><small>PCIe / HDMI / DP</small></div>
+    <div class="node"><strong>供电散热</strong><small>VRM / 风冷 / 水冷</small></div>
+    </div>
+    </div>
+
+    <a class="branch-link" href="#gpu-memory"><span class="branch-badge">支线</span>GDDR、HBM 与“显存带宽”</a>
+    <a class="branch-link" href="#integrated-gpu"><span class="branch-badge">支线</span>集成 GPU / 统一内存</a>
+    </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="07-dram-family" data-title="DDR 家族" data-desc="DRAM 是存储技术大类；DDR、LPDDR、GDDR、HBM 是面向不同场景的具体组织与接口方案。不要把“DRAM”和“DDR”当成同一层级。">
+      <span class="cw-chapter__index">第 8 章 / 共 13 章</span>
+      <h2 class="cw-chapter__title">现代 DRAM 为什么经常以 DDR 家族出现？</h2>
+      <p class="cw-chapter__desc">DRAM 是存储技术大类；DDR、LPDDR、GDDR、HBM 是面向不同场景的具体组织与接口方案。不要把“DRAM”和“DDR”当成同一层级。</p>
+
+      <div class="cw-chapter__body">
+    <div class="lesson">
+    <div class="diagram">
+    <div class="tree-root"><div class="node"><strong>RAM</strong><small>随机存取存储器</small></div></div>
+    <div class="tree-level">
+    <div class="node"><strong>SRAM</strong><small>Cache</small></div>
+    <div class="node"><strong>DRAM</strong><small>主存 / 显存</small></div>
+    </div>
+    <div class="tree-level" style="margin-top:38px">
+    <div class="node"><strong>DDR</strong><small>桌面 / 服务器主存</small></div>
+    <div class="node"><strong>LPDDR</strong><small>低功耗移动设备</small></div>
+    <div class="node"><strong>GDDR</strong><small>图形显存</small></div>
+    <div class="node"><strong>HBM</strong><small>超高带宽显存</small></div>
+    </div>
+    </div>
+
+    <div class="grid g2">
+    <div class="card"><h3>为什么叫 DDR？</h3><p>Double Data Rate：利用时钟两个边沿传输数据。现代 DDR 还结合预取、Bank、流水线、高速 I/O 等机制提升吞吐。</p><a class="branch-link" href="#ddr-detail"><span class="branch-badge">支线</span>SDRAM → DDR → DDR5 的关系</a></div>
+    <div class="card"><h3>HBM 的关键不是“更高频”</h3><p>HBM 强调极宽接口与高总带宽，常采用堆叠 DRAM 与先进封装，非常适合 AI/HPC 的大吞吐需求。</p></div>
+    </div>
+
+    <div class="callout warn">严格说，内存标称常用 MT/s 表示传输率；把 DDR5-6000 直接说成“6000 MHz”是常见口语化说法。</div>
+    </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="08-smartphone" data-title="手机 SoC" data-desc="手机不是“另一套计算机原理”，而是把更多部件集成在一颗 SoC 里，并更强调能效、共享内存和高度集成。">
+      <span class="cw-chapter__index">第 9 章 / 共 13 章</span>
+      <h2 class="cw-chapter__title">手机硬件：高度集成的 SoC 架构</h2>
+      <p class="cw-chapter__desc">手机不是“另一套计算机原理”，而是把更多部件集成在一颗 SoC 里，并更强调能效、共享内存和高度集成。</p>
+
+      <div class="cw-chapter__body">
+    <div class="lesson">
+    <div class="soc diagram">
+    <div class="chip"><b>CPU</b><br><small>通用计算</small></div>
+    <div class="chip"><b>GPU</b><br><small>图形 / 并行计算</small></div>
+    <div class="chip"><b>NPU</b><br><small>AI 加速</small></div>
+    <div class="chip"><b>ISP</b><br><small>图像信号处理</small></div>
+    <div class="chip"><b>视频模块</b><br><small>编解码</small></div>
+    <div class="chip"><b>I/O / 调制解调</b><br><small>通信与外设</small></div>
+    </div>
+
+    <div class="photo-feature reverse">
+    <div>
+    <div class="kicker">Real hardware</div>
+    <h3>手机为什么强调 SoC 与高度集成？</h3>
+    <p>手机主板空间非常有限，因此处理器、内存、存储控制、通信和电源等芯片被高度密集地布置。SoC 本身又把 CPU、GPU、NPU、ISP 等大量功能集成到同一颗芯片中。</p>
+    <div class="photo-tip">右图为无品牌手机主板写实示意，用来建立尺寸与集成度直觉。</div>
+    </div>
+    <div class="photo-wrap"><img src="assets/img/computer_components-12.webp" alt="手机主板和SoC写实示意图" decoding="async" loading="lazy"></div>
+    </div>
+
+    <div class="grid g2">
+    <div class="card">
+    <h3>“运行内存”</h3>
+    <p>通常是 <b>LPDDR DRAM</b>，例如 8GB、12GB、16GB。供系统、App、CPU/GPU/NPU 等运行时使用。</p>
+    </div>
+    <div class="card">
+    <h3>“手机存储”</h3>
+    <p>通常是 <b>NAND Flash</b>，通过 UFS 或较旧的 eMMC 等存储体系管理，例如 256GB、512GB、1TB。手机宣传把它称作“ROM”时，是行业俗称，<b>不是教材里的 Read-Only Memory</b>。</p>
+    </div>
+    </div>
+
+    <div class="hero-note">
+    <div><strong>“16GB + 512GB”应该翻译成：</strong><p>约 16GB LPDDR DRAM 主存 + 512GB NAND Flash 非易失性存储。</p></div>
+    <span class="pill">专业表述</span>
+    </div>
+
+    <a class="branch-link" href="#phone-terms"><span class="branch-badge">支线</span>为什么手机行业常把 NAND 叫“内存/ROM”？</a>
+    <a class="branch-link" href="#ufs"><span class="branch-badge">支线</span>UFS / eMMC 与 NAND 是什么关系？</a>
+    </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="09-synthesis" data-title="一张图串起来" data-desc="如果这张图能在你脑中建立起来，前面大部分概念就不会再混。">
+      <span class="cw-chapter__index">第 10 章 / 共 13 章</span>
+      <h2 class="cw-chapter__title">最终总图：把所有概念串成一个系统</h2>
+      <p class="cw-chapter__desc">如果这张图能在你脑中建立起来，前面大部分概念就不会再混。</p>
+
+      <div class="cw-chapter__body">
+    <div class="lesson">
+    <div class="card diagram">
+    <div class="flow">
+    <div class="step"><b>用户 / 应用</b><br><span style="color:var(--muted)">浏览器、Office、App</span></div>
+    <div class="step"><b>操作系统</b><br><span style="color:var(--muted)">管理进程、内存、设备</span></div>
+    <div class="step"><b>CPU / GPU / NPU</b><br><span style="color:var(--muted)">执行与加速</span></div>
+    <div class="step"><b>SRAM / DRAM</b><br><span style="color:var(--muted)">高速工作数据</span></div>
+    <div class="step"><b>NAND / SSD / UFS</b><br><span style="color:var(--muted)">长期保存</span></div>
+    </div>
+    </div>
+
+    <div class="grid g4">
+    <div class="card"><h3>CPU/GPU 是“算”</h3><p>CPU 偏通用控制与低延迟；GPU 偏大规模并行；NPU 偏 AI 算子。</p></div>
+    <div class="card"><h3>SRAM/DRAM 是“工作区”</h3><p>SRAM 更快更贵；DRAM 更适合大容量主存和显存。</p></div>
+    <div class="card"><h3>ROM / NOR 是“固件保存”</h3><p>教材 ROM 强调非易失与固定程序；现代 BIOS/UEFI 常实际保存在 NOR Flash。</p></div>
+    <div class="card"><h3>NAND 是“大容量长期存储”</h3><p>断电不丢，用于 SSD、UFS、U盘等非易失性存储。</p></div>
+    </div>
+
+    <div class="callout">PC 的典型组合：<b>CPU + DDR DRAM + 独显(GPU + GDDR/HBM) + SSD(NAND)</b>。<br>手机的典型组合：<b>SoC(CPU/GPU/NPU/ISP...) + LPDDR DRAM + UFS(NAND)</b>。</div>
+
+    <a class="branch-link" href="#vendors"><span class="branch-badge">支线</span>主流 SRAM / DRAM / NAND 厂商格局</a>
+    </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="branches" data-title="支线：常见混淆点" data-desc="主线之外的 11 个易混概念。每条都对应主线页面上的「支线」按钮。">
+      <span class="cw-chapter__index">第 11 章 / 共 13 章</span>
+      <h2 class="cw-chapter__title">支线：常见混淆点</h2>
+      <p class="cw-chapter__desc">主线之外的 11 个易混概念。每条都对应主线页面上的「支线」按钮。</p>
+
+      <div class="cw-chapter__body">
+    <div class="lesson">
+    <section class="cw-card" id="system-software">
+    <div class="cw-card__head">
+    <h2 class="cw-card__title">1. 系统软件 ≠ 操作系统</h2>
+    <span class="cw-badge cw-badge--warn">支线</span>
+    </div>
+    <div class="cw-card__body branch-content">
+    <p>操作系统是系统软件里最核心、最典型的一类，但并不是全部。</p>
+    <h4>常见系统软件</h4>
+    <ul><li>操作系统：Windows、Linux、macOS、Android 等</li><li>语言处理系统：编译器、汇编器、解释器</li><li>数据库管理系统：DBMS</li><li>设备驱动、系统工具、底层运行时等</li></ul>
+    <p>更准确的记法：<b>系统软件是“为整个计算机系统和其他软件提供基础能力的软件”</b>。</p>
+    </div>
+    </section>
+
+    <section class="cw-card" id="cpu-modern">
+    <div class="cw-card__head">
+    <h2 class="cw-card__title">2. 现代 CPU 里还有什么？</h2>
+    <span class="cw-badge cw-badge--warn">支线</span>
+    </div>
+    <div class="cw-card__body branch-content">
+    <p>“CPU = 运算器 + 控制器”是教材级功能抽象，不是现代处理器的完整物理结构。</p>
+    <h4>现代 CPU 常包含</h4>
+    <ul><li>多个 CPU 核心</li><li>整数/浮点/向量执行单元</li><li>复杂指令译码与调度逻辑</li><li>寄存器文件</li><li>L1/L2/L3 Cache（大量 SRAM）</li><li>分支预测、预取、乱序执行相关结构</li><li>内存控制与高速互连相关逻辑（具体实现因平台不同）</li></ul>
+    <p>所以“运算器 + 控制器”应该理解为<b>功能角色</b>，不是说芯片上真的只有两块区域。</p>
+    </div>
+    </section>
+
+    <section class="cw-card" id="rom-confusion">
+    <div class="cw-card__head">
+    <h2 class="cw-card__title">3. 四种语境下的 ROM：不要混为一谈</h2>
+    <span class="cw-badge cw-badge--warn">支线</span>
+    </div>
+    <div class="cw-card__body branch-content">
+    <p>“ROM”在教材、PC 固件和手机圈里至少有三种常见含义，必须看语境。</p>
+    <h4>① 传统教材 ROM</h4>
+    <p><b>ROM = Read-Only Memory（只读存储器）</b>。它与 RAM 相对，强调非易失、内容固定或很少修改，经典用途是保存固件、启动程序等。</p>
+    <h4>② PC 里常说“BIOS 在 ROM 中”</h4>
+    <p>这是历史沿用的说法。现代 BIOS/UEFI 通常存放在可以重新擦写的 <b>SPI NOR Flash</b> 中，所以物理器件并非古典意义上永远不可写的 ROM，但仍承担传统 ROM 的“固件长期保存”角色。</p>
+    <h4>③ 手机参数里的“256GB / 512GB ROM”</h4>
+    <p>通常实际指<b>基于 NAND Flash 的内部存储（Storage）</b>，可以反复安装、删除 App 和文件，并不是严格意义上的只读存储器。</p>
+    <h4>④ Android 圈的“刷 ROM / 第三方 ROM”</h4>
+    <p>这里的 ROM 甚至不是一种存储芯片，而是指<b>系统/固件镜像</b>。所谓“刷 ROM”，本质是把新的系统镜像写入手机 NAND Flash 的相关分区。</p>
+    <p><b>最稳妥的专业表述：</b>主存说 DRAM/RAM；大容量手机存储说 NAND Flash / Storage；固件存储具体说 NOR Flash、EEPROM 等实际介质。</p>
+    </div>
+    </section>
+
+    <section class="cw-card" id="nand-pages">
+    <div class="cw-card__head">
+    <h2 class="cw-card__title">4. NAND 的 Page / Block / 擦写寿命</h2>
+    <span class="cw-badge cw-badge--warn">支线</span>
+    </div>
+    <div class="cw-card__body branch-content">
+    <p>NAND 不是像 DRAM 那样随意按很小粒度反复覆盖。</p>
+    <h4>典型组织</h4>
+    <p><code>Block → 多个 Page</code>。通常按 Page 读取/写入，按 Block 擦除。</p>
+    <h4>为什么 SSD 控制器很重要？</h4>
+    <ul><li>地址映射（FTL）</li><li>垃圾回收</li><li>磨损均衡</li><li>坏块管理</li><li>ECC 错误纠正</li><li>TRIM 与缓存管理</li></ul>
+    <h4>SLC / MLC / TLC / QLC</h4>
+    <p>一个存储单元分别保存 1 / 2 / 3 / 4 bit。每个单元存更多 bit 能提高密度、降低成本，但通常会牺牲性能、耐久和状态判定余量。</p>
+    </div>
+    </section>
+
+    <section class="cw-card" id="virtual-memory">
+    <div class="cw-card__head">
+    <h2 class="cw-card__title">5. 虚拟内存 / Swap：SSD 能不能“假装”成内存？</h2>
+    <span class="cw-badge cw-badge--warn">支线</span>
+    </div>
+    <div class="cw-card__body branch-content">
+    <p>可以在操作系统层面把一部分 SSD/HDD 当作内存的后备空间，但这不是把 NAND 变成 DRAM。</p>
+    <h4>基本思想</h4>
+    <p>当 DRAM 紧张时，操作系统可以把暂时不活跃的内存页换出到 SSD，再在需要时换回。</p>
+    <p>这会显著慢于直接访问 DRAM，因为 NAND/SSD 的延迟和访问机制不同。所以 Swap 是容量兜底机制，不是 DRAM 的等价替代。</p>
+    </div>
+    </section>
+
+    <section class="cw-card" id="gpu-memory">
+    <div class="cw-card__head">
+    <h2 class="cw-card__title">6. GDDR、HBM 与“显存带宽”</h2>
+    <span class="cw-badge cw-badge--warn">支线</span>
+    </div>
+    <div class="cw-card__body branch-content">
+    <p>GDDR 和 HBM 本质上都属于 DRAM 家族，但针对 GPU/加速器做了不同优化。</p>
+    <h4>GDDR</h4><p>常见于独立显卡，强调较高每引脚数据率与图形/并行工作负载。</p>
+    <h4>HBM</h4><p>High Bandwidth Memory。通过超宽接口、堆叠 DRAM 与先进封装获得极高总带宽，常用于高端 AI / HPC 加速器。</p>
+    <h4>带宽 ≠ 容量</h4>
+    <p>容量回答“能装多少”，带宽回答“每秒最多能搬多少”。AI 大模型常同时受计算能力、显存容量和显存带宽约束。</p>
+    </div>
+    </section>
+
+    <section class="cw-card" id="integrated-gpu">
+    <div class="cw-card__head">
+    <h2 class="cw-card__title">7. 集成 GPU / 统一内存</h2>
+    <span class="cw-badge cw-badge--warn">支线</span>
+    </div>
+    <div class="cw-card__body branch-content">
+    <p>独显通常拥有自己的 GDDR/HBM 显存；集成 GPU 往往和 CPU 位于同一芯片或同一封装体系，并共享系统 DRAM。</p>
+    <p>在手机与很多 SoC 中，CPU、GPU、NPU 等会共享 LPDDR 主存。这样可以减少数据复制、降低功耗、提高集成度，但内存带宽需要在多个处理单元之间共享。</p>
+    </div>
+    </section>
+
+    <section class="cw-card" id="ddr-detail">
+    <div class="cw-card__head">
+    <h2 class="cw-card__title">8. SDRAM → DDR → DDR5 的关系</h2>
+    <span class="cw-badge cw-badge--warn">支线</span>
+    </div>
+    <div class="cw-card__body branch-content">
+    <p>DRAM 是大类；SDRAM 是“同步 DRAM”；DDR SDRAM 是在同步 DRAM 基础上采用 Double Data Rate 传输思想的一大家族。</p>
+    <h4>为什么叫 DDR？</h4>
+    <p>在时钟上升沿和下降沿都可以传输数据，因此相对单倍数据率方案提升了传输效率。</p>
+    <h4>DDR2/3/4/5 是不是每代都再翻倍？</h4>
+    <p>不是。它们仍属于 DDR 家族，但通过预取、Bank 组织、通道设计、电压、信号、I/O 速率等多方面持续演进。</p>
+    <p>严格描述速度时，通常更适合用 <code>MT/s</code>（每秒百万次传输）而不是把有效速率直接当物理 MHz。</p>
+    </div>
+    </section>
+
+    <section class="cw-card" id="phone-terms">
+    <div class="cw-card__head">
+    <h2 class="cw-card__title">9. 手机里的“ROM”与教材 ROM 不是同一个概念</h2>
+    <span class="cw-badge cw-badge--warn">支线</span>
+    </div>
+    <div class="cw-card__body branch-content">
+    <p>手机行业把“ROM”用于大容量内部存储，是消费电子领域形成的历史俗称，与教材里的 <b>Read-Only Memory</b> 不能直接画等号。</p>
+    <ul><li>“运行内存 12GB”通常 = <b>12GB LPDDR DRAM</b>。</li><li>“手机内存 512GB”很多时候 = <b>512GB NAND Flash Storage</b>。</li><li>“12GB RAM + 512GB ROM”中的 512GB “ROM”通常仍是<b>可读写 NAND Flash</b>，并非真正只读。</li><li>“刷 ROM / 第三方 ROM”中的 ROM 通常指<b>Android 系统/固件镜像</b>。</li></ul>
+    <p>学习体系结构时最好固定使用：<b>DRAM = 主存；NAND = 大容量非易失存储；ROM = 教材中的只读/固件存储概念。</b></p>
+    </div>
+    </section>
+
+    <section class="cw-card" id="ufs">
+    <div class="cw-card__head">
+    <h2 class="cw-card__title">10. UFS / eMMC 与 NAND 是什么关系？</h2>
+    <span class="cw-badge cw-badge--warn">支线</span>
+    </div>
+    <div class="cw-card__body branch-content">
+    <p>UFS 和 eMMC 不是 NAND 本身，而是围绕 NAND 构建的移动存储解决方案/接口体系。</p>
+    <p>可以类比：</p>
+    <ul><li>PC：NVMe SSD → 内部核心存储介质通常是 NAND Flash。</li><li>手机：UFS / eMMC → 内部核心存储介质通常也是 NAND Flash。</li></ul>
+    <p>控制器会负责协议、队列、纠错、坏块管理和映射等工作。</p>
+    </div>
+    </section>
+
+    <section class="cw-card" id="vendors">
+    <div class="cw-card__head">
+    <h2 class="cw-card__title">11. SRAM / DRAM / NAND 厂商格局</h2>
+    <span class="cw-badge cw-badge--warn">支线</span>
+    </div>
+    <div class="cw-card__body branch-content">
+    <p><b>注意：</b>产业格局会随时间变化；这里用于建立“谁主要做什么”的认知。</p>
+    <h4>DRAM</h4>
+    <p>全球最典型的大型厂商包括 Samsung、SK hynix、Micron；另外还有 CXMT、Nanya、Winbond 等不同定位的厂商。</p>
+    <h4>NAND</h4>
+    <p>典型厂商/阵营包括 Samsung、SK hynix、Micron、Kioxia + Sandisk，以及 YMTC 等。</p>
+    <h4>SRAM 为什么很少听到“某牌 CPU Cache”？</h4>
+    <p>因为现代 CPU/GPU 中的大量 SRAM 是嵌入式 SRAM，直接和逻辑芯片一起制造。它更依附于 TSMC、Samsung Foundry、Intel 等逻辑制造体系，而不是像 DDR 内存条或 NAND SSD 那样作为独立大容量商品出售。</p>
+    <p>独立 SRAM 芯片仍存在，常见于工业、通信、FPGA、网络等领域。</p>
+    </div>
+    </section>
+    </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="glossary" data-title="术语速查" data-desc="搜索主线和支线中出现的核心术语。">
+      <span class="cw-chapter__index">第 12 章 / 共 13 章</span>
+      <h2 class="cw-chapter__title">术语速查</h2>
+      <p class="cw-chapter__desc">搜索主线和支线中出现的核心术语。</p>
+
+      <div class="cw-chapter__body">
+    <div class="lesson">
+    <div class="cw-row">
+    <input class="glossary-search" type="text" placeholder="搜索术语，如：HBM、UFS、Cache..." data-glossary-search>
+    </div>
+
+    <div class="cw-row">
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-CPU">CPU</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-GPU">GPU</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-NPU">NPU</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-SoC">SoC</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-%E5%86%85%E9%83%A8%E5%AD%98%E5%82%A8%E5%99%A8%20%2F%20%E4%B8%BB%E5%AD%98%E5%82%A8%E5%99%A8">内部存储器 / 主存储器</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-RAM">RAM</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-SRAM">SRAM</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-DRAM">DRAM</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-DDR">DDR</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-LPDDR">LPDDR</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-GDDR">GDDR</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-HBM">HBM</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-Cache">Cache</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-ROM">ROM</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-NAND">NAND</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-SSD">SSD</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-HDD">HDD</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-NOR%20Flash">NOR Flash</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-UFS">UFS</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-eMMC">eMMC</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-SLC%2FMLC%2FTLC%2FQLC">SLC/MLC/TLC/QLC</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-Page%20%2F%20Block">Page / Block</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-MT%2Fs">MT/s</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-%E7%BB%9F%E4%B8%80%E5%86%85%E5%AD%98">统一内存</a>
+    <a class="cw-btn cw-btn--ghost cw-btn--sm" href="#t-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98">虚拟内存</a>
+    </div>
+
+    <div class="terms" data-glossary-list>
+    <div class="term" id="t-CPU" data-term="CPU 中央处理器，负责通用计算与系统控制。">
+    <b>CPU</b>
+    <span>中央处理器，负责通用计算与系统控制。</span>
+    </div>
+    <div class="term" id="t-GPU" data-term="GPU 图形处理器，擅长大规模并行计算。">
+    <b>GPU</b>
+    <span>图形处理器，擅长大规模并行计算。</span>
+    </div>
+    <div class="term" id="t-NPU" data-term="NPU 神经网络/AI 加速处理单元。">
+    <b>NPU</b>
+    <span>神经网络/AI 加速处理单元。</span>
+    </div>
+    <div class="term" id="t-SoC" data-term="SoC System on Chip，把多类处理器与控制器高度集成在单芯片中。">
+    <b>SoC</b>
+    <span>System on Chip，把多类处理器与控制器高度集成在单芯片中。</span>
+    </div>
+    <div class="term" id="t-%E5%86%85%E9%83%A8%E5%AD%98%E5%82%A8%E5%99%A8%20%2F%20%E4%B8%BB%E5%AD%98%E5%82%A8%E5%99%A8" data-term="内部存储器 / 主存储器 本课件中作为传统教材的大类名称，始终写全称，不简称为“主存/内存”。">
+    <b>内部存储器 / 主存储器</b>
+    <span>本课件中作为传统教材的大类名称，始终写全称，不简称为“主存/内存”。</span>
+    </div>
+    <div class="term" id="t-RAM" data-term="RAM Random Access Memory，随机存取存储器；本课件中的“主存/内存”专指 RAM，现代通常由 DRAM 实现。">
+    <b>RAM</b>
+    <span>Random Access Memory，随机存取存储器；本课件中的“主存/内存”专指 RAM，现代通常由 DRAM 实现。</span>
+    </div>
+    <div class="term" id="t-SRAM" data-term="SRAM 静态随机存储器，常用于 Cache。">
+    <b>SRAM</b>
+    <span>静态随机存储器，常用于 Cache。</span>
+    </div>
+    <div class="term" id="t-DRAM" data-term="DRAM 动态随机存储器，需刷新，常用于主存和显存。">
+    <b>DRAM</b>
+    <span>动态随机存储器，需刷新，常用于主存和显存。</span>
+    </div>
+    <div class="term" id="t-DDR" data-term="DDR Double Data Rate，现代主存常见 DRAM 家族。">
+    <b>DDR</b>
+    <span>Double Data Rate，现代主存常见 DRAM 家族。</span>
+    </div>
+    <div class="term" id="t-LPDDR" data-term="LPDDR 低功耗 DDR，常用于手机、轻薄设备。">
+    <b>LPDDR</b>
+    <span>低功耗 DDR，常用于手机、轻薄设备。</span>
+    </div>
+    <div class="term" id="t-GDDR" data-term="GDDR 面向 GPU/图形应用的 DRAM。">
+    <b>GDDR</b>
+    <span>面向 GPU/图形应用的 DRAM。</span>
+    </div>
+    <div class="term" id="t-HBM" data-term="HBM High Bandwidth Memory，高带宽 DRAM。">
+    <b>HBM</b>
+    <span>High Bandwidth Memory，高带宽 DRAM。</span>
+    </div>
+    <div class="term" id="t-Cache" data-term="Cache 高速缓存；CPU/GPU 中通常大量使用 SRAM，典型 L1/L2/L3 位于处理器芯片/封装体系内。">
+    <b>Cache</b>
+    <span>高速缓存；CPU/GPU 中通常大量使用 SRAM，典型 L1/L2/L3 位于处理器芯片/封装体系内。</span>
+    </div>
+    <div class="term" id="t-ROM" data-term="ROM Read-Only Memory，只读存储器；教材中与 RAM 对应，传统用于固件/启动代码。现代 BIOS/UEFI 常实际存于 NOR Flash。">
+    <b>ROM</b>
+    <span>Read-Only Memory，只读存储器；教材中与 RAM 对应，传统用于固件/启动代码。现代 BIOS/UEFI 常实际存于 NOR Flash。</span>
+    </div>
+    <div class="term" id="t-NAND" data-term="NAND 非易失性闪存，SSD/UFS/U盘常用。">
+    <b>NAND</b>
+    <span>非易失性闪存，SSD/UFS/U盘常用。</span>
+    </div>
+    <div class="term" id="t-SSD" data-term="SSD Solid-State Drive，固态硬盘；通常由控制器 + NAND Flash 构成。">
+    <b>SSD</b>
+    <span>Solid-State Drive，固态硬盘；通常由控制器 + NAND Flash 构成。</span>
+    </div>
+    <div class="term" id="t-HDD" data-term="HDD Hard Disk Drive，机械硬盘；使用旋转磁性盘片进行长期存储。">
+    <b>HDD</b>
+    <span>Hard Disk Drive，机械硬盘；使用旋转磁性盘片进行长期存储。</span>
+    </div>
+    <div class="term" id="t-NOR%20Flash" data-term="NOR Flash 一种非易失性闪存，常用于固件/启动存储；现代 BIOS/UEFI 常使用 SPI NOR Flash。">
+    <b>NOR Flash</b>
+    <span>一种非易失性闪存，常用于固件/启动存储；现代 BIOS/UEFI 常使用 SPI NOR Flash。</span>
+    </div>
+    <div class="term" id="t-UFS" data-term="UFS 手机常用存储接口/体系，底层存储介质通常是 NAND。">
+    <b>UFS</b>
+    <span>手机常用存储接口/体系，底层存储介质通常是 NAND。</span>
+    </div>
+    <div class="term" id="t-eMMC" data-term="eMMC 较早常见的嵌入式闪存方案，底层通常基于 NAND。">
+    <b>eMMC</b>
+    <span>较早常见的嵌入式闪存方案，底层通常基于 NAND。</span>
+    </div>
+    <div class="term" id="t-SLC%2FMLC%2FTLC%2FQLC" data-term="SLC/MLC/TLC/QLC NAND 单元每 cell 存 1/2/3/4 bit 的类别。">
+    <b>SLC/MLC/TLC/QLC</b>
+    <span>NAND 单元每 cell 存 1/2/3/4 bit 的类别。</span>
+    </div>
+    <div class="term" id="t-Page%20%2F%20Block" data-term="Page / Block NAND 常按 Page 读写、按 Block 擦除。">
+    <b>Page / Block</b>
+    <span>NAND 常按 Page 读写、按 Block 擦除。</span>
+    </div>
+    <div class="term" id="t-MT%2Fs" data-term="MT/s 每秒百万次传输，常用于更严格地描述 DDR 数据率。">
+    <b>MT/s</b>
+    <span>每秒百万次传输，常用于更严格地描述 DDR 数据率。</span>
+    </div>
+    <div class="term" id="t-%E7%BB%9F%E4%B8%80%E5%86%85%E5%AD%98" data-term="统一内存 CPU/GPU 等处理单元共享同一物理内存池的架构思路。">
+    <b>统一内存</b>
+    <span>CPU/GPU 等处理单元共享同一物理内存池的架构思路。</span>
+    </div>
+    <div class="term" id="t-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98" data-term="虚拟内存 操作系统提供的地址空间抽象，可在必要时使用磁盘/SSD 作为后备。">
+    <b>虚拟内存</b>
+    <span>操作系统提供的地址空间抽象，可在必要时使用磁盘/SSD 作为后备。</span>
+    </div>
+    </div>
+    </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="10-selfcheck" data-title="知识自测" data-desc="点击选项即可立即看到反馈。题目只考主线基础知识，不考支线细节。">
+      <span class="cw-chapter__index">第 13 章 / 共 13 章</span>
+      <h2 class="cw-chapter__title">知识自测</h2>
+      <p class="cw-chapter__desc">点击选项即可立即看到反馈。题目只考主线基础知识，不考支线细节。</p>
+
+      <div class="cw-chapter__body">
+    <div class="lesson">
+    <div class="quiz-list" id="quiz">
+    <div class="q" data-answer="b">
+    <h4>1. 下列哪项最准确？</h4>
+    <div class="opts">
+    <button class="opt" data-v="a">A. 系统软件就是操作系统</button>
+    <button class="opt" data-v="b">B. 操作系统是系统软件中最核心的一类，但系统软件不只包括操作系统</button>
+    <button class="opt" data-v="c">C. 浏览器属于系统软件</button>
+    </div>
+    <div class="feedback">正确答案：B。编译器、数据库管理系统、驱动等也属于系统软件。</div>
+    </div>
+    <div class="q" data-answer="c">
+    <h4>2. CPU Cache 最常见的存储技术是：</h4>
+    <div class="opts">
+    <button class="opt" data-v="a">A. NAND</button>
+    <button class="opt" data-v="b">B. DRAM</button>
+    <button class="opt" data-v="c">C. SRAM</button>
+    </div>
+    <div class="feedback">正确答案：C。SRAM 延迟低但面积/成本高，适合高速缓存。</div>
+    </div>
+    <div class="q" data-answer="a">
+    <h4>3. 普通电脑的主内存通常是哪类？</h4>
+    <div class="opts">
+    <button class="opt" data-v="a">A. DDR 系列 DRAM</button>
+    <button class="opt" data-v="b">B. NAND Flash</button>
+    <button class="opt" data-v="c">C. 光盘</button>
+    </div>
+    <div class="feedback">正确答案：A。DDR、LPDDR、GDDR、HBM 都属于 DRAM 家族的不同方案。</div>
+    </div>
+    <div class="q" data-answer="b">
+    <h4>4. 关于 NAND，下列哪项正确？</h4>
+    <div class="opts">
+    <button class="opt" data-v="a">A. 断电立即丢数据</button>
+    <button class="opt" data-v="b">B. 适合长期保存数据，SSD/UFS 常基于 NAND</button>
+    <button class="opt" data-v="c">C. 通常直接充当 CPU 的 L1 Cache</button>
+    </div>
+    <div class="feedback">正确答案：B。NAND 是非易失性存储。</div>
+    </div>
+    <div class="q" data-answer="c">
+    <h4>5. 手机参数“12GB + 256GB”更专业的理解是：</h4>
+    <div class="opts">
+    <button class="opt" data-v="a">A. 12GB NAND + 256GB SRAM</button>
+    <button class="opt" data-v="b">B. 12GB ROM + 256GB Cache</button>
+    <button class="opt" data-v="c">C. 约 12GB LPDDR DRAM + 256GB NAND 存储</button>
+    </div>
+    <div class="feedback">正确答案：C。</div>
+    </div>
+    <div class="q" data-answer="a">
+    <h4>6. 独立显卡最适合怎样理解？</h4>
+    <div class="opts">
+    <button class="opt" data-v="a">A. GPU + 显存 + 接口/供电等组成的并行计算子系统</button>
+    <button class="opt" data-v="b">B. 只是显示器的转接器</button>
+    <button class="opt" data-v="c">C. 一块 NAND 存储卡</button>
+    </div>
+    <div class="feedback">正确答案：A。</div>
+    </div>
+    <div class="q" data-answer="b">
+    <h4>7. 关于传统教材 ROM 与手机“512GB ROM”，哪项最准确？</h4>
+    <div class="opts">
+    <button class="opt" data-v="a">A. 二者都是严格意义上不可写的只读存储器</button>
+    <button class="opt" data-v="b">B. 教材 ROM 指 Read-Only Memory；手机“512GB ROM”通常实际是可读写 NAND Flash 存储</button>
+    <button class="opt" data-v="c">C. 手机“512GB ROM”通常是 CPU Cache</button>
+    </div>
+    <div class="feedback">正确答案：B。手机参数中的“ROM”是行业俗称，不应与教材 ROM 直接等同。</div>
+    </div>
+    </div>
+    </section>
+
+    </div>
+    </div>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/components.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公共WiFi安全仿真实验 - 邪恶双子攻击 (Evil Twin)</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/wifi.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw cw-app">
+
+<header class="cw-app__bar">
+  <span class="cw-app__title"><i class="cw-icon" data-lucide="Wifi"></i>公共WiFi安全仿真实验 - 邪恶双子攻击 (Evil Twin)</span>
+  <span class="cw-badge cw-badge--warn">教学仿真</span>
+</header>
+
+<div class="cw-app__body" data-cols="2">
+
+  <!-- ================== 左侧：受害者视角 ================== -->
+  <section class="cw-app__col cw-app__scroll phone-col">
+    <div class="sim-phone">
+      <div class="sim-phone__bar"><i class="cw-icon" data-lucide="Smartphone"></i>目标住客手机</div>
+      <div class="sim-phone__screen">
+
+        <div class="phone-status-bar">
+          <span>11:34 AM</span>
+          <span>4G 85%</span>
+        </div>
+
+        <!-- WLAN 设置列表 -->
+        <div id="wlanSettings">
+          <h3 class="phone-h3">WLAN</h3>
+          <ul class="wifi-list">
+            <li class="wifi-item">
+              <span class="wifi-name"><i class="cw-icon" data-lucide="Lock"></i>Oasis_Hotel_VIP</span>
+              <span class="wifi-signal"><i class="cw-icon" data-lucide="Wifi"></i></span>
+            </li>
+            <!-- 攻击者开启AP后，此项将显示 -->
+            <li class="wifi-item rogue-wifi sim-hidden" id="rogueWifi" onclick="connectRogueWifi()">
+              <span class="wifi-name"><i class="cw-icon" data-lucide="LockKeyhole"></i>Oasis_Hotel_Free (免密)</span>
+              <span class="wifi-signal"><i class="cw-icon" data-lucide="Wifi"></i></span>
+            </li>
+            <li class="wifi-item">
+              <span class="wifi-name"><i class="cw-icon" data-lucide="Lock"></i>Starbucks_WiFi</span>
+              <span class="wifi-signal"><i class="cw-icon" data-lucide="Wifi"></i></span>
+            </li>
+          </ul>
+          <p class="phone-note">请选择网络连接。开放网络存在安全风险。</p>
+        </div>
+
+        <!-- 虚假的 Captive Portal (钓鱼认证页) -->
+        <div id="captivePortal" class="portal-page sim-hidden">
+          <div class="portal-logo">Hotel</div>
+          <h3 class="portal-title">绿洲大酒店 免费WiFi认证</h3>
+          <p class="portal-text">尊敬的宾客，为了提供更高速的网络，请验证您的 VIP 会员身份以连接免费高速 WiFi。</p>
+          <input type="text" id="vipAccount" class="cw-field__input portal-input" placeholder="会员手机号 / 邮箱">
+          <input type="password" id="vipPassword" class="cw-field__input portal-input" placeholder="会员密码">
+          <button type="button" class="cw-btn cw-btn--primary portal-submit" onclick="submitCredentials()">立即认证并上网</button>
+          <p class="portal-terms">点击认证即表示同意本酒店上网服务条款</p>
+        </div>
+
+        <!-- 连接成功画面 -->
+        <div id="connectedScreen" class="portal-page connected-page sim-hidden">
+          <i class="cw-icon connected-page__ico" data-lucide="CircleCheck"></i>
+          <h3 class="portal-title">认证成功</h3>
+          <p class="portal-text">您已连接至互联网，尽情冲浪吧！</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================== 右侧：攻击者视角 ================== -->
+  <section class="cw-app__col cw-app__scroll atk-col">
+
+    <div class="cw-term atk-term">
+      <div class="cw-term__bar">
+        <span class="cw-term__title"><i class="cw-icon" data-lucide="Terminal"></i>攻击者终端 (Kali Linux)</span>
+      </div>
+      <div class="cw-term__body" id="hackerTerminal">
+        <div class="cw-term__line">root@kali:~# 准备就绪，等待启动无线网卡监听模式...</div>
+      </div>
+    </div>
+
+    <div class="atk-controls">
+      <button type="button" class="cw-btn atk-btn" id="btnStartAP" onclick="startEvilTwin()">[1] 启动伪造 AP (Evil Twin)</button>
+      <button type="button" class="cw-btn atk-btn" id="btnExploit" onclick="executePostExploit()" disabled>[2] 利用窃取凭证登录酒店后台</button>
+    </div>
+
+    <!-- 攻击成功后的利用阶段面板 -->
+    <div class="exploit-panel sim-hidden" id="postExploitPanel">
+      <h4 class="exploit-panel__title"><i class="cw-icon" data-lucide="Siren"></i>渗透成功：绿洲酒店后台数据</h4>
+      <p class="exploit-panel__note">已使用受害者凭证成功登录。获取到以下敏感信息：</p>
+      <table class="exploit-table">
+        <tr>
+          <td class="exploit-table__k">历史房单:</td>
+          <td>行政套房 8012 (3晚)</td>
+        </tr>
+        <tr>
+          <td class="exploit-table__k">信用卡尾号:</td>
+          <td class="highlight-danger">**** **** **** 4921</td>
+        </tr>
+        <tr>
+          <td class="exploit-table__k">开票信息:</td>
+          <td>某某科技发展有限公司</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<script src="../../_shared/courseware-kit.js"></script>
+<script src="assets/wifi.js"></script>
+</body>
+</html>

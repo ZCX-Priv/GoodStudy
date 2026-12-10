@@ -1,0 +1,8 @@
+{
+  "name": "8086 基础",
+  "description": "实模式寄存器与寻址方式",
+  "icon": "Cpu",
+  "order": 3,
+  "main": "index.html",
+  "chapters": "auto"
+}

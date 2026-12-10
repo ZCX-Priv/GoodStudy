@@ -1,0 +1,8 @@
+{
+  "name": "内存操作",
+  "description": "寻址与读写指令演练",
+  "icon": "MemoryStick",
+  "order": 9,
+  "main": "index.html",
+  "chapters": "auto"
+}

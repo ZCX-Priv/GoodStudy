@@ -1,0 +1,428 @@
+/* TCP/IP 协议栈课件私有样式
+   通用件来自 _shared/courseware-kit.css；深色面板色值只取 --sim-*（01-tokens §12.3）
+   规范：无硬编码色值、圆角 ≤ --radius-md、不使用 flex 的 gap */
+
+/* ---------- 页壳 ---------- */
+.tcpip__lead {
+  margin-top: 0;
+  margin-bottom: var(--sp-3);
+  max-width: none;
+  font-size: var(--fs-sm);
+}
+
+/* 左控制栏 300px + 右演示区；minmax(0,1fr) 防长十六进制串把列撑破 */
+.tcpip__body {
+  grid-template-columns: 300px minmax(0, 1fr);
+}
+
+.tcpip__panel {
+  padding-right: var(--sp-2);
+}
+
+.tcpip__panel > * + * {
+  margin-top: var(--sp-4);
+}
+
+/* 分节标题：对应原页三个小节标题 */
+.txn-group__title {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--text);
+  padding-bottom: var(--sp-1);
+  margin-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.txn-group__title .cw-icon {
+  margin-right: var(--sp-1);
+  color: var(--text-dim);
+}
+
+/* ---------- 表单 ---------- */
+.tcpip__field + .tcpip__field {
+  margin-top: var(--sp-2);
+}
+
+.tcpip__area {
+  min-height: 60px;
+  height: 60px;
+}
+
+.tcpip__actions {
+  margin-top: var(--sp-3);
+}
+
+.tcpip__actions .cw-btn {
+  display: block;
+  width: 100%;
+}
+
+.tcpip__actions .cw-btn + .cw-btn {
+  margin-top: var(--sp-2);
+}
+
+.cw-btn .cw-icon {
+  margin-right: var(--sp-1);
+}
+
+/* ---------- 进度 / 图例 ---------- */
+.progress-indicator {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text);
+}
+
+.step-counter {
+  display: inline-block;
+  min-width: 22px;
+  height: 22px;
+  line-height: 22px;
+  margin-right: var(--sp-2);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--accent-fg);
+  background-color: var(--accent-fill);
+  border-radius: var(--radius-sm);
+  vertical-align: middle;
+}
+
+.step-counter .cw-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* 图例是一块小监视条：四层色只在深色底上出现（--sim-* 不外溢） */
+.layer-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: var(--sp-1) var(--sp-2);
+  gap: var(--sp-1) var(--sp-2);
+  padding: var(--sp-2);
+  background-color: var(--sim-bg);
+  border: 1px solid var(--sim-line);
+  border-radius: var(--radius);
+}
+
+.legend-item {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--sim-fg);
+}
+
+.legend-color {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: var(--sp-1);
+  border-radius: var(--radius-sm);
+  vertical-align: -1px;
+}
+
+.legend-color--app {
+  background-color: var(--sim-ok);
+}
+
+.legend-color--transport {
+  background-color: var(--sim-fg);
+}
+
+.legend-color--network {
+  background-color: var(--sim-warn);
+}
+
+.legend-color--datalink {
+  background-color: var(--sim-danger);
+}
+
+/* ---------- 协议栈三列 ---------- */
+.protocol-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px minmax(0, 1fr);
+  grid-gap: var(--sp-3);
+  gap: var(--sp-3);
+  align-items: start;
+}
+
+.stack-title {
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--text);
+  padding: var(--sp-1) var(--sp-2);
+  margin-bottom: var(--sp-2);
+  background-color: var(--bg-cat);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.stack-title .cw-icon {
+  margin-right: var(--sp-1);
+  color: var(--text-dim);
+}
+
+/* 层卡片：左侧 3px 状态条表达「未处理 / 处理中 / 已完成」 */
+.layer {
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 3px solid var(--border);
+}
+
+.layer + .layer {
+  margin-top: var(--sp-2);
+}
+
+.layer.active {
+  border-left-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.layer.completed {
+  border-left-color: var(--ok);
+}
+
+.layer-name {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--text);
+}
+
+.layer-description {
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+}
+
+/* 报文检查器：同时挂 .layer-data 与 .cw-term，覆盖成块级滚动区，
+   JS 里 10 处 innerHTML 赋值一行都不用改 */
+.layer-data {
+  display: block;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+/* ---------- 十六进制输出（类名由 JS 拼出，原样保留） ---------- */
+.hex-display {
+  margin-top: var(--sp-2);
+}
+
+.hex-section {
+  margin: var(--sp-1) 0;
+}
+
+.hex-label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: var(--lh-normal);
+  color: var(--sim-fg);
+  margin-bottom: 2px;
+}
+
+.hex-bytes {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+}
+
+.hex-app {
+  color: var(--sim-ok);
+}
+
+.hex-transport {
+  color: var(--sim-fg);
+}
+
+.hex-network {
+  color: var(--sim-warn);
+}
+
+.hex-datalink {
+  color: var(--sim-danger);
+}
+
+.hex-offset {
+  margin-right: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--sim-dim);
+}
+
+.hex-ascii {
+  margin-left: var(--sp-2);
+  color: var(--sim-dim);
+}
+
+/* ---------- 层数据块（深色检查器内的分块） ---------- */
+.app-layer-content,
+.transport-layer-content,
+.network-layer-content,
+.datalink-layer-content,
+.processed-content,
+.current-processing,
+.unprocessed-content {
+  padding: var(--sp-1) var(--sp-2);
+  margin: 2px 0;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  background-color: var(--sim-panel);
+  border-left: 3px solid var(--sim-line);
+  border-radius: var(--radius-sm);
+}
+
+.app-layer-content {
+  border-left-color: var(--sim-ok);
+  color: var(--sim-ok);
+}
+
+.transport-layer-content {
+  border-left-color: var(--sim-fg);
+  color: var(--sim-fg);
+}
+
+.network-layer-content {
+  border-left-color: var(--sim-warn);
+  color: var(--sim-warn);
+}
+
+.datalink-layer-content {
+  border-left-color: var(--sim-danger);
+  color: var(--sim-danger);
+}
+
+.processed-content {
+  border-left-color: var(--sim-ok);
+  color: var(--sim-ok);
+}
+
+.current-processing {
+  border-left-color: var(--sim-warn);
+  color: var(--sim-warn);
+}
+
+.unprocessed-content {
+  border-left-color: var(--sim-line);
+  color: var(--sim-dim);
+}
+
+/* 原内联样式的三处替代 */
+.txn-up {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--sim-ok);
+}
+
+.txn-appdata {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.txn-final {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--sim-dim);
+}
+
+/* ---------- 中间网络列 ---------- */
+.network-simulation {
+  display: grid;
+  grid-gap: var(--sp-2);
+  gap: var(--sp-2);
+  align-content: start;
+}
+
+.network-status {
+  padding: var(--sp-2);
+  text-align: center;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-dim);
+  background-color: var(--bg-cat);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.physical-layer,
+.packet-info {
+  max-height: none;
+}
+
+/* #physicalData 用 textContent 写入，靠 pre-line 保留换行 */
+.physical-data {
+  white-space: pre-line;
+  word-break: break-all;
+}
+
+.physical-note {
+  padding: 0 var(--sp-3) var(--sp-2);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--sim-dim);
+}
+
+.transmission-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-2) 0;
+  color: var(--accent);
+}
+
+.transmission-arrow .cw-icon {
+  margin: 0 var(--sp-1);
+}
+
+.transmission-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+
+.header-section {
+  padding: var(--sp-1) var(--sp-2);
+  margin: 2px 0;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--sim-fg);
+  border-left: 3px solid var(--sim-line);
+}
+
+/* ---------- 底部状态条 ---------- */
+.tcpip__status {
+  flex-shrink: 0;
+  max-height: none;
+  margin-top: var(--sp-3);
+}
+
+.tcpip__status-body {
+  padding: var(--sp-1) var(--sp-3);
+  text-align: center;
+  font-family: var(--font);
+  font-size: var(--fs-sm);
+  color: var(--sim-fg);
+}
+
+/* 显示切换统一走类（HTML 初始态与 JS 写回都只操作 class） */
+.is-hidden {
+  display: none;
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 1100px) {
+  .tcpip__body {
+    grid-template-columns: 1fr;
+  }
+
+  .protocol-stack {
+    grid-template-columns: 1fr;
+  }
+
+  .tcpip__panel {
+    padding-right: 0;
+  }
+}

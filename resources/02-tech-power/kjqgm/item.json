@@ -1,0 +1,8 @@
+{
+  "name": "科技强国",
+  "description": "国防现代化与核心技术攻关",
+  "icon": "Rocket",
+  "order": 1,
+  "main": "index.html",
+  "chapters": "auto"
+}

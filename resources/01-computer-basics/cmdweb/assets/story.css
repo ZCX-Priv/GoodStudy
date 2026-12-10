@@ -1,0 +1,208 @@
+/* story.css —— 由 scripts/restyle-css.ts 从原站样式令牌化生成
+   令牌来源：resources/_shared/courseware-kit.css（docs/01-tokens.md）
+   已清：backdrop-filter / color-scheme / scrollbar-width / aspect-ratio / inset / 渐变 / 大圆角
+   注意：flex 容器的 gap 已删除，对应容器需改为 grid（见脚本报告）*/
+
+#storyOutput {
+  flex:1;
+  overflow-y:auto;
+  padding:var(--sp-3) var(--sp-4);
+  font-family:var(--mono);
+  font-size:var(--fs-sm);
+  line-height:1.55;
+  position:relative;
+}
+.story-line {
+  color:var(--accent);
+}
+#storyCursor {
+  position:absolute;
+  width: 0.62em;
+  min-height: 1.1em;
+  background:var(--accent);
+  opacity:1;
+  pointer-events:none;
+  z-index:5;
+  animation:cursor-blink 1.06s steps(1) infinite;
+}
+#storyCursor.hidden {
+  display:none;
+}
+#clueBoard {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-height: 0;
+}
+.story-student {
+  flex:none;
+  margin:0 var(--sp-4) var(--sp-2);
+  padding:var(--sp-1) var(--sp-2);
+  background:rgba(78, 201, 176, 0.1);
+  border:1px solid var(--accent-dim);
+  border-radius:var(--radius);
+  color:var(--accent);
+  font-size:var(--fs-sm);
+  font-weight:700;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#fragmentList {
+  flex:none;
+  padding:var(--sp-3) var(--sp-3);
+}
+.fragment {
+  padding:var(--sp-2) var(--sp-3);
+  margin-bottom:var(--sp-2);
+  border-radius:var(--radius-md);
+  border:1px dashed var(--border);
+  color:var(--text-dim);
+  font-size:var(--fs-sm);
+}
+.fragment.lit {
+  border:1px solid var(--accent-dim);
+  background:rgba(78, 201, 176, 0.08);
+  color:var(--accent);
+  font-weight:700;
+}
+#clueHint {
+  flex:none;
+  margin-top:auto;
+  padding:var(--sp-3) var(--sp-3);
+  font-size:var(--fs-xs);
+  line-height:1.8;
+  color:var(--text-dim);
+  border-top:1px solid var(--border);
+}
+body.story-mode #stepBadge,
+body.story-mode #progressBar,
+body.story-mode #btnStartLevel,
+body.story-mode #btnResetLevel,
+body.story-mode #guideText,
+body.story-mode #studentIdBar,
+body.story-mode #treePanel,
+body.story-mode #vtreePanel,
+body.story-mode .col-handle[data-handle="1"],
+body.story-mode .col-handle[data-handle="2"] {
+  display:none !important;
+}
+#storyCertificate {
+  position:fixed;
+  top:0;
+  right:0;
+  bottom:0;
+  left:0;
+  background:rgba(10, 12, 18, 0.75);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:100;
+}
+.cert-box {
+  text-align:center;
+  padding:var(--sp-7) var(--sp-8);
+  background:var(--panel);
+  border:1px solid var(--accent);
+  border-radius:var(--radius-pill);
+  box-shadow:var(--shadow-1);
+}
+.cert-title {
+  font-size:calc(var(--fs-2xl) * 1.5);
+  font-weight:800;
+  color:var(--accent);
+  margin-bottom:var(--sp-2);
+}
+.cert-sub {
+  font-size:var(--fs-md);
+  color:var(--text);
+  margin-bottom:var(--sp-4);
+}
+.cert-meta {
+  font-family:var(--mono);
+  font-size:var(--fs-md);
+  line-height:2;
+  color:var(--text-dim);
+  margin-bottom:var(--sp-5);
+}
+#certButtons {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+#btnStoryRestart {
+  border:1px solid var(--accent);
+  background:transparent;
+  color:var(--accent);
+  font-size:var(--fs-md);
+  font-weight:700;
+  padding:var(--sp-2) var(--sp-5);
+  border-radius:var(--radius-md);
+  cursor:pointer;
+  transition:background 0.15s;
+}
+#btnStoryRestart:hover {
+  background:rgba(78, 201, 176, 0.12);
+}
+#certBack {
+  border:none;
+  background:transparent;
+  color:var(--text-dim);
+  font-size:var(--fs-sm);
+  cursor:pointer;
+}
+#certBack:hover {
+  color:var(--accent);
+}
+#finalButtons {
+  margin-top:var(--sp-6);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+#btnStory {
+  border:1px solid var(--accent);
+  background:transparent;
+  color:var(--accent);
+  font-size:var(--fs-md);
+  font-weight:700;
+  padding:var(--sp-3) var(--sp-5);
+  border-radius:var(--radius-md);
+  cursor:pointer;
+  text-decoration:none;
+  transition:background 0.15s;
+}
+#btnStory:hover {
+  background:rgba(78, 201, 176, 0.12);
+}
+
+/* ---------- flex gap 兼容层（原 flex gap 改为子项 margin） ---------- */
+#certButtons > * {
+  margin-right: var(--sp-4);
+}
+
+#certButtons > *:last-child {
+  margin-right: 0;
+}
+
+#finalButtons > * {
+  margin-right: var(--sp-3);
+}
+
+#finalButtons > *:last-child {
+  margin-right: 0;
+}
+
+/* ---------- 应用型全屏壳（build-app-page.ts 追写） ---------- */
+/* 应用型课件是全屏工具，不套 .cw-page 的 1080px 容器 */
+body.cw-app {
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 整屏容器内部自己滚，页面本身不出现第二根滚动条 */
+.cw-app .app,
+.cw-app #app,
+.cw-app #mainGrid {
+  min-height: 0;
+}

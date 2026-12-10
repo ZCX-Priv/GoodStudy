@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网络安全入门 - 从国家到个人的安全挑战</title>
+<link rel="stylesheet" href="../../_shared/courseware-kit.css">
+<link rel="stylesheet" href="assets/cybersec.css">
+<script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
+</head>
+<body class="cw">
+<div class="cw-page">
+
+  <header class="cw-head">
+    <ol class="cw-crumbs">
+      <li class="cw-crumbs__item">网络安全</li>
+      <li class="cw-crumbs__item cw-crumbs__item--current">共 5 章</li>
+    </ol>
+    <h1 class="cw-title">网络安全：从国家到个人的数字防线</h1>
+    <p class="cw-lead">了解我们面临的数字安全挑战，掌握保护自己和国家网络空间安全的知识与技能</p>
+    <div class="cw-row">
+      <a class="cw-btn cw-btn--primary" href="#national">开始探索</a>
+      <a class="cw-btn" href="#resources">学习资源</a>
+    </div>
+  </header>
+
+  <main class="cw-body">
+
+    <section class="cw-chapter" id="national" data-title="国家网络安全挑战" data-desc="随着数字化进程加速，国家网络空间安全已成为国家安全的重要组成部分">
+      <span class="cw-chapter__index">第 1 章 / 共 5 章</span>
+      <h2 class="cw-chapter__title">国家网络安全挑战<span class="cw-badge cw-badge--accent">国家层面</span></h2>
+      <p class="cw-chapter__desc">随着数字化进程加速，国家网络空间安全已成为国家安全的重要组成部分</p>
+
+      <div class="cw-chapter__body">
+        <h3>关键基础设施面临的威胁</h3>
+        <p class="cw-prose">能源、交通、金融、通信等关键基础设施越来越依赖网络技术，同时也面临着前所未有的安全挑战。</p>
+
+        <div class="cw-grid cw-grid--3">
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Server"></i>APT攻击</h3></div>
+            <div class="cw-card__body"><p class="cw-prose">高级持续性威胁(APT)针对政府和关键基础设施的攻击日益复杂</p></div>
+          </section>
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Globe"></i>网络战威胁</h3></div>
+            <div class="cw-card__body"><p class="cw-prose">国家级黑客组织的网络战能力不断提升，对国家安全构成严重威胁</p></div>
+          </section>
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Database"></i>数据泄露</h3></div>
+            <div class="cw-card__body"><p class="cw-prose">敏感国家数据和公民个人信息泄露事件频发</p></div>
+          </section>
+        </div>
+
+        <p class="cw-faint">数据来源：国家互联网应急中心(CNCERT) 2023年中国互联网网络安全报告</p>
+
+        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title">国家网络安全威胁统计</h3></div>
+          <div class="cw-card__body">
+            <div class="ci-stack">
+              <div class="cw-meter">
+                <div class="cw-meter__head"><span class="cw-meter__label">APT攻击</span><span class="cw-meter__value">680起</span></div>
+                <div class="cw-meter__track"><div class="cw-meter__bar" style="--v:68%"></div></div>
+              </div>
+              <div class="cw-meter">
+                <div class="cw-meter__head"><span class="cw-meter__label">钓鱼邮件</span><span class="cw-meter__value">1850起</span></div>
+                <div class="cw-meter__track"><div class="cw-meter__bar" style="--v:85%"></div></div>
+              </div>
+              <div class="cw-meter">
+                <div class="cw-meter__head"><span class="cw-meter__label">勒索软件</span><span class="cw-meter__value">520起</span></div>
+                <div class="cw-meter__track"><div class="cw-meter__bar" style="--v:52%"></div></div>
+              </div>
+              <div class="cw-meter">
+                <div class="cw-meter__head"><span class="cw-meter__label">数据泄露</span><span class="cw-meter__value">1050起</span></div>
+                <div class="cw-meter__track"><div class="cw-meter__bar" style="--v:75%"></div></div>
+              </div>
+              <div class="cw-meter">
+                <div class="cw-meter__head"><span class="cw-meter__label">DDoS攻击</span><span class="cw-meter__value">730起</span></div>
+                <div class="cw-meter__track"><div class="cw-meter__bar" style="--v:70%"></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <h3>2023年国家网络安全重要数据</h3>
+        <div class="cw-grid cw-grid--3">
+          <div class="cw-kpi">
+            <span class="cw-kpi__label">监测到的恶意程序样本数量</span>
+            <span class="cw-kpi__value">3,458万</span>
+          </div>
+          <div class="cw-kpi">
+            <span class="cw-kpi__label">针对我国重要网站的仿冒事件</span>
+            <span class="cw-kpi__value">1,562起</span>
+          </div>
+          <div class="cw-kpi">
+            <span class="cw-kpi__label">漏洞可被利用的修复率</span>
+            <span class="cw-kpi__value">89.7%</span>
+          </div>
+        </div>
+        <p class="cw-faint">数据来源：国家互联网应急中心(CNCERT) 2023年度报告</p>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="personal" data-title="个人网络安全威胁" data-desc="每个人都是网络安全的第一责任人，了解常见威胁是保护自己的第一步">
+      <span class="cw-chapter__index">第 2 章 / 共 5 章</span>
+      <h2 class="cw-chapter__title">个人网络安全威胁<span class="cw-badge cw-badge--accent">个人层面</span></h2>
+      <p class="cw-chapter__desc">每个人都是网络安全的第一责任人，了解常见威胁是保护自己的第一步</p>
+
+      <div class="cw-chapter__body">
+        <div class="cw-grid cw-grid--3">
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="MessageSquare"></i>钓鱼攻击</h3></div>
+            <div class="cw-card__body">
+              <p class="cw-prose">伪装成可信来源的电子邮件或消息，诱导用户泄露敏感信息或点击恶意链接</p>
+              <ul class="ci-list">
+                <li><i class="cw-icon" data-lucide="Lightbulb"></i>2023年约有78%的网络攻击始于钓鱼邮件</li>
+                <li><i class="cw-icon" data-lucide="TriangleAlert"></i>平均每11封邮件中就有1封是钓鱼邮件</li>
+              </ul>
+            </div>
+          </section>
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Key"></i>密码破解</h3></div>
+            <div class="cw-card__body">
+              <p class="cw-prose">攻击者使用暴力破解、字典攻击等方式获取用户账户密码</p>
+              <ul class="ci-list">
+                <li><i class="cw-icon" data-lucide="Lightbulb"></i>超过60%的用户在多个网站使用相同密码</li>
+                <li><i class="cw-icon" data-lucide="TriangleAlert"></i>弱密码平均可在不到1秒内被破解</li>
+              </ul>
+            </div>
+          </section>
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Bug"></i>恶意软件</h3></div>
+            <div class="cw-card__body">
+              <p class="cw-prose">包括病毒、木马、勒索软件等，通过各种渠道感染用户设备</p>
+              <ul class="ci-list">
+                <li><i class="cw-icon" data-lucide="Lightbulb"></i>勒索软件攻击造成的平均损失超过15万美元</li>
+                <li><i class="cw-icon" data-lucide="TriangleAlert"></i>2023年勒索软件攻击增长了150%</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <section class="cw-card">
+          <div class="cw-card__head"><h3 class="cw-card__title">个人网络安全现状调查</h3></div>
+          <div class="cw-card__body">
+            <div class="cw-grid cw-grid--2">
+              <div>
+                <h4 class="ci-block-title">用户安全习惯占比</h4>
+                <div class="cw-grid cw-grid--2">
+                  <div class="cw-kpi">
+                    <span class="cw-kpi__label">已启用双因素认证</span>
+                    <span class="cw-kpi__value">28%</span>
+                  </div>
+                  <div class="cw-kpi">
+                    <span class="cw-kpi__label">使用强密码</span>
+                    <span class="cw-kpi__value">45%</span>
+                  </div>
+                  <div class="cw-kpi">
+                    <span class="cw-kpi__label">定期更新软件</span>
+                    <span class="cw-kpi__value">62%</span>
+                  </div>
+                  <div class="cw-kpi">
+                    <span class="cw-kpi__label">使用安全工具</span>
+                    <span class="cw-kpi__value">38%</span>
+                  </div>
+                  <div class="cw-kpi">
+                    <span class="cw-kpi__label">定期备份数据</span>
+                    <span class="cw-kpi__value">31%</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <ul class="cw-list-disc">
+                  <li><strong>56%</strong> 的用户从未更改过初始密码</li>
+                  <li><strong>72%</strong> 的用户没有启用双因素认证</li>
+                  <li><strong>41%</strong> 的用户曾点击过可疑链接</li>
+                  <li><strong>68%</strong> 的用户担心个人信息泄露</li>
+                  <li><strong>34%</strong> 的用户不知道如何识别钓鱼邮件</li>
+                </ul>
+                <p class="cw-faint ci-footnote">数据来源：2023年中国互联网络发展状况统计报告 - 中国互联网络信息中心(CNNIC)</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="threats" data-title="主要网络安全威胁类型" data-desc="了解常见的网络安全威胁类型，提高安全意识和防范能力">
+      <span class="cw-chapter__index">第 3 章 / 共 5 章</span>
+      <h2 class="cw-chapter__title">主要网络安全威胁类型<span class="cw-badge cw-badge--accent">威胁分析</span></h2>
+      <p class="cw-chapter__desc">了解常见的网络安全威胁类型，提高安全意识和防范能力</p>
+
+      <div class="cw-chapter__body">
+        <div class="cw-grid cw-grid--2">
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Laptop"></i>勒索软件</h3></div>
+            <div class="cw-card__body">
+              <p class="cw-prose">勒索软件通过加密用户文件，要求支付赎金才能恢复数据。近年来，勒索软件攻击的频率和复杂性显著增加，给个人和组织带来了巨大损失。</p>
+              <div class="cw-callout">
+                <strong class="cw-callout__title">典型案例：WannaCry</strong>
+                <p>2017年爆发的WannaCry勒索软件攻击影响了全球150多个国家的超过30万台计算机，造成了数十亿美元的损失。</p>
+              </div>
+            </div>
+          </section>
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Users"></i>社会工程学攻击</h3></div>
+            <div class="cw-card__body">
+              <p class="cw-prose">社会工程学攻击利用人类心理弱点，通过欺骗、诱导等手段获取敏感信息或访问权限。这类攻击往往难以通过技术手段完全防范。</p>
+              <div class="cw-callout">
+                <strong class="cw-callout__title">常见形式</strong>
+                <ul class="cw-list-disc">
+                  <li>假冒IT支持人员要求提供密码</li>
+                  <li>通过社交媒体收集个人信息进行精准诈骗</li>
+                  <li>制造紧急情况诱导快速决策</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Wifi"></i>无线网络攻击</h3></div>
+            <div class="cw-card__body">
+              <p class="cw-prose">不安全的无线网络容易成为攻击者的目标，包括中间人攻击、WiFi钓鱼等。公共WiFi网络尤其危险，可能导致数据窃听和身份盗窃。</p>
+              <div class="cw-callout">
+                <strong class="cw-callout__title">风险提示</strong>
+                <p>研究表明，超过50%的公共WiFi网络缺乏基本安全保护，容易被攻击者利用来拦截用户数据传输。</p>
+              </div>
+            </div>
+          </section>
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Terminal"></i>供应链攻击</h3></div>
+            <div class="cw-card__body">
+              <p class="cw-prose">供应链攻击通过攻击软件供应商或硬件制造商，在产品中植入恶意代码，从而影响所有使用该产品的用户。这类攻击隐蔽性强，影响范围广。</p>
+              <div class="cw-callout">
+                <strong class="cw-callout__title">重要案例</strong>
+                <p>2020年的SolarWinds供应链攻击影响了多个政府机构和企业，攻击者通过在软件更新中植入后门，获取了敏感信息访问权限。</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="solutions" data-title="实用网络安全防护措施" data-desc="采取有效的防护措施，保护个人和组织的网络安全">
+      <span class="cw-chapter__index">第 4 章 / 共 5 章</span>
+      <h2 class="cw-chapter__title">实用网络安全防护措施<span class="cw-badge cw-badge--accent">防护指南</span></h2>
+      <p class="cw-chapter__desc">采取有效的防护措施，保护个人和组织的网络安全</p>
+
+      <div class="cw-chapter__body">
+        <div class="cw-grid cw-grid--2">
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title">个人防护措施</h3></div>
+            <div class="cw-card__body">
+              <ul class="ci-list">
+                <li><i class="cw-icon" data-lucide="CircleCheck"></i><div><strong>使用强密码和密码管理器</strong><p>创建包含大小写字母、数字和特殊字符的复杂密码，不同网站使用不同密码，并考虑使用密码管理器。</p></div></li>
+                <li><i class="cw-icon" data-lucide="CircleCheck"></i><div><strong>启用双因素认证(2FA)</strong><p>在所有重要账户上启用双因素认证，即使密码泄露，也能提供额外的安全保障。</p></div></li>
+                <li><i class="cw-icon" data-lucide="CircleCheck"></i><div><strong>定期更新软件和系统</strong><p>及时安装操作系统、应用程序和安全软件的更新，修补已知漏洞。</p></div></li>
+                <li><i class="cw-icon" data-lucide="CircleCheck"></i><div><strong>谨慎对待可疑邮件和链接</strong><p>不要点击来源不明的邮件附件或链接，仔细检查发件人地址和邮件内容。</p></div></li>
+                <li><i class="cw-icon" data-lucide="CircleCheck"></i><div><strong>使用安全的网络连接</strong><p>避免使用不安全的公共WiFi，或使用虚拟专用网络(VPN)进行加密连接。</p></div></li>
+              </ul>
+            </div>
+          </section>
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title">组织防护措施</h3></div>
+            <div class="cw-card__body">
+              <ul class="ci-list">
+                <li><i class="cw-icon" data-lucide="CircleCheck"></i><div><strong>建立完善的安全策略</strong><p>制定全面的网络安全策略，包括访问控制、数据保护、事件响应等方面。</p></div></li>
+                <li><i class="cw-icon" data-lucide="CircleCheck"></i><div><strong>实施网络分段</strong><p>将网络划分为不同区域，限制敏感数据的访问权限，减少攻击面。</p></div></li>
+                <li><i class="cw-icon" data-lucide="CircleCheck"></i><div><strong>部署安全监控系统</strong><p>使用入侵检测系统(IDS)、入侵防御系统(IPS)等工具，实时监控网络活动。</p></div></li>
+                <li><i class="cw-icon" data-lucide="CircleCheck"></i><div><strong>定期进行安全培训</strong><p>对员工进行网络安全意识培训，提高识别和应对安全威胁的能力。</p></div></li>
+                <li><i class="cw-icon" data-lucide="CircleCheck"></i><div><strong>建立灾难恢复计划</strong><p>制定数据备份和恢复策略，确保在发生安全事件时能够快速恢复业务。</p></div></li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <h3>安全最佳实践</h3>
+        <p class="cw-prose">网络安全是一个持续的过程，需要不断更新知识和技能。以下是一些额外的安全建议：</p>
+        <div class="cw-grid cw-grid--3">
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Shield"></i>定期安全评估</h3></div>
+            <div class="cw-card__body"><p class="cw-prose">定期进行安全漏洞扫描和渗透测试，及时发现和修复安全问题。</p></div>
+          </section>
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="BookOpen"></i>持续学习</h3></div>
+            <div class="cw-card__body"><p class="cw-prose">关注最新的网络安全趋势和威胁情报，不断更新安全知识。</p></div>
+          </section>
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Users"></i>合作共享</h3></div>
+            <div class="cw-card__body"><p class="cw-prose">参与安全社区，共享威胁情报和最佳实践，共同应对网络安全挑战。</p></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-chapter" id="resources" data-title="网络安全学习资源" data-desc="推荐的网络安全学习资源，帮助你提升网络安全知识和技能">
+      <span class="cw-chapter__index">第 5 章 / 共 5 章</span>
+      <h2 class="cw-chapter__title">网络安全学习资源<span class="cw-badge cw-badge--accent">学习路径</span></h2>
+      <p class="cw-chapter__desc">推荐的网络安全学习资源，帮助你提升网络安全知识和技能</p>
+
+      <div class="cw-chapter__body">
+        <div class="cw-grid cw-grid--2">
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="BookOpen"></i>入门资源</h3></div>
+            <div class="cw-card__body">
+              <p class="cw-prose">适合网络安全初学者的基础课程和资源，帮助你建立安全基础知识框架</p>
+              <ul class="ci-list">
+                <li><i class="cw-icon" data-lucide="BookOpen"></i>《网络空间安全导论》- 清华大学出版社</li>
+                <li><i class="cw-icon" data-lucide="BookOpen"></i>B站相关视频</li>
+                <li><i class="cw-icon" data-lucide="Play"></i><a href="https://www.icourse163.org/" target="_blank">中国大学MOOC - 网络安全相关课程</a></li>
+                <li><i class="cw-icon" data-lucide="Link"></i><a href="https://www.cert.org.cn/" target="_blank">国家计算机网络应急技术处理协调中心(CNCERT)</a></li>
+              </ul>
+            </div>
+          </section>
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="Network"></i>进阶资源</h3></div>
+            <div class="cw-card__body">
+              <p class="cw-prose">适合有一定基础的学习者，深入了解网络安全技术和实践</p>
+              <ul class="ci-list">
+                <li><i class="cw-icon" data-lucide="Link"></i><a href="https://www.nssctf.cn/" target="_blank">NSSCTF平台</a></li>
+                <li><i class="cw-icon" data-lucide="Link"></i><a href="https://www.ichunqiu.com/" target="_blank">i春秋</a></li>
+                <li><i class="cw-icon" data-lucide="BookOpen"></i>《Web应用安全权威指南》- OWASP</li>
+                <li><i class="cw-icon" data-lucide="BookOpen"></i>《网络安全态势感知》- 国防工业出版社</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <h3>网络安全相关考试认证</h3>
+        <div class="cw-grid cw-grid--3">
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="ShieldCheck"></i>NISP</h3></div>
+            <div class="cw-card__body"><p class="cw-prose">国家信息安全水平考试</p></div>
+          </section>
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="ShieldCheck"></i>CISSP</h3></div>
+            <div class="cw-card__body"><p class="cw-prose">信息系统安全认证专家</p></div>
+          </section>
+          <section class="cw-card">
+            <div class="cw-card__head"><h3 class="cw-card__title"><i class="cw-icon" data-lucide="ShieldCheck"></i>OSCP</h3></div>
+            <div class="cw-card__body"><p class="cw-prose">渗透测试认证专家</p></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+<script src="../../_shared/courseware-kit.js"></script>
+</body>
+</html>
