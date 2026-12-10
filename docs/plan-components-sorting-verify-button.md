@@ -3,7 +3,7 @@
 > 状态：已执行（2026-12-08）· 执行记录见文末
 > 目标仓库：`C:\Users\赵晨旭\Desktop\GoodStudy`
 > 目标课件：`resources/01-computer-basics/computer_components_sorting/`
-> 关联：`docs/04-courseware-page.md`、`docs/05-chrome80.md`、`scripts/check-computer-basics.ts`
+> 关联：`docs/04-courseware-page.md`、`docs/05-chrome60.md`、`scripts/check-computer-basics.ts`
 
 ## 一、任务摘要
 
@@ -212,7 +212,7 @@ bun scripts/check-computer-basics.ts --quiet
 - 按钮与结果样式：`assets/sorting.css:50-82`、`:247-265`
 - 合规检查：`scripts/check-computer-basics.ts:110-120`（`readIconWhitelist`）
 - 图标白名单：`src/lib/icons.tsx:16-39`
-- 兼容约束：`docs/05-chrome80.md` §2
+- 兼容约束：`docs/05-chrome60.md` §2
 
 ## 九、执行记录（2026-12-08）
 

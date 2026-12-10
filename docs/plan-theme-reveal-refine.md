@@ -62,7 +62,7 @@
 
 **关键约束（来自本仓库文档，不是我的猜测）**
 
-- Chrome 80 无 `startViewTransition`、无 `:is/:where`、无 `inset`、无 flex `gap`、无 `:focus-visible`、禁 `backdrop-filter`（`docs/05-chrome80.md:10-19`）。
+- Chrome 80 无 `startViewTransition`、无 `:is/:where`、无 `inset`、无 flex `gap`、无 `:focus-visible`、禁 `backdrop-filter`（`docs/05-chrome60.md:10-19`）。
 - `clip-path: circle()` 插值 Chrome 55+ 可用，**但走重绘不是合成层**；`plan-loading-theme-fix.md:251` 明确记了「Win7 无 GPU 加速时可能掉到 30fps」。
 - 只动 `transform` / `opacity` 是动效纪律，`will-change` 只在动画期间加、结束即撤（`docs/01-tokens.md:177-182`）。
 - 时长令牌 `--dur-4: 420ms` 就是给「昼夜切换的圆形扩散」用的（`docs/01-tokens.md:173`、`tokens.css:49`）。
@@ -82,7 +82,7 @@
 | `src/styles/tokens.css` | 增 1 个令牌 | `--ease-reveal: ease-in-out` |
 | `resources/_shared/courseware-kit.css` | 增 1 个令牌 | 与上同值（令牌表要求两边逐项一致，课件侧不使用该令牌） |
 | `docs/01-tokens.md` | 改 §9 | 登记 `--ease-reveal` 与揭示用 `--dur-4` |
-| `docs/05-chrome80.md` | 增 1 条 | 记「View Transitions 分支在 Chrome 80 不生效，走 Legacy 回退」 |
+| `docs/05-chrome60.md` | 增 1 条 | 记「View Transitions 分支在 Chrome 80 不生效，走 Legacy 回退」 |
 | `src/components/Sidebar.tsx` | 增 1 个属性 | 主题按钮加 `data-theme-toggle`，供非点击路径取原点（可选） |
 | `docs/plan-theme-reveal-refine.md` | 本文 | — |
 
@@ -96,7 +96,7 @@
 
 1. `tokens.css` 与 `courseware-kit.css` 同期新增 `--ease-reveal: ease-in-out;`（放在 `--dur-4` 之后）。
 2. `docs/01-tokens.md` §9 增一行：`--ease-reveal` = 圆形揭示专用缓动，与 `--dur-4` 配对；说明「与 SignalTV 的 `ease-in-out` 同值，起收都软」。
-3. `docs/05-chrome80.md` 增一条：View Transitions 是 Chrome 111+，Chrome 80 走 Legacy 分支（代码内有能力判断，不需要 polyfill）。
+3. `docs/05-chrome60.md` 增一条：View Transitions 是 Chrome 111+，Chrome 80 走 Legacy 分支（代码内有能力判断，不需要 polyfill）。
 
 **为什么**：本仓库的硬规矩是「先改 docs/01-tokens.md，再同步两个 CSS」（`courseware-kit.css:6`）。令牌先落地，后续代码只引用不写字面量。
 
@@ -239,7 +239,7 @@ Chrome 80 真机没法跑 VT 分支，本地 Chrome 145 又默认会走 VT —�
 |---|---|---|---|
 | A1 | 双分支：VT 优先，Legacy 回退（用户明确要求「chrome80+ 正常换色，chrome100+ 再复刻效果」） | 用户答复 | 单一 Legacy 路径会永久放弃现代浏览器的完整观感 |
 | A2 | Legacy 保留「对 `.layout` 做 clip-path + 舞台旧底色块占位」 | 用户选择「复刻现状」 | 见 A3/A4 |
-| A3 | 不改成「遮罩旧快照（mask）+ 实时外壳」架构 | 该架构能让舞台全程不空，但要引入 `-webkit-mask-image` 逐帧重写，本仓库文档未登记其可用性（`05-chrome80.md:3-4` 明确「不在禁用表 ≠ 可用」） | 用户已选现状复刻；不想为未登记特性赌 Win7 |
+| A3 | 不改成「遮罩旧快照（mask）+ 实时外壳」架构 | 该架构能让舞台全程不空，但要引入 `-webkit-mask-image` 逐帧重写，本仓库文档未登记其可用性（`05-chrome60.md:3-4` 明确「不在禁用表 ≠ 可用」） | 用户已选现状复刻；不想为未登记特性赌 Win7 |
 | A4 | 不引入「旧色薄纱（dip to color）」盖住舞台换色 | 多一层全舞台覆盖，且必须实机确认不显「闪一下」；用户未选 | 观感上限更高，但风险与成本不在本次范围 |
 | A5 | 时长 420ms（`--dur-4`）+ `ease-in-out`（新增 `--ease-reveal`） | 用户选择；420 是文档写定的令牌值，不新增时长令牌 | 500ms 需改令牌并同步三处 + 文档，收益只是「完全一样」 |
 | A6 | 揭示期间**关闭**宿主全站颜色过渡（`is-theme-snap`） | 用户选择；消除圆内「颜色停在半途」的撕裂 | 保留过渡会出现 120–260ms 的半途色，与 VT 的快照语义矛盾 |
@@ -272,7 +272,7 @@ Chrome 80 真机没法跑 VT 分支，本地 Chrome 145 又默认会走 VT —�
 
 - SignalTV 复刻源：`C:\Users\赵晨旭\Desktop\SignalTV-main\src\lib\themeTransition.ts`（1–75 行）、`src\index.css`（394–419 行）、`src\store\useStore.ts`（797–818、951–965 行）、`src\components\SettingsPanel.tsx`（194–207 行）、`index.html`（195–230 行）。
 - 本项目现有实现：`src\lib\themeSweep.ts`、`src\hooks\useTheme.ts`。
-- 约束文档：`docs\05-chrome80.md`、`docs\01-tokens.md`（§9 动效）、`docs\02-layout.md`、`docs\skill\design-system\SKILL.md`。
+- 约束文档：`docs\05-chrome60.md`、`docs\01-tokens.md`（§9 动效）、`docs\02-layout.md`、`docs\skill\design-system\SKILL.md`。
 - 历史决策：`docs\plan-loading-theme-fix.md`（clip-path 方案取舍与 30fps 风险，86–90、251、296 行）、`docs\plan-perf-and-microanim.md`（433、245–246 行）。
 - 样式事实：`src\styles\app.css`（2–28、331–340、445–478、690–704、849–868）、`src\styles\tokens.css`（46–51）、`resources\_shared\courseware-kit.css`（154–164）、`resources\_shared\theme-boot.js`。
 
@@ -289,7 +289,7 @@ Chrome 80 真机没法跑 VT 分支，本地 Chrome 145 又默认会走 VT —�
 | `src/styles/app.css` | `html.is-theme-snap .layout *` 过渡抑制、`.theme-snap` 快照层、`.theme-snap *` 动画/过渡归零、`::view-transition-*` 三组规则；`.veil--off` 补 `opacity: 0` 基态 |
 | `src/styles/tokens.css` / `resources/_shared/courseware-kit.css` | 各增 `--ease-reveal: ease-in-out` |
 | `docs/01-tokens.md` | §1 补 `--ease-*` 命名；§9 补 `--ease-reveal` 行 + 与 `--dur-4` 成对说明 +「为什么不是 `--ease-out`」 |
-| `docs/05-chrome80.md` | §1 禁用表补 `::view-transition-*` / `startViewTransition()`；新增 §1.1「昼夜圆形揭示的双分支」 |
+| `docs/05-chrome60.md` | §1 禁用表补 `::view-transition-*` / `startViewTransition()`；新增 §1.1「昼夜圆形揭示的双分支」 |
 | `src/components/Sidebar.tsx` | 主题按钮加 `data-theme-toggle`（供课件回传主题时取圆心） |
 
 ### 9.2 与计划的 4 处偏差（都有理由，非妥协）
@@ -357,6 +357,6 @@ Win7 + Chrome 80 上把下面这段粘进 DevTools Console，然后点一次主�
 
 ### 9.5 仍未验证 / 留给目标机
 
-1. **Win7 + Chrome 80 真机的帧率**：本机没有 Chrome 80 环境（`docs/05-chrome80.md:97-101` 也这么说）。用 §9.4 的片段实测；不达标就按 §7 R1 的降级阶梯走。
+1. **Win7 + Chrome 80 真机的帧率**：本机没有 Chrome 80 环境（`docs/05-chrome60.md:97-101` 也这么说）。用 §9.4 的片段实测；不达标就按 §7 R1 的降级阶梯走。
 2. **VT 分支在跨进程 / 远程课件上的快照**：本仓库当前 60 个课件全同源，已验证被拍进快照；将来若引入 `item.url` 远程课件，需重测（R5）。
 

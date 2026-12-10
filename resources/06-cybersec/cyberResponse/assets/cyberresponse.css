@@ -71,6 +71,7 @@
 .features-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-gap: var(--sp-3);
   gap: var(--sp-3);
   margin-top: var(--sp-4);
 }
@@ -124,6 +125,7 @@
 .cases-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-gap: var(--sp-3);
   gap: var(--sp-3);
 }
 
@@ -177,6 +179,7 @@
 .progress-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-gap: var(--sp-3);
   gap: var(--sp-3);
   margin-bottom: var(--sp-4);
 }

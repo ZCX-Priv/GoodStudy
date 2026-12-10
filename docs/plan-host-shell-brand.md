@@ -63,7 +63,7 @@ pages      = 221
 
 ### 2.3 已核实的约束
 
-- `docs/05-chrome80.md`：禁用 flex `gap`、`inset`、`aspect-ratio`、`:is()/:where()`、`backdrop-filter`；可用 `object-fit`、`min()/clamp()`、CSS 变量。
+- `docs/05-chrome60.md`：禁用 flex `gap`、`inset`、`aspect-ratio`、`:is()/:where()`、`backdrop-filter`；可用 `object-fit`、`min()/clamp()`、CSS 变量。
 - `icon.svg` 无 `width/height` 属性 → 不能依赖 intrinsic size，**必须由 CSS 给定宽高**，这正是需求 6 的实现要点。
 - `tsconfig.json` 开了 `noUnusedLocals` / `noUnusedParameters`：删掉 `ContentStage` 的多余 props 后，`App.tsx` 的传参必须同步删除，否则编译失败。
 - SVG favicon 浏览器支持（caniuse `link-icon-svg` 实测抓取）：**Chrome 80 起支持**（Chrome 4–79 不支持），与本项目「Chrome 80 + Win7」硬约束正好对齐，可放心用 SVG favicon。
@@ -243,7 +243,7 @@ pages      = 221
 
 - `docs/02-layout.md` §1 两层布局（宿主壳层职责边界）
 - `docs/03-components.md` §20 图标规范（`data-lucide`，禁 emoji）
-- `docs/05-chrome80.md` §1 CSS 禁用清单（`aspect-ratio` / flex `gap` / `inset`）
+- `docs/05-chrome60.md` §1 CSS 禁用清单（`aspect-ratio` / flex `gap` / `inset`）
 - `docs/README.md` §实现的单一事实源、§三条不可协商的约束
 - 源码：`src/App.tsx:92-99,137-172`、`src/hooks/useExpandedNodes.ts`、`src/components/Sidebar.tsx:35-78`、`src/components/ContentStage.tsx:27-38`、`src/styles/app.css:31-94,406-444`、`src/lib/resources.ts:180-185`
 - 扫描器：`build/resources-plugin.ts`（`scanResources`）

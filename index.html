@@ -3,15 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <!-- viewport-fit=cover：让页面画到刘海/圆角之后，再由 base.css 的
-         env(safe-area-inset-*) 把内容推回安全区。Chrome 80 支持 env()。 -->
+         env(safe-area-inset-*) 把内容推回安全区。
+         Chrome 60 不认 env()（69 才有），整条声明被丢弃、padding 退化为 0，无害。 -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>交互式课件</title>
     <!-- 品牌图标全站只有一个定义点：public/icons/brand.svg（值在 src/lib/brandIcon.ts）。
-         下面三处 %BRAND_ICON% 由 build/brand-icon-plugin.ts 在构建期替换成同一个 URL
+         下面几处 %BRAND_ICON% 由 build/brand-icon-plugin.ts 在构建期替换成同一个 URL
          （dev 与 build 同一条路径）—— 同一份文件、同一次传输；换图标只覆盖那一个 svg。 -->
     <link rel="preload" as="image" href="%BRAND_ICON%" />
-    <!-- Chrome 80 起支持 SVG favicon -->
+    <!-- SVG favicon 是 Chrome 80 起才支持的；Chrome 60 会忽略这一条，
+         所以后面跟一条 PNG 兜底（现代浏览器仍优先用 SVG，视觉无变化）。 -->
     <link rel="icon" type="image/svg+xml" href="%BRAND_ICON%" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
 
     <!-- PWA：只有「可安装」，没有 Service Worker。
          装到桌面/手机后以独立窗口打开，仍然每次走网络 —— 与「不留缓存旧内容」一致；
@@ -252,7 +255,8 @@
         加载中 · <span class="boot__pct" id="boot-pct">0%</span>
       </div>
       <div class="boot__retry" id="boot-retry" hidden>
-        加载超时，<button type="button" id="boot-reload">重新加载</button>
+        <span id="boot-retry-text">加载超时，</span>
+        <button type="button" id="boot-reload">重新加载</button>
       </div>
     </div>
 
@@ -286,6 +290,7 @@
         var fillEl = document.getElementById('boot-fill');
         var pctEl = document.getElementById('boot-pct');
         var retryEl = document.getElementById('boot-retry');
+        var retryTextEl = document.getElementById('boot-retry-text');
         var reloadEl = document.getElementById('boot-reload');
         if (!el || !fillEl || !pctEl) return;
 
@@ -391,12 +396,43 @@
           chase();
         }
 
-        /** 超时：给明确文案 + 可点的重试，不再无限转 */
-        function timeout() {
+        /** 失败态：直接说清楚，不让数字停在一个假进度上干等。
+         *  与 timeout() 的区别只在文案：一个是浏览器/脚本问题，一个是真慢。
+         */
+        function fail(reason) {
           if (finished) return;
+          finished = true;
           stop();
+          if (timeoutTimer !== null) {
+            window.clearTimeout(timeoutTimer);
+            timeoutTimer = null;
+          }
+          if (retryTextEl) retryTextEl.textContent = reason;
           if (retryEl) retryEl.hidden = false;
         }
+
+        /** 超时：给明确文案 + 可点的重试，不再无限转 */
+        function timeout() {
+          fail('加载超时，');
+        }
+
+        /* 脚本解析 / 加载失败 —— 老浏览器拿到现代包时就是这一条。
+           只在“主模块还没执行”这个窗口内判失败：App 已经跑起来之后的零碎报错
+           不该把遮罩重新拉出来。
+           capture 监听才能拿到 <script> 的资源错误（普通监听收不到）。 */
+        window.addEventListener(
+          'error',
+          function (e) {
+            if (finished || target >= MILE.module) return;
+            var node = e && e.target;
+            var isScriptError = node && node.tagName === 'SCRIPT';
+            var msg = String((e && (e.message || '')) || '');
+            var isParseError = /SyntaxError/i.test(msg) || (e && e.error && e.error.name === 'SyntaxError');
+            if (isParseError) fail('当前浏览器版本过低，主程序无法运行，');
+            else if (isScriptError) fail('主程序加载失败，');
+          },
+          true
+        );
 
         if (reloadEl) {
           reloadEl.onclick = function () {

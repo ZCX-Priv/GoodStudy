@@ -2,7 +2,7 @@
 
 > 状态：已执行 · 2026-12-08 复盘见 §十一（Serialise 全族操作曾静默失效，已修复）
 > 目标仓库：`C:\Users\赵晨旭\Desktop\GoodStudy`
-> 关联：`docs/05-chrome80.md`、`docs/10-cryptography.md`、`docs/plan-cyberchef-offline-i18n.md`
+> 关联：`docs/05-chrome60.md`、`docs/10-cryptography.md`、`docs/plan-cyberchef-offline-i18n.md`
 
 ## 一、任务摘要
 
@@ -14,7 +14,7 @@ CyberChef v11.7.0 的 `assets/main.js` 把 6 个 Worker 的源码以**字符串�
 
 三条硬约束：
 
-1. **Chrome 80 / Win7 能跑**（`docs/05-chrome80.md` 第一铁律）；
+1. **Chrome 80 / Win7 能跑**（`docs/05-chrome60.md` 第一铁律）；
 2. **不削减功能**：22 个按需模块、OCR、5 个 Worker 全保留，界面保持官方原貌；
 3. **改动面收在 CyberChef 目录 + 配套脚本/文档**，不碰 `src/`、`build/`、`vite.config.ts`。
 
@@ -78,7 +78,7 @@ CyberChef v11.7.0 的 `assets/main.js` 把 6 个 Worker 的源码以**字符串�
 | 新 | `resources/03-cryptography/CyberChef/i18n/compat.js`（ES5 polyfill，约 1 KB） |
 | 新 | `scripts/downgrade-cyberchef-chrome80.mjs`（幂等降级 + 自检） |
 | 改 | `docs/10-cryptography.md`（新增「Chrome 80 降级流水线」一节） |
-| 改 | `docs/05-chrome80.md`（新增一条：第三方 bundle 必须过降级流水线） |
+| 改 | `docs/05-chrome60.md`（新增一条：第三方 bundle 必须过降级流水线） |
 | 备份 | `.cache/cyberchef-chrome80-backup/<时间戳>/` |
 
 不改：`src/`、`build/resources-plugin.ts`（dev 中间件 `staticMiddleware` 直接读磁盘，落盘刷新即生效）、`vite.config.ts`、`item.json`、`i18n/zh.json`。
@@ -121,7 +121,7 @@ CyberChef v11.7.0 的 `assets/main.js` 把 6 个 Worker 的源码以**字符串�
 
 ### 步骤 6 · 文档
 - `docs/10-cryptography.md`：§1「离线化」后补「Chrome 80 降级流水线」——5 个改动点、脚本用法、验证命令、「升级 CyberChef 必须重跑」。
-- `docs/05-chrome80.md`：§2 后补一条 —— 引入第三方 bundle 必须过该脚本，因为**字符串内的代码不会被任何构建工具降级**。
+- `docs/05-chrome60.md`：§2 后补一条 —— 引入第三方 bundle 必须过该脚本，因为**字符串内的代码不会被任何构建工具降级**。
 
 ## 六、验收方式
 
@@ -144,7 +144,7 @@ Chrome 80 真机验证两条路：
 | # | 决策 | 依据 |
 |---|---|---|
 | 1 | 不重新构建 CyberChef，只做产物后处理 | 仓库没有 CyberChef 源码与构建链（`package.json` 仅 react/vite）；重新构建等于重做 i18n、主题、banner 全部改造 |
-| 2 | 只改真不兼容的 5 个文件；`Image.js`/`PGP.js` 不动 | 二者差异仅来自 esbuild 保守降级 `?.`，而 Chrome 80 支持 `?.`（V8 8.0，`docs/05-chrome80.md` 已列为可用） |
+| 2 | 只改真不兼容的 5 个文件；`Image.js`/`PGP.js` 不动 | 二者差异仅来自 esbuild 保守降级 `?.`，而 Chrome 80 支持 `?.`（V8 8.0，`docs/05-chrome60.md` 已列为可用） |
 | 3 | 运行时 API 用 polyfill，不改调用点 | 40+ 处散布压缩代码，点改风险高；1 KB polyfill 零侵入 |
 | 4 | polyfill 同时注入主线程与所有 worker | modules 通过 `importScripts` 进入 ChefWorker，两处上下文都要有 |
 | 5 | 降级用 `minifyWhitespace`（不重命名） | 避免顶层 helper 在共享 worker 全局作用域撞名 |
@@ -171,7 +171,7 @@ Chrome 80 真机验证两条路：
 ## 十、参考资料
 
 - 证据：`resources/03-cryptography/CyberChef/assets/main.js` 第 2 行、ChefWorker 内联串第 2 行 offset 605,136
-- `docs/05-chrome80.md` §2 JS 禁用清单（逻辑赋值 85 / `at()` 92 / `hasOwn` 93 / `replaceAll` 85）
+- `docs/05-chrome60.md` §2 JS 禁用清单（逻辑赋值 85 / `at()` 92 / `hasOwn` 93 / `replaceAll` 85）
 - `docs/10-cryptography.md` §1 离线化（v11.7.0 来源与体积）
 - `docs/plan-cyberchef-offline-i18n.md`（上一轮落地计划）
 - esbuild 0.21.5（`node_modules/esbuild`，vite 5.4.21 自带，无需新增依赖）

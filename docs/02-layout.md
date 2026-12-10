@@ -116,7 +116,12 @@
 
 **交接时间轴**：模块执行 `58` → React 提交 `82` → 双帧后 `96` → 立刻 `100` 并补足最短可见 260ms → 200ms 淡出 → 从 DOM 移除。`100%` 只出现在**首帧真的绘制之后**，既不会提前也到得了。
 
-**失败态**：18s 未到首帧 → 显示“加载超时 + 重新加载”，不做永远转的假动画。
+**失败态（两档，都是真说清楚，不做永远转的假动画）**
+
+- **脚本解析 / 加载失败**（`SyntaxError`，或 `<script>` 资源错误，且主模块还没上报过）→ 立刻停表，字幕换成「当前浏览器版本过低，主程序无法运行」或「主程序加载失败」。必须用 `capture` 阶段监听 `error` 才能收到资源错误；只在 `target < 58`（主模块未执行）时判失败，App 跑起来之后的零散报错不会把遮罩再拉出来。
+- **超时**：18s 未到首帧 →「加载超时」。
+
+两档共用 `#boot-retry` 那一行，只换 `#boot-retry-text` 的文案，**不新增任何色值**。
 
 **令牌镜像**：内联样式不能引用尚未下载的 `tokens.css`，所以镜像 6 个（`--boot-bg/text/dim/track/accent/on-accent` ↔ `--bg-main/text/text-dim/hover/accent/accent-fg`），由 `scripts/check-boot-tokens.mjs` 在 `npm run build` 里逐项强校验；不一致直接构建失败。**禁止**用 `var(--x, 字面量)` 兜底 —— 回退值会让首帧落到浅色，那正是“先白后黑”。
 
@@ -331,7 +336,7 @@ body.cw { overflow-x: hidden; }        /* 禁止横向滚动条 */
 必须知道的三个点：
 
 1. **`collapsed` 在窄屏等于「抽屉关着」**，但`.sidebar--collapsed` 不能归零宽度（宽度 0 的盒子滑进来仍然没东西），所以窄屏重建了宽度。
-2. **高度用 `--app-h`**（由 `src/main.tsx` 写 `innerHeight`），不用 `100%` 也不等 `dvh`：Chrome 80 没有 `dvh`（见 `05-chrome80.md` §1）。
+2. **高度用 `--app-h`**（由 `src/main.tsx` 写 `innerHeight`），不用 `100%` 也不等 `dvh`：Chrome 80 没有 `dvh`（见 `05-chrome60.md` §1）。
 3. **安全区**：`viewport-fit=cover` + `#root` 的 `env(safe-area-inset-*)` 内边距，刘海屏/手势条不吃内容。
 
 ## 13. PWA（只可安装，无 Service Worker）

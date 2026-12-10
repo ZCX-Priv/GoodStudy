@@ -1,7 +1,7 @@
 # GoodStudy 课件设计系统
 
 课堂授课用的交互式课件平台：左侧文件树选课件，右侧多标签 iframe 展示，白昼/黑夜双主题。
-本目录是**这套平台唯一的视觉与文案规范来源**，约束宿主壳层与全部 38 个课件页面。
+本目录是**这套平台唯一的视觉与文案规范来源**，约束宿主壳层与全部 60 个课件页面。
 
 ## 谁该读
 
@@ -10,7 +10,7 @@
 | 要新写一个课件页面 | `04-courseware-page.md` → `02-layout.md` → `03-components.md` |
 | 要改配色/字号/间距 | `01-tokens.md`（改完必须同步两个 css） |
 | 要接旧页面改版 | `06-migration.md` |
-| 要确认某个 CSS 能不能用 | `05-chrome80.md` |
+| 要确认某个 CSS 能不能用 | `05-chrome60.md` |
 | 要写文案/标题 | `07-content-style.md` |
 | AI agent | `skill/design-system/SKILL.md`（自带令牌速查与验收清单） |
 
@@ -22,11 +22,11 @@
 | `02-layout.md` | 两层布局职责划分、课件页骨架 HTML、栅格、断点、打印、自检清单 |
 | `03-components.md` | 17 个组件的类名、HTML 片段、状态类与交互约定 |
 | `04-courseware-page.md` | 单个课件页的文件组织、38 页清单、命名与归属规则、新增课件步骤 |
-| `05-chrome80.md` | Chrome 80 / Windows 7 的 CSS、JS、构建三张禁用清单与替代写法 |
+| `05-chrome60.md` | **Chrome 60 / Windows 7 兼容基线**：四条总通道、CSS 渐进增强写法、JS 禁用清单、双产物分流、垫片、扫描器 |
 | `06-migration.md` | 旧页 → 新风格的逐项对照与替换顺序 |
 | `07-content-style.md` | 文案语气、标题写法、标点、术语一致性、投影可读性 |
 | `09-data-analysis.md` | 数据分析分类 5 个课件的专属规范（章节划分、类名映射、内联色改造） |
-| `10-cryptography.md` | 密码学 5 个课件的专属规范（令牌映射、语义色收敛、可视化组件、Chrome 80 修复清单） |
+| `10-cryptography.md` | 密码学 5 个课件的专属规范（令牌映射、语义色收敛、可视化组件、兼容修复清单） |
 
 ## 实现的单一事实源
 
@@ -37,6 +37,7 @@
 | 课件共享交互 | `resources/_shared/courseware-kit.js` | 03 |
 | 图标兜底数据（仅在宿主图标桥不可用时按需加载） | `resources/_shared/icon-fallback.js` | 03 §20 |
 | 主题首屏引导 | `resources/_shared/theme-boot.js` | 01 §10 |
+| **Chrome 60 运行时垫片** | `resources/_shared/polyfill-chrome60.js` | 05 §5 |
 
 **规则**：文档写规范，css 写实现。改任何令牌/组件，顺序固定为 **改文档 → 改 css → 跑对照检查**。只改 css 不改文档，视为缺陷。
 
@@ -50,7 +51,7 @@
 内容里不用 emoji，图标走 `<i class="cw-icon" data-lucide="…">`，见 `03-components.md` §20。
 
 ## 三条不可协商的约束
-1. **Chrome 80 + Windows 7 可运行**。不用 flex `gap`、`inset`、`:focus-visible`、`:is()/:where()`、`aspect-ratio`、`backdrop-filter`，不用逻辑赋值与 `.at()`。详见 `05-chrome80.md`。
+1. **Chrome 60 + Windows 7 可运行**。现代浏览器跑现代代码，降级只在 Chrome 60 生效：CSS 走「老写法在前 + 新写法在后」的渐进增强，语法走构建期转译，缺失 API 走路能力检测垫片，宿主产物用 `type=module` + `nomodule` 双通道分流。详见 `05-chrome60.md`。
 2. **令牌封闭**。色值、字号、间距只能来自 `01-tokens.md` 的登记项；新增要先改文档。
 3. **内容不改，只改皮**。课件正文措辞、例子、数据是教学资产，改版时一字不改（除非专项内容修订）。
 
@@ -59,7 +60,8 @@
 ```
 改 docs/01-tokens.md  →  改 src/styles/tokens.css + resources/_shared/courseware-kit.css
                       →  跑 node scripts/check-tokens.mjs（令牌一致性对照）
-                      →  npm run build
+                      →  跑 node scripts/check-chrome60.mjs（Chrome 60 静态把关）
+                      →  npm run build（含宿主双产物生成与语法断言）
                       →  白昼/夜间各看一页代表作
 ```
 
@@ -75,6 +77,7 @@ GoodStudy/
 │  │  ├─ courseware-kit.js
 │  │  ├─ icon-fallback.js                   图标兜底数据（50 KB，按需加载）
 │  │  ├─ polyfill-at.js
+│  │  ├─ polyfill-chrome60.js               Chrome 60 运行时垫片（nomodule 引入，现代浏览器不下载）
 │  │  └─ theme-boot.js
 │  └─ <分类>/<课件>/
 │     ├─ item.json                          元数据 + 章节来源（chapters: "auto"）

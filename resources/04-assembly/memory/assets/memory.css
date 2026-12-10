@@ -125,6 +125,7 @@
 .mem-wrap {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-gap: var(--sp-4);
   gap: var(--sp-4);
   align-items: start;
 }
@@ -218,6 +219,7 @@
 .ptr-diagram {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-gap: var(--sp-4);
   gap: var(--sp-4);
   align-items: stretch;
 }
@@ -308,6 +310,7 @@
 .form-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-gap: var(--sp-3);
   gap: var(--sp-3);
 }
 

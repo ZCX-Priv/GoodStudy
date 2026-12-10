@@ -30,6 +30,8 @@ button {
   color:inherit;
 }
 .app {
+  width: 100%;
+  max-width: 1440px;
   width: min(1440px, 100%);
   min-height: 100vh;
   margin:0 auto;
@@ -290,6 +292,7 @@ main {
   grid-template-columns:var(--offset-width) minmax(494px, 1fr) 152px;
   min-width: 780px;
   padding:0 var(--sp-4);
+  grid-gap:var(--sp-4);
   gap:var(--sp-4);
   font-family:Consolas, "Cascadia Mono", "SFMono-Regular", monospace;
 }
@@ -311,6 +314,7 @@ main {
 .column-indexes {
   display:grid;
   grid-template-columns:repeat(16, minmax(22px, 1fr));
+  grid-gap:var(--sp-1);
   gap:var(--sp-1);
   text-align:center;
 }
@@ -354,6 +358,7 @@ main {
 .bytes {
   display:grid;
   grid-template-columns:repeat(16, minmax(22px, 1fr));
+  grid-gap:var(--sp-1);
   gap:var(--sp-1);
 }
 .byte {
@@ -458,6 +463,7 @@ main {
   z-index:110;
   left:50%;
   bottom:28px;
+  max-width: 520px;
   max-width: min(520px, calc(100vw - 40px));
   padding:var(--sp-3) var(--sp-4);
   transform:translateX(-50%);

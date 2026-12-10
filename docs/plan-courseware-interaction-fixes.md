@@ -149,7 +149,7 @@
 | --- | --- |
 | 各课件 `assets/*.css` | 若确认要统一按钮圆角到 4px，需批量收口 `.btn/.filter-btn/.quiz-option` 等自定义按钮 |
 | `resources/_shared/polyfill-at.js` | 若选择用垫片方案修 `replaceChildren`，需在此补 `Element.prototype.replaceChildren` |
-| `docs/05-chrome80.md` | 补充 `replaceChildren/replaceWith` 到禁用清单（当前文档只列了 at/hasOwn/replaceAll/structuredClone/逻辑赋值） |
+| `docs/05-chrome60.md` | 补充 `replaceChildren/replaceWith` 到禁用清单（当前文档只列了 at/hasOwn/replaceAll/structuredClone/逻辑赋值） |
 
 ## 4. 分步执行方案
 
@@ -258,13 +258,13 @@
 - **anchor 与宿主侧栏耦合**：宿主 `parseChapters` 从 `data-title` 生成导航，改 id 会破坏侧栏定位；本方案只改 href，风险低。
 - **令牌 `--radius` 是全局的**：删除覆盖后要复查数制页面里有没有依赖 18px 的元素（已确认 `var(--radius)` 用量为 0，但需目视确认 `.cw-card`、`.cw-badge` 观感变化可接受）。
 - **对比度修复的连带影响**：`--text` 在昼夜主题间会翻转（深↔浅），所以“反色面板”不能只改文字色，必须底色与前色一起固定，且昼夜都实测一遍。
-- **Chrome 80 模拟的局限**：内存服务只删了 13 个已知 API，若课件用了别的新 API（如 `Element.append` 之外的新接口）不会暴露；文档 `docs/05-chrome80.md` 应同步补禁用清单。
+- **Chrome 80 模拟的局限**：内存服务只删了 13 个已知 API，若课件用了别的新 API（如 `Element.append` 之外的新接口）不会暴露；文档 `docs/05-chrome60.md` 应同步补禁用清单。
 - **不改 public 契约**：`resources-plugin.ts` 的扫描规则、`item.json` 结构都不动。
 
 ## 9. 参考资料
 
 - 源站存档：`.cache/originals/numberbase/{index.html,styles.css,app.js,converter.js}`、`.cache/originals/ascii.html`
-- 迁移产物规格：`docs/04-courseware-page.md`、`docs/06-migration.md`、`docs/05-chrome80.md`、`docs/01-tokens.md`
+- 迁移产物规格：`docs/04-courseware-page.md`、`docs/06-migration.md`、`docs/05-chrome60.md`、`docs/01-tokens.md`
 - 设计令牌与组件：`resources/_shared/courseware-kit.css`（L78-81 圆角、L1-80 颜色令牌）、`resources/_shared/courseware-kit.js`
 - 宿主侧章节解析：`build/resources-plugin.ts` 的 `parseChapters()`
 - 源站（线上对照）：https://cmd.goodstudy.fun/

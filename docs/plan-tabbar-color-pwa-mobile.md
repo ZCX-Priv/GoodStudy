@@ -3,7 +3,7 @@
 > 状态：**待确认**（规划模式产出，除本文件外未改动任何文件）
 > 日期：2026-12-09
 > 本次勘察方式：只读（读文件 + 静态扫描 CSS，未启动 dev server、未写任何缓存）
-> 关联：[`plan-netlify-cache-and-single-load.md`](plan-netlify-cache-and-single-load.md)（本次第 3 项推翻其中「分层缓存」部分）、[`plan-loading-veil-and-tabbar.md`](plan-loading-veil-and-tabbar.md)、[`01-tokens.md`](01-tokens.md)、[`02-layout.md`](02-layout.md)、[`05-chrome80.md`](05-chrome80.md)
+> 关联：[`plan-netlify-cache-and-single-load.md`](plan-netlify-cache-and-single-load.md)（本次第 3 项推翻其中「分层缓存」部分）、[`plan-loading-veil-and-tabbar.md`](plan-loading-veil-and-tabbar.md)、[`01-tokens.md`](01-tokens.md)、[`02-layout.md`](02-layout.md)、[`05-chrome60.md`](05-chrome60.md)
 
 ---
 
@@ -99,7 +99,7 @@
 | 约 40 条待判定规则所在 21 个 CSS | 逐条判定后，只给**有文字**的补前景令牌 |
 | `docs/01-tokens.md` | 新增硬规则：「实色底必须显式声明前景令牌，禁止用 `--text` 压 `--accent-fill`/`--ink-panel`/语义实色」 |
 | `docs/02-layout.md` | 补「标签栏跟随」「移动端断点与抽屉」「图标唯一来源」三节 |
-| `docs/05-chrome80.md` | 补移动端相关的 Chrome 80 禁用项（`dvh`/`svh` 不可用，用 `--app-h`；`overscroll-behavior` 可用） |
+| `docs/05-chrome60.md` | 补移动端相关的 Chrome 80 禁用项（`dvh`/`svh` 不可用，用 `--app-h`；`overscroll-behavior` 可用） |
 | `docs/plan-netlify-cache-and-single-load.md` | 顶部加「后续变更」注记：缓存头已按要求删除 |
 
 ---
@@ -296,7 +296,7 @@ target = clamp(
 | 对比度扫描误报 | 噪音淹没真问题 | 显式排除：背景含 `background-image` / 渐变 / 伪元素装饰 / 透明遮罩层，报告里单列「无法判定」 |
 | `apple-touch-icon` 缺 PNG 时 iOS 输出灰块 | 桌面图标难看 | 四张 PNG 与 manifest 同一个提交提交；缺任何一张视为未完成 |
 | 窄屏兜底把桌面样式串味 | 桌面回归 | 所有窄屏规则严格包在 `@media (max-width:720px)` / `900px` 内；桌面各看一页确认 |
-| Chrome 80 语法越界 | Win7 教室直接白屏 | 新增 CSS 只用 `grid-gap`/`transform`/`transition`/`overflow`；新增 JS 只用到 `ResizeObserver`/PointerEvent（均 Chrome 64+）；提交前过一遍 `docs/05-chrome80.md` 清单 |
+| Chrome 80 语法越界 | Win7 教室直接白屏 | 新增 CSS 只用 `grid-gap`/`transform`/`transition`/`overflow`；新增 JS 只用到 `ResizeObserver`/PointerEvent（均 Chrome 64+）；提交前过一遍 `docs/05-chrome60.md` 清单 |
 
 ---
 
@@ -306,6 +306,6 @@ target = clamp(
 - 标签栏与加载层历史：[`plan-loading-veil-and-tabbar.md`](plan-loading-veil-and-tabbar.md)
 - 令牌权威表（含 `--accent-fill` / `--accent-fg` / `--ink-panel` / `--overlay`）：[`01-tokens.md`](01-tokens.md)
 - 布局与图标唯一来源：[`02-layout.md`](02-layout.md) §1.2、§1.3
-- Chrome 80 / Win7 禁用清单：[`05-chrome80.md`](05-chrome80.md)
+- Chrome 80 / Win7 禁用清单：[`05-chrome60.md`](05-chrome60.md)
 - 关键实现位置：`src/components/TabBar.tsx:33-67`、`src/styles/app.css:331-419`、`resources/_shared/courseware-kit.css:395-434`、`public/_headers`、`.github/workflows/build.yml:54-61`、`index.html:7-12,225-228`、`src/lib/brandIcon.ts`
 - 本机工具链实测：`node v24.19.0`、`bun 1.3.14`、`python 3.13.1 + Pillow 13.0.0`（无 cairosvg / ImageMagick / Inkscape / puppeteer / playwright）

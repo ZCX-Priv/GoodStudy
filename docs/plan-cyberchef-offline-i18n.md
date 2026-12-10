@@ -9,7 +9,7 @@
 
 三条硬约束：
 
-1. **Chrome 80 / Win7 可运行**（项目第一铁律，见 `docs/05-chrome80.md`）；
+1. **Chrome 80 / Win7 可运行**（项目第一铁律，见 `docs/05-chrome60.md`）；
 2. **功能无误**：不删任何操作模块（含 OCR），不改 bundle 内任何逻辑；
 3. **不碰基础设施**：`build/`、`src/`、`vite.config.ts` 一律不动（另一 Agent 正在并行做性能优化，避免撞车）。
 
@@ -112,7 +112,7 @@ resources/03-cryptography/CyberChef/
 
 ### S6 · 实现 `i18n/i18n.js`（本任务唯一有复杂度的地方）
 
-- **纯 ES5**：`var` / `function`，不用 `replaceAll`、`Array.prototype.at`、`Object.hasOwn`、`??=`（`docs/05-chrome80.md:27-32`）；
+- **纯 ES5**：`var` / `function`，不用 `replaceAll`、`Array.prototype.at`、`Object.hasOwn`、`??=`（`docs/05-chrome60.md:27-32`）；
 - **白名单翻译**：只处理 `#operations`、`#recipe`、`.menu`、`.modal`、`.title`、`.subtitle` 等 UI 容器，**跳过** CodeMirror 输入/输出区（`#input`、`#output`、`.cm-editor`），避免把用户数据当文案翻；
 - **原文缓存**：替换前把原文本挂在元素属性上，切回英文时还原，不依赖二次反查；
 - **时机**：`window.load` → `requestIdleCallback`（Chrome 80 支持；无则 `setTimeout`），不阻塞首屏；`MutationObserver` 接管后续动态渲染（菜谱增删、搜索过滤、弹窗）；
@@ -195,7 +195,7 @@ resources/03-cryptography/CyberChef/
 
 - CyberChef v11.7.0 release（本轮实测来源）：`https://github.com/gchq/CyberChef/releases/tag/v11.7.0`
 - CyberChef 源码 package.json（browserslist `Chrome >= 50`）：`https://raw.githubusercontent.com/gchq/CyberChef/v11.7.0/package.json`
-- 项目 Chrome 80 约束：`docs/05-chrome80.md`
+- 项目 Chrome 80 约束：`docs/05-chrome60.md`
 - 设计系统执行手册：`docs/skill/design-system/SKILL.md`
 - resources 目录契约：`resources/README.md`
 - 组件类名：`docs/03-components.md`

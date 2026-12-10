@@ -258,7 +258,7 @@ function contentBg(frame: HTMLIFrameElement): string | null {
 - 骨架与动效来源：[`docs/plan-loading-veil-and-tabbar.md`](plan-loading-veil-and-tabbar.md)
 - 时序与 88px 图标依据：[`docs/plan-loading-theme-fix.md`](plan-loading-theme-fix.md)
 - 令牌表：[`docs/01-tokens.md`](01-tokens.md)
-- Chrome 80 禁用清单：[`docs/05-chrome80.md`](05-chrome80.md)
+- Chrome 80 禁用清单：[`docs/05-chrome60.md`](05-chrome60.md)
 - 组件规范（宿主壳层归 02，已登记）：[`docs/02-layout.md`](02-layout.md) §1.3
 - 实现位置：`src/components/LoadingVeil.tsx`、`src/components/ContentStage.tsx`、`src/lib/loadProgress.ts`、`src/styles/app.css` 的 `.veil*`
 

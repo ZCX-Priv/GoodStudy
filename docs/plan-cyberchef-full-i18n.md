@@ -217,5 +217,5 @@ CyberChef 多处**拿显示文本当逻辑依据**——这是「翻译把功能
 - 社区汉化版（v11.7.0 基线，方法论与术语约定可参考）：https://github.com/AnyaWantsStars/CyberChef_zh-cn
   - 可直接借鉴的结论：「只译用户可见文案；保留算法与协议缩写；`argSelector` 的 `name` 可汉化但 `value` 必须原样；不译对象键、选项值、内部比较串」
   - 它也承认「少量可见文本可能仍为英文」——我们这次用扫描器把「少量」压到 0 并留证
-- 项目内文档：`docs/10-cryptography.md`（§1.1 Chrome 80 降级、§1.2 双语层边界）、`docs/plan-cyberchef-offline-i18n.md`（i18n 初版决策）、`docs/05-chrome80.md`
+- 项目内文档：`docs/10-cryptography.md`（§1.1 Chrome 80 降级、§1.2 双语层边界）、`docs/plan-cyberchef-offline-i18n.md`（i18n 初版决策）、`docs/05-chrome60.md`
 - 相关脚本：`scripts/downgrade-cyberchef-chrome80.mjs`（产物降级，本次不改其产出）

@@ -165,7 +165,7 @@ body.cw.cw-app  h=682px  overflow:hidden
 | `docs/06-migration.md` | 删掉「未迁移 hardware」段落，补 §8「3D 实验室迁移记录」 |
 | `docs/01-tokens.md` §12 | 新增受控例外条目：3D 视口的昼夜取色（若最终确认无需新令牌则只登记用法） |
 | `docs/03-components.md` §20 | 映射表补 `📁📄▶🏆🎉📖🗂🗺⌨` 的 lucide 对照（cmdweb 用）与 3D 实验室的 19 个 sprite 图标对照 |
-| `docs/05-chrome80.md` | 补「`.at()` 垫片」与「import map → 相对路径」两条替代写法 |
+| `docs/05-chrome60.md` | 补「`.at()` 垫片」与「import map → 相对路径」两条替代写法 |
 | `scripts/check-computer-basics.ts` | 新建：仿 `check-cybersec.ts`，检查 01 分类 12 个课件的结构/色值/Chrome80/emoji/图标/`item.json` 无 `url` |
 
 ---
@@ -316,7 +316,7 @@ body.cw.cw-app  h=682px  overflow:hidden
 | 7 | `Array.prototype.at` 垫片提升到 `_shared/`，mdeditor 改指向 | 一处定义、两个使用者；避免三个课件各存一份 659 B 副本 |
 | 8 | HexView 不动虚拟滚动的**算法**，只修布局约束 + 加行池上限 | 算法本身是对的（`chunk` 缓存、`renderVersion` 防竞态、比例映射都在），坏的是「可见行数被算成全部行数」 |
 | 9 | Markdown 不改 `marked`、不上 Worker | 根因是「每次击键同步全量重算」，改调度即可；换解析器或加 Worker 属于扩大改动面 |
-| 10 | B 线的间距用子项 margin 而不是 flex `gap` | Chrome 80 不支持 flex `gap`（`docs/05-chrome80.md` 硬禁令） |
+| 10 | B 线的间距用子项 margin 而不是 flex `gap` | Chrome 80 不支持 flex `gap`（`docs/05-chrome60.md` 硬禁令） |
 
 ---
 
@@ -340,7 +340,7 @@ body.cw.cw-app  h=682px  overflow:hidden
 **项目内**
 - 设计系统速查：[`docs/README.md`](docs/README.md) · 令牌表 [`docs/01-tokens.md`](docs/01-tokens.md) · 受控例外 §12（应用型页壳 §12.2、`--sim-*` §12.3）
 - 图标规范与映射表：[`docs/03-components.md`](docs/03-components.md) §20
-- Chrome 80 禁令：[`docs/05-chrome80.md`](docs/05-chrome80.md)
+- Chrome 80 禁令：[`docs/05-chrome60.md`](docs/05-chrome60.md)
 - 迁移对照与「未迁移 hardware」原文：[`docs/06-migration.md`](docs/06-migration.md) §4.1
 - 可复用脚本：`scripts/extract-courseware.ts`、`scripts/restyle-css.ts`、`scripts/postprocess-css.ts`、`scripts/build-app-page.ts`、`scripts/check-assets.mjs`、`scripts/check-cybersec.ts`（新检查脚本的模板）、`scripts/build-icon-fallbacks.ts`
 

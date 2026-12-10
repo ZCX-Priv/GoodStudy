@@ -239,7 +239,7 @@ location = /index.html {
 
 *为什么*：8 个 iframe 同时活着，等于 8 份 `rAF` 与 8 份 CSS 动画在跑，这是「切标签卡」的直接原因。上限 6 是「教师课堂实际同时用到的标签数」的经验值。
 
-**B4 CSS 合成层纪律**（写进 `docs/05-chrome80.md`）
+**B4 CSS 合成层纪律**（写进 `docs/05-chrome60.md`）
 
 - 动效属性只允许 `transform` / `opacity`；
 - 需要动画的元素加 `will-change: transform, opacity`（动画结束后移除，避免长期占层）；
@@ -413,7 +413,7 @@ export function sweepTheme(origin: HTMLElement, apply: () => void): void {
 | 3 | 单课件冷启动 | DevTools Network（Disable cache）+ 1 Mbps 节流，打开一个含图片的 malware 课件 | 传输总量 **≤ 1 MB**，请求数 **≤ 12** |
 | 4 | 二次访问 | 同上，刷新一次 | 静态资源全部 `from disk/memory cache`，网络请求数 **≤ 2** |
 | 5 | 三处动效 | 目视 + 录屏 | 展开/收起有收束；加载层三层齐全且字幕轮播；主题从按钮圆心扩散；系统开启「减少动态效果」后全部变为瞬切 |
-| 6 | Chrome 80 兼容 | `rg` 扫描（`docs/05-chrome80.md` §6 的两条命令）+ 人工检查 flex `gap` | 0 命中；新增 CSS 无 `inset` / `:is()` / `aspect-ratio` / `backdrop-filter` |
+| 6 | Chrome 80 兼容 | `rg` 扫描（`docs/05-chrome60.md` §6 的两条命令）+ 人工检查 flex `gap` | 0 命中；新增 CSS 无 `inset` / `:is()` / `aspect-ratio` / `backdrop-filter` |
 
 ### 明确「不做」的验证（避免过度验证）
 
@@ -435,7 +435,7 @@ export function sweepTheme(origin: HTMLElement, apply: () => void): void {
 | 5 | `MAX_LIVE_FRAMES = 6`，超出卸载最久未用标签 | 保留「切回来还在原章节」的既有语义（复用 `chapterMap`），同时把常驻文档数封顶 |
 | 6 | 保留 `visibility` 而非 `display: none` 做标签切换 | `app.css` 436 行已记录原因：`display:none` 会重置 iframe 滚动位置 |
 | 7 | 图片转码只做有损 WebP，不引入 `sharp` 之外的依赖 | 项目已用 bun；`sharp` 必要时用 `bun add -d`，或退回 `ffmpeg`。**不用 Canvas 手写转码**（质量不可控） |
-| 8 | 不引入 `@vitejs/plugin-legacy`、不做现代浏览器分支 | `docs/05-chrome80.md` §3 已明确禁止 |
+| 8 | 不引入 `@vitejs/plugin-legacy`、不做现代浏览器分支 | `docs/05-chrome60.md` §3 已明确禁止 |
 | 9 | 动效令牌先改文档再改 CSS | `docs/README.md`「规则：文档写规范，css 写实现」 |
 | 10 | 图标库是否整体替换由实测决定（省 ≥ 20 KB gzip 才做） | 避免为优化而优化；当前无 bundle 分析工具，用体积差值判断足够 |
 
@@ -464,7 +464,7 @@ export function sweepTheme(origin: HTMLElement, apply: () => void): void {
 | **主题扩散期间 iframe 尚未换色** | 扩散结束时露出旧配色，视觉抖一下 | `postMessage` 在同一帧内发出；扩散 420 ms 给了充足余量。若仍明显，把 iframe 的 `background-color` 加 120 ms 过渡 |
 | **`gzip_static` 与 CDN 压缩重复** | 双向压缩浪费 CPU 或响应头冲突 | 配置模板里注明：上 CDN 时关闭源站动态压缩，只保留预压缩文件 |
 | **`contain: paint` 用在 `.card` 上可能裁掉外部阴影** | 卡片 hover 阴影被裁 | 卡片本身不用阴影（`docs/01-tokens.md` §8「默认不用阴影」），风险可控；只在 `.stage` 上先用 |
-| **本机没有真实 Chrome 80 / Win7** | 动画在目标机可能掉帧，无法直接验证 | 用 DevTools 4× CPU 节流 + `Rendering → Paint flashing` 观察；新动效全部只用 `transform/opacity`，把风险压到最低（`docs/05-chrome80.md` §7 已声明这一局限） |
+| **本机没有真实 Chrome 80 / Win7** | 动画在目标机可能掉帧，无法直接验证 | 用 DevTools 4× CPU 节流 + `Rendering → Paint flashing` 观察；新动效全部只用 `transform/opacity`，把风险压到最低（`docs/05-chrome60.md` §7 已声明这一局限） |
 
 ---
 
@@ -472,7 +472,7 @@ export function sweepTheme(origin: HTMLElement, apply: () => void): void {
 
 **项目内**
 - 令牌与动效规范：[`docs/01-tokens.md`](01-tokens.md) §9
-- Chrome 80 禁令：[`docs/05-chrome80.md`](05-chrome80.md)
+- Chrome 80 禁令：[`docs/05-chrome60.md`](05-chrome60.md)
 - 设计系统总览与变更流程：[`docs/README.md`](README.md)
 - 既有性能类先例（HexView 布局断链、Markdown 击键全量重算）：[`docs/plan-hardware-3d-and-perf.md`](plan-hardware-3d-and-perf.md) §2.3–2.4
 

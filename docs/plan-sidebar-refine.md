@@ -201,5 +201,5 @@ if (!picked.src) return;
 ## 8. 参考资料
 
 - 源码：`src/styles/app.css:59-63`（图标）、`:69-78`/`:110-114`（两行文字）、`:493-507`（current）、`:560-564`（focus）、`src/App.tsx:137-190`（handleOpen）、`src/App.tsx:29-30,62-73`（chapterMap）、`src/lib/resources.ts:106-113`（firstOpenable）、`src/components/ItemNode.tsx:24-44`（箭头语义）
-- 规范：`docs/02-layout.md §1.2`（上一轮补充的品牌图标与手风琴章节）、`docs/05-chrome80.md`（`:focus-visible` / `aspect-ratio` 禁用清单）
+- 规范：`docs/02-layout.md §1.2`（上一轮补充的品牌图标与手风琴章节）、`docs/05-chrome60.md`（`:focus-visible` / `aspect-ratio` 禁用清单）
 - 用户提供的两张截图：`C:\Users\赵晨旭\.moss\agent\attachments\image-1796520333703-jz9pxw.png`、`image-1796520369054-2kdnip.png`

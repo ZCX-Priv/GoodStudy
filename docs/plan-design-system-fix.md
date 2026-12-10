@@ -241,5 +241,5 @@ docs/06-migration.md, docs/01-tokens.md             规范同步
 - 源站存档：`.cache/originals/gui.html`、`.cache/originals/bytecode.html`
 - 令牌化产物：`.cache/analysis/gui.css`、`gui.varmap.json`、`gui.analyze.md`、`gui.restyle-report.md`、`bytecode.varmap.json`
 - 设计令牌：`src/styles/tokens.css`、`resources/_shared/courseware-kit.css`
-- 规范：`docs/01-tokens.md`（§12 仿真件）、`docs/04-courseware-page.md`、`docs/05-chrome80.md`、`docs/06-migration.md`（§1 页壳对照、§4.1 分类表）
+- 规范：`docs/01-tokens.md`（§12 仿真件）、`docs/04-courseware-page.md`、`docs/05-chrome60.md`、`docs/06-migration.md`（§1 页壳对照、§4.1 分类表）
 - 工具：`scripts/restyle-css.ts`（`--varmap`/`--invert-blocks`）、`scripts/postprocess-css.ts`、`scripts/check-computer-basics.ts`

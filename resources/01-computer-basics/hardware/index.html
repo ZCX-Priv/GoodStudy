@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="../../_shared/courseware-kit.css">
 <link rel="stylesheet" href="assets/hardware.css">
 <script src="../../_shared/theme-boot.js"></script>
+<!-- Chrome 60 运行时垫片：现代浏览器认 nomodule 会整段跳过（不下载），Chrome 60 才执行 -->
+<script src="../../_shared/polyfill-chrome60-loader.js"></script>
 </head>
 <body class="cw cw-app">
 
@@ -70,6 +72,11 @@
 
 <script src="../../_shared/polyfill-at.js"></script>
 <script src="../../_shared/courseware-kit.js"></script>
-<script src="assets/hardware.js" type="module"></script>
+<!-- 三维逻辑与文案未改，只把 ESM 依赖树（three / OrbitControls / GLTFLoader / RoomEnvironment / parts）
+     预打包成一个 IIFE 传统脚本：Chrome 60 不支持 type=module 的脚本标签（61 才有），
+     原标签会让整页三维区域直接白屏。原始 ESM 文件保留在 assets/ 里供日后重打包。
+     重打包：node node_modules/esbuild/bin/esbuild assets/hardware.js --bundle --format=iife
+              --target=chrome60 --minify-whitespace --charset=utf8 --outfile=assets/hardware.bundle.js -->
+<script src="assets/hardware.bundle.js"></script>
 </body>
 </html>

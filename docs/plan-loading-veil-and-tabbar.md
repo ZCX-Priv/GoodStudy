@@ -308,7 +308,7 @@ useEffect(() => {
 **项目内**
 - 第一次实现：[`docs/plan-perf-and-microanim.md`](plan-perf-and-microanim.md) §5 C2、§11.2
 - 动效令牌与纪律：[`docs/01-tokens.md`](01-tokens.md) §9
-- Chrome 80 禁令：[`docs/05-chrome80.md`](05-chrome80.md)
+- Chrome 80 禁令：[`docs/05-chrome60.md`](05-chrome60.md)
 - 现有消息通道：`src/App.tsx` L54-79（theme / chapter 两类）、`resources/_shared/courseware-kit.js`（`KitTheme` / `KitSpy`）
 
 **关键源码位置**

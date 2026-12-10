@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && node scripts/check-boot-tokens.mjs && vite build",
+    "build": "tsc --noEmit && node scripts/check-boot-tokens.mjs && vite build && node scripts/build-chrome60-legacy.mjs",
     "build:nginx": "npm run build && node scripts/precompress.mjs",
     "precompress": "node scripts/precompress.mjs",
     "check:tokens": "node scripts/check-boot-tokens.mjs",
+    "check:chrome60": "node scripts/check-chrome60.mjs",
+    "polyfill:inject": "node scripts/inject-polyfill-chrome60.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "scaffold": "bun scripts/scaffold-resources.ts"

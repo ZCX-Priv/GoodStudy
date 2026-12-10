@@ -76,7 +76,7 @@ return P.interactive + Math.round(ratio * span);                          // 30 
 - 品牌图标唯一来源 `icon.svg`，`index.html` 里写 `<img src="./icon.svg">` 会被 Vite 改写成带 hash 的产物路径（现成的 `BRAND_ICON` 机制同源）。
 - 主题在首帧前就已定：`index.html` 的内联脚本写 `data-theme`，所以 boot 层可以用 `html[data-theme="dark"]` 选择器**从第一帧就是正确主题**。
 - 令牌双值齐全（`tokens.css:3-61` / `:63-90`），首屏只需要镜像 5 个（见 §4 B2）。
-- Chrome 80 约束已有成文清单（`docs/05-chrome80.md`），本轮全部照办。
+- Chrome 80 约束已有成文清单（`docs/05-chrome60.md`），本轮全部照办。
 
 ---
 
@@ -286,6 +286,6 @@ React 提交  上报 commit → target 82
 - 我上一轮的错误实现（现为反面案例）：[`plan-courseware-loading-progress.md`](plan-courseware-loading-progress.md)
 - 课件遮罩骨架原始设计：[`plan-loading-veil-and-tabbar.md`](plan-loading-veil-and-tabbar.md)、[`plan-loading-theme-fix.md`](plan-loading-theme-fix.md)
 - 令牌表：[`01-tokens.md`](01-tokens.md)（`tokens.css:3-61` / `:63-90`）
-- Chrome 80 禁用清单：[`05-chrome80.md`](05-chrome80.md)
+- Chrome 80 禁用清单：[`05-chrome60.md`](05-chrome60.md)
 - 宿主壳层规范（本次落点）：[`02-layout.md`](02-layout.md) §1.3
 - 部署与缓存策略：`deploy/nginx.conf.example:171-183`

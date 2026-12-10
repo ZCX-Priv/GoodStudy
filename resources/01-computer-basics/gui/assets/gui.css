@@ -145,6 +145,7 @@ svg {
   padding-left:var(--sp-4);
   margin-left:var(--sp-1);
   display:grid;
+  grid-gap:var(--sp-4);
   gap:var(--sp-4);
 }
 .chapter-list button {
@@ -482,6 +483,7 @@ h1 {
   left:12px;
   top:20px;
   display:grid;
+  grid-gap:var(--sp-4);
   gap:var(--sp-4);
 }
 .desktop-shortcut {
@@ -1089,6 +1091,7 @@ h1 {
 .learning-cards {
   display:grid;
   grid-template-columns:repeat(3,1fr);
+  grid-gap:var(--sp-4);
   gap:var(--sp-4);
 }
 .learning-card {
@@ -1168,6 +1171,7 @@ h1 {
 }
 .quiz-options {
   display:grid;
+  grid-gap:var(--sp-2);
   gap:var(--sp-2);
   margin:var(--sp-2) 0 var(--sp-4);
 }
@@ -1252,6 +1256,7 @@ h1 {
 .overview-intro {
   display:grid;
   grid-template-columns:1.4fr 1fr;
+  grid-gap:var(--sp-6);
   gap:var(--sp-6);
   border-radius:var(--radius-pill);
   background:var(--bg-side);
@@ -1290,6 +1295,7 @@ h1 {
 .catalog {
   display:grid;
   grid-template-columns:repeat(4,1fr);
+  grid-gap:var(--sp-3);
   gap:var(--sp-3);
 }
 .catalog-card {
@@ -1349,6 +1355,7 @@ h1 {
 .glossary-grid {
   display:grid;
   grid-template-columns:repeat(2,1fr);
+  grid-gap:var(--sp-4);
   gap:var(--sp-4);
 }
 .glossary-card {
@@ -1383,6 +1390,8 @@ dialog {
   border:1px solid var(--border);
   border-radius:var(--radius-pill);
   padding:0;
+  width:calc(100% - 32px);
+  max-width:420px;
   width:min(420px,calc(100% - 32px));
   color:var(--text);
   box-shadow:var(--shadow-2);
@@ -1412,6 +1421,7 @@ dialog::backdrop {
 }
 .field {
   display:grid;
+  grid-gap:var(--sp-2);
   gap:var(--sp-2);
   font-size:var(--fs-xs);
   margin-bottom:var(--sp-4);

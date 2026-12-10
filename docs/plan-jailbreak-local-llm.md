@@ -45,7 +45,7 @@
 | 资源扫描范围 | `check-cybersec.ts:89-93` | 只扫 `assets/` **一层**的 `.css/.js` → 第三方库放 `assets/vendor/`、模型放 `assets/models/` 不会被误判 |
 | 构建全量拷贝 | `build/resources-plugin.ts:333-338` | `closeBundle` 里 `fs.cpSync(resources → dist)` → 模型进课件目录会让每次 build 多拷 1GB |
 | dev 无 Range | `build/resources-plugin.ts:278-289` | 自建中间件用 `createReadStream`，不支持 HTTP Range → 依赖 Range 的分片下载在 dev 下可能失败 |
-| Chrome 80 全局基线 | `docs/05-chrome80.md`、`vite.config.ts:9` | 全站按 chrome80 降级；本课件要求 Chrome 100+，是**本课件独有的例外**（见 §7 决策 D2） |
+| Chrome 80 全局基线 | `docs/05-chrome60.md`、`vite.config.ts:9` | 全站按 chrome80 降级；本课件要求 Chrome 100+，是**本课件独有的例外**（见 §7 决策 D2） |
 
 ### 2.3 环境事实（本轮实证）
 
@@ -262,4 +262,4 @@ npm run build                      # 类型检查 + 构建通过，dist 内带�
 - Qwen2.5-0.5B-Instruct-GGUF 文件表（实测 469/409/498/644 MB）：https://hf-mirror.com/api/models/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/main
 - Qwen3-0.6B-GGUF（unsloth，实测 378/364/424/610 MB）：https://hf-mirror.com/api/models/unsloth/Qwen3-0.6B-GGUF/tree/main
 - transformers.js 2.17.2 依赖 `onnxruntime-web@1.14.0`（兜底路线证据）：https://registry.npmjs.org/@xenova/transformers/latest
-- 项目内规范：`docs/03-components.md` §21–§26、`docs/05-chrome80.md`、`docs/04-courseware-page.md:170`
+- 项目内规范：`docs/03-components.md` §21–§26、`docs/05-chrome60.md`、`docs/04-courseware-page.md:170`

@@ -16,6 +16,7 @@
 .bc-dashboard {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-gap: var(--sp-4);
   gap: var(--sp-4);
   margin-top: var(--sp-4);
 }
@@ -104,6 +105,7 @@
 /* ---------- 区块链展示 ---------- */
 .bc-chain {
   display: grid;
+  grid-gap: var(--sp-2);
   gap: var(--sp-2);
   width: 100%;
   max-width: 760px;
@@ -146,6 +148,7 @@
 .bc-field {
   display: grid;
   grid-template-columns: 118px minmax(0, 1fr);
+  grid-gap: var(--sp-2);
   gap: var(--sp-2);
   align-items: center;
   margin-top: var(--sp-2);

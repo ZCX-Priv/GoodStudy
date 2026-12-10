@@ -2,7 +2,7 @@
 
 > 状态：已执行（2026-12-08）· 执行记录见文末
 > 目标仓库：`C:\Users\赵晨旭\Desktop\GoodStudy`
-> 关联：`docs/plan-cyberchef-chrome80-fix.md`（上一轮降级）、`docs/05-chrome80.md`、`docs/10-cryptography.md`
+> 关联：`docs/plan-cyberchef-chrome80-fix.md`（上一轮降级）、`docs/05-chrome60.md`、`docs/10-cryptography.md`
 > 本轮所有结论均为实测，非推断；证据在第五节逐条列出。
 
 ## 一、任务摘要
@@ -101,7 +101,7 @@ static registerDecoder(t,e,r){const n=this.__gs_t.get(t); ...}   // ll.__gs_t ==
 | 恢复后重降 | `resources/03-cryptography/CyberChef/modules/Serialise.js` | 从备份恢复 657 KB 原件 → 重跑脚本，得到 718 KB 正确产物 |
 | 改（可选） | `dist/` | 当前是降级前旧产物；`npm run build` 重建才与 dev 一致 |
 | 改 | `docs/plan-cyberchef-chrome80-fix.md` | 追加「复盘」：只验语法不验运行导致漏检 |
-| 改 | `docs/10-cryptography.md`、`docs/05-chrome80.md` | 流水线说明补一条运行时自检要求 |
+| 改 | `docs/10-cryptography.md`、`docs/05-chrome60.md` | 流水线说明补一条运行时自检要求 |
 
 不动：`assets/main.js`（5 段内联 worker 实测语法+运行均 OK，且无 `static#` 改写）、`modules/{Code,Crypto,Hashing}.js`、`i18n/*`、`src/`、`build/`、`vite.config.ts`、`item.json`。
 
@@ -160,7 +160,7 @@ body = body.replace(new RegExp('#' + field + '(?![A-Za-z0-9_$])', 'g'), '__gs_' 
 
 - `docs/plan-cyberchef-chrome80-fix.md`：追加「复盘」——`static#t` 丢空格、只在运行时暴露、自检为何漏掉；
 - `docs/10-cryptography.md` §Chrome 80 降级流水线：补「脚本自带运行时自检，不绿不许落盘」；
-- `docs/05-chrome80.md`：补一条「字符串内联代码/手工字符串改写，必须过运行时自检」。
+- `docs/05-chrome60.md`：补一条「字符串内联代码/手工字符串改写，必须过运行时自检」。
 
 ## 六、验收方式
 
@@ -206,7 +206,7 @@ body = body.replace(new RegExp('#' + field + '(?![A-Za-z0-9_$])', 'g'), '__gs_' 
 - 原件：`.cache/cyberchef-chrome80-backup/2026-12-07T14-10-50-913Z/modules/Serialise.js` 中的 `class ll{static#t=new Map;…}`
 - 脚本：`scripts/downgrade-cyberchef-chrome80.mjs:376-408`（`rewriteStaticPrivateFields`）
 - 上一轮计划：`docs/plan-cyberchef-chrome80-fix.md`
-- 兼容清单：`docs/05-chrome80.md` §2
+- 兼容清单：`docs/05-chrome60.md` §2
 - CyberChef 版本与来源：`docs/10-cryptography.md` §1
 
 ## 十一、执行记录（2026-12-08）

@@ -101,6 +101,7 @@
 .rg8 {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-gap: var(--sp-2);
   gap: var(--sp-2);
 }
 
@@ -146,6 +147,7 @@
   display: grid;
   grid-template-columns: 1fr auto auto;
   align-items: center;
+  grid-gap: var(--sp-3);
   gap: var(--sp-3);
   padding: var(--sp-3);
   background-color: var(--bg-card);
@@ -204,6 +206,7 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
+  grid-gap: var(--sp-2);
   gap: var(--sp-2);
   margin-bottom: var(--sp-2);
 }
@@ -246,6 +249,7 @@
 .demo-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-gap: var(--sp-2);
   gap: var(--sp-2);
 }
 
@@ -253,6 +257,7 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
+  grid-gap: var(--sp-2);
   gap: var(--sp-2);
   padding: var(--sp-2) var(--sp-3);
   font-size: var(--fs-sm);
@@ -337,6 +342,7 @@
 .mini-mem {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-gap: var(--sp-3);
   gap: var(--sp-3);
   margin-top: var(--sp-3);
 }
@@ -361,6 +367,7 @@
 .mini-mem .row {
   display: grid;
   grid-template-columns: 1fr auto;
+  grid-gap: var(--sp-2);
   gap: var(--sp-2);
   padding: var(--sp-1);
   font-family: var(--font-mono);

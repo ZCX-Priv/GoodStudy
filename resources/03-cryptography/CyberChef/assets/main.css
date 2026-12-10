@@ -2969,6 +2969,7 @@ input[type="button"].btn-block {
     -moz-transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
     transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
     -moz-appearance: none;
+         -webkit-appearance: none;
          appearance: none; }
     @media (prefers-reduced-motion: reduce) {
       .custom-range::-moz-range-thumb {
@@ -2997,6 +2998,7 @@ input[type="button"].btn-block {
     box-shadow: 0 0.1rem 0.25rem rgba(0, 0, 0, 0.1);
     -ms-transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
     transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    -webkit-appearance: none;
     appearance: none; }
     @media (prefers-reduced-motion: reduce) {
       .custom-range::-ms-thumb {
@@ -16158,3 +16160,9 @@ ul.json-dict, ol.json-array {
     transform: rotate(0deg);
 }
 
+/* Chrome 60：backdrop-filter 不支持，改用不透明背景 */
+@supports not (backdrop-filter: blur(10px)) {
+  .toast {
+    background-color: #fff;
+  }
+}

@@ -240,15 +240,19 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (hits.length) { let node = hits[0].object; while (node && !node.userData.partId) node = node.parent; if (node) selectPart(node.userData.partId); }
 });
 
-new ResizeObserver(() => {
-  const w = viewport.clientWidth, h = viewport.clientHeight;
-  if (!w || !h) return;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  if (ready) frame(currentBounds(), true);
-  dirty = true;
-}).observe(viewport);
+/* Chrome 60 没有 ResizeObserver（64 才有）。_shared/polyfill-chrome60.js 会补上，
+   但那层垫片只在 Chrome 60 生效；这里再守一道，避免垫片未加载时整段脚本在这里中断。 */
+if (typeof ResizeObserver === 'function') {
+  new ResizeObserver(() => {
+    const w = viewport.clientWidth, h = viewport.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    if (ready) frame(currentBounds(), true);
+    dirty = true;
+  }).observe(viewport);
+}
 
 const projected = new THREE.Vector3();
 const box = new THREE.Box3();

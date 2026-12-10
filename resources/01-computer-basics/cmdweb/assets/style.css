@@ -179,6 +179,8 @@ aside, #terminalPanel {
   justify-content:center;
 }
 #idPromptCallout {
+  width: 88vw;
+  max-width: 480px;
   width: min(480px, 88vw);
   padding:var(--sp-5) var(--sp-6);
   background:var(--bg-card);
@@ -440,6 +442,7 @@ aside, #terminalPanel {
   top:56%;
   left:50%;
   transform:translate(-50%, -50%);
+  max-width: 640px;
   max-width: min(640px, 80vw);
   padding:var(--sp-5) var(--sp-7);
   background:var(--bg-card);
@@ -501,6 +504,8 @@ aside, #terminalPanel {
   top:50%;
   left:34%;
   transform:translate(-50%, -50%);
+  width: 60vw;
+  max-width: 560px;
   width: min(560px, 60vw);
   padding:var(--sp-5) var(--sp-6);
   background:var(--bg-card);
@@ -576,6 +581,8 @@ aside, #terminalPanel {
   top:38%;
   left:32%;
   transform:translate(-50%, -50%);
+  width: 60vw;
+  max-width: 560px;
   width: min(560px, 60vw);
   padding:var(--sp-5) var(--sp-6);
   background:var(--bg-card);
@@ -645,6 +652,8 @@ main.trees-hidden .col-handle[data-handle="2"] {
   justify-content:center;
 }
 #quizGuideCallout {
+  width: 86vw;
+  max-width: 540px;
   width: min(540px, 86vw);
   padding:var(--sp-5) var(--sp-6);
   background:var(--bg-card);
@@ -722,6 +731,8 @@ main.trees-hidden .col-handle[data-handle="2"] {
   justify-content:center;
 }
 #dirQuizCallout {
+  width: 88vw;
+  max-width: 600px;
   width: min(600px, 88vw);
   padding:var(--sp-5) var(--sp-6);
   background:var(--bg-card);
@@ -732,6 +743,8 @@ main.trees-hidden .col-handle[data-handle="2"] {
   animation:pop 0.25s ease;
 }
 #dirQuizCallout.wide {
+  width: 94vw;
+  max-width: 940px;
   width: min(940px, 94vw);
 }
 #dirQuizCallout .dir-sample {
@@ -766,6 +779,7 @@ main.trees-hidden .col-handle[data-handle="2"] {
 #dirQuizList {
   display:grid;
   grid-template-columns:1fr 1fr;
+  grid-gap: 6px 18px;
   gap: 6px 18px;
   margin:var(--sp-1) 0 var(--sp-1);
 }

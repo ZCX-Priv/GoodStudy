@@ -5,7 +5,7 @@
 > - `resources/_shared/courseware-kit.css` —— 课件内容层（38 个页面）
 >
 > 改令牌的唯一合法顺序：**改本表 → 改两个 css → 跑一次对照检查**。三处不一致就视为缺陷。
-> 所有 CSS 必须跑在 Chrome 80 / Windows 7，禁用项见 `05-chrome80.md`。
+> 所有 CSS 必须跑在 Chrome 80 / Windows 7，禁用项见 `05-chrome60.md`。
 
 ## 1. 命名约定
 

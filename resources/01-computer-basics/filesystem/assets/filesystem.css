@@ -15,12 +15,14 @@
 .grid2 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-gap: var(--sp-4);
   gap: var(--sp-4);
 }
 
 .grid3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-gap: var(--sp-4);
   gap: var(--sp-4);
 }
 
@@ -92,6 +94,7 @@
   background-color: var(--accent-soft);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
+  word-break: break-word;
   overflow-wrap: anywhere;
 }
 
@@ -101,6 +104,7 @@
   font-weight: 600;
   line-height: var(--lh-normal);
   color: var(--text);
+  word-break: break-word;
   overflow-wrap: anywhere;
 }
 
@@ -240,12 +244,14 @@
    ============================================================ */
 .step-list {
   display: grid;
+  grid-gap: var(--sp-3);
   gap: var(--sp-3);
 }
 
 .step {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
+  grid-gap: var(--sp-3);
   gap: var(--sp-3);
   align-items: start;
 }
@@ -433,6 +439,7 @@
 .relative-visual {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-gap: var(--sp-4);
   gap: var(--sp-4);
   align-items: center;
 }
@@ -456,6 +463,7 @@
 .tree-interactive {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-gap: var(--sp-4);
   gap: var(--sp-4);
 }
 
@@ -554,6 +562,7 @@
 
 .quiz-options {
   display: grid;
+  grid-gap: var(--sp-2);
   gap: var(--sp-2);
   margin: var(--sp-3) 0;
 }
@@ -561,6 +570,7 @@
 .quiz-option {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
+  grid-gap: var(--sp-3);
   gap: var(--sp-3);
   align-items: center;
   padding: var(--sp-3);

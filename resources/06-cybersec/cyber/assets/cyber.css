@@ -69,6 +69,7 @@
 .weapon-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-gap: var(--sp-1);
   gap: var(--sp-1);
   margin-top: var(--sp-2);
 }

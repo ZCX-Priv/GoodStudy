@@ -19,6 +19,7 @@
 .fold-controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr);
+  grid-gap: var(--sp-3) var(--sp-4);
   gap: var(--sp-3) var(--sp-4);
   align-items: start;
 }
@@ -157,6 +158,7 @@
   --columns: 1;
   display: grid;
   grid-template-columns: repeat(var(--columns), var(--cell-size));
+  grid-gap: var(--cell-gap);
   gap: var(--cell-gap);
   align-items: start;
   width: max-content;

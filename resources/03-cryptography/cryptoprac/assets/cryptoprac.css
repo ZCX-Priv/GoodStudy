@@ -4,6 +4,7 @@
 .cp-shell {
   display: grid;
   grid-template-columns: 268px minmax(0, 1fr);
+  grid-gap: var(--sp-4);
   gap: var(--sp-4);
   align-items: start;
 }
@@ -34,6 +35,7 @@
 .cp-step {
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr);
+  grid-gap: var(--sp-2);
   gap: var(--sp-2);
   width: 100%;
   padding: var(--sp-1) var(--sp-2);
@@ -149,6 +151,7 @@
 .cp-guide__foot {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-gap: var(--sp-3);
   gap: var(--sp-3);
   align-items: center;
   margin-top: var(--sp-4);

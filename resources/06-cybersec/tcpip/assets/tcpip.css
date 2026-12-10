@@ -99,6 +99,7 @@
 .layer-legend {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-gap: var(--sp-1) var(--sp-2);
   gap: var(--sp-1) var(--sp-2);
   padding: var(--sp-2);
   background-color: var(--sim-bg);
@@ -141,6 +142,7 @@
 .protocol-stack {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px minmax(0, 1fr);
+  grid-gap: var(--sp-3);
   gap: var(--sp-3);
   align-items: start;
 }
@@ -330,6 +332,7 @@
 /* ---------- 中间网络列 ---------- */
 .network-simulation {
   display: grid;
+  grid-gap: var(--sp-2);
   gap: var(--sp-2);
   align-content: start;
 }

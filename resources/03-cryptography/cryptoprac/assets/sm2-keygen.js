@@ -21,13 +21,29 @@
     return;
   }
 
-  // GB/T 32918 sm2p256v1 标准曲线参数（与 gen_sm2_keypair.py 逐字一致）。
-  var P = 0xFFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000FFFFFFFFFFFFFFFFn;
-  var A = 0xFFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000FFFFFFFFFFFFFFFCn;
-  var B = 0x28E9FA9E9D9F5E344D5A9E4BCF6509A7F39789F515AB8F92DDBCBD414D940E93n;
-  var N = 0xFFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFF7203DF6B21C6052B53BBF40939D54123n;
-  var GX = 0x32C4AE2C1F1981195F9904466A39C9948FE30BBFF2660BE1715A4589334C74C7n;
-  var GY = 0xBC3736A2F4F6779C59BDCEE36B692153D0A9877CC62A474002DF32E52139F0A0n;
+  /*
+   * Chrome 60 兼容（2026-12）：BigInt 是 Chrome 67 才有的，且**无法 polyfill**。
+   *   · 大整数字面量 `0x…n` / `0n` 在 Chrome 60 是解析期 SyntaxError —— 整个文件会作废。
+   *     全部改写成 BigInt("0x…") / BigInt(0) 调用：语义完全等价，现代浏览器行为零变化。
+   *   · 曲线常量原本在 IIFE 顶层求值，Chrome 60 执行到这里就 BigInt is not defined。
+   *     改为惰性初始化（initCurve），首次真正要用时才求值。
+   *   · 入口 mount() 先做能力检测：不支持就只显示一行提示，不注册按钮、不抛异常。
+   */
+  var BIGINT_SUPPORTED = typeof BigInt === "function";
+
+  // GB/T 32918 sm2p256v1 标准曲线参数（与 gen_sm2_keypair.py 逐字一致）。惰性初始化，见 initCurve。
+  var P, A, B, N, GX, GY;
+  var curveReady = false;
+  function initCurve() {
+    if (curveReady) return;
+    P = BigInt("0xFFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000FFFFFFFFFFFFFFFF");
+    A = BigInt("0xFFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000FFFFFFFFFFFFFFFC");
+    B = BigInt("0x28E9FA9E9D9F5E344D5A9E4BCF6509A7F39789F515AB8F92DDBCBD414D940E93");
+    N = BigInt("0xFFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFF7203DF6B21C6052B53BBF40939D54123");
+    GX = BigInt("0x32C4AE2C1F1981195F9904466A39C9948FE30BBFF2660BE1715A4589334C74C7");
+    GY = BigInt("0xBC3736A2F4F6779C59BDCEE36B692153D0A9877CC62A474002DF32E52139F0A0");
+    curveReady = true;
+  }
 
   var STORAGE_KEY = "cyberchef-lab-sm2-keypair";
 
@@ -41,9 +57,10 @@
 
   // 扩展欧几里得求模逆（BigInt 的 ** 不支持负指数）。
   function modInverse(value, modulus) {
-    var t = 0n, newT = 1n;
+    var ZERO = BigInt(0), ONE = BigInt(1);
+    var t = ZERO, newT = ONE;
     var r = modulus, newR = value % modulus;
-    while (newR !== 0n) {
+    while (newR !== ZERO) {
       var quotient = r / newR;
       var tmp = t - quotient * newT;
       t = newT;
@@ -52,7 +69,7 @@
       r = newR;
       newR = tmp;
     }
-    if (r !== 1n) {
+    if (r !== ONE) {
       throw new Error("模逆不存在");
     }
     return ((t % modulus) + modulus) % modulus;
@@ -62,10 +79,10 @@
   function pointAdd(p1, p2) {
     if (p1 === null) return p2;
     if (p2 === null) return p1;
-    if (p1[0] === p2[0] && (p1[1] + p2[1]) % P === 0n) return null;
+    if (p1[0] === p2[0] && (p1[1] + p2[1]) % P === BigInt(0)) return null;
     var slope;
     if (p1[0] === p2[0] && p1[1] === p2[1]) {
-      slope = (3n * p1[0] * p1[0] + A) * modInverse(2n * p1[1], P) % P;
+      slope = (BigInt(3) * p1[0] * p1[0] + A) * modInverse(BigInt(2) * p1[1], P) % P;
     } else {
       slope = (p2[1] - p1[1]) * modInverse((p2[0] - p1[0] + P) % P, P) % P;
     }
@@ -78,19 +95,20 @@
   function scalarMultiply(scalar, point) {
     var result = null;
     var addend = point;
-    while (scalar > 0n) {
-      if (scalar & 1n) {
+    var ZERO = BigInt(0), ONE = BigInt(1);
+    while (scalar > ZERO) {
+      if (scalar & ONE) {
         result = pointAdd(result, addend);
       }
       addend = pointAdd(addend, addend);
-      scalar >>= 1n;
+      scalar >>= ONE;
     }
     return result;
   }
 
   function onCurve(point) {
     var x = point[0], y = point[1];
-    return (y * y - (x * x * x + A * x + B)) % P === 0n;
+    return (y * y - (x * x * x + A * x + B)) % P === BigInt(0);
   }
 
   function randomScalar() {
@@ -105,16 +123,20 @@
           bytes[i] = Math.floor(Math.random() * 256);
         }
       }
-      d = 0n;
+      d = BigInt(0);
       for (var j = 0; j < 32; j++) {
-        d = (d << 8n) | BigInt(bytes[j]);
+        d = (d << BigInt(8)) | BigInt(bytes[j]);
       }
-    } while (d === 0n || d >= N);
+    } while (d === BigInt(0) || d >= N);
     return d;
   }
 
   // 生成一对密钥并做曲线方程自检；自检失败自动重抽（数学上不应发生）。
   function generate() {
+    if (!BIGINT_SUPPORTED) {
+      throw new Error("此实验需 Chrome 67 及以上版本（当前浏览器不支持 BigInt）");
+    }
+    initCurve();
     for (var attempt = 0; attempt < 8; attempt++) {
       var d = randomScalar();
       var q = scalarMultiply(d, [GX, GY]);
@@ -152,6 +174,11 @@
   // onGenerated 回调在每次成功生成后触发（指导页用它把 3.5.2 标为已完成）。
   function mount(el, onGenerated) {
     if (!el) return;
+    if (!BIGINT_SUPPORTED) {
+      el.innerHTML = '<p class="sk-hint">此实验需 Chrome 67 及以上版本（当前浏览器不支持 BigInt），' +
+        '无法在页面内生成 SM2 密钥对；本页其余内容不受影响。</p>';
+      return;
+    }
     var stored = read();
     var html = "";
     html += '<div class="sk-bar">';
